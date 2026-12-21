@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Niun 的族語遊戲樂園</title>
+<meta name="description" content="Niun 設計的族語學習遊戲總入口：依方言別、依練習內容搜尋，點進去就能玩。設計者 Niun Istasipal">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:#fdf6e9;color:#3d2c1e;line-height:1.6}
+  header{background:linear-gradient(135deg,#2e7d5b,#57a773 55%,#f2b749);color:#fff;text-align:center;padding:34px 16px 26px}
+  header h1{font-size:clamp(28px,6vw,44px);letter-spacing:2px;text-shadow:0 2px 6px rgba(0,0,0,.25)}
+  header p{margin-top:6px;font-size:clamp(14px,3.4vw,17px);opacity:.95}
+  .counter{margin-top:12px;font-size:13px;display:flex;gap:6px;justify-content:center;align-items:center}
+  .counter img{height:20px}
+  .toolbar{position:sticky;top:0;z-index:10;background:#fff8ec;border-bottom:2px solid #f0dcb8;padding:14px 16px;box-shadow:0 2px 10px rgba(120,80,20,.08)}
+  .toolbar-inner{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>*{flex:1 1 200px}
+  input[type=search],select{width:100%;padding:12px 14px;font-size:16px;border:2px solid #e3c893;border-radius:14px;background:#fff;color:#3d2c1e}
+  input[type=search]:focus,select:focus{outline:none;border-color:#2e7d5b}
+  label.flabel{font-size:13px;font-weight:700;color:#8a6a3b;display:block;margin-bottom:4px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chips .flabel{margin:0}
+  .chip{border:2px solid #e3c893;background:#fff;color:#7a5a28;border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+  .chip.on{background:#2e7d5b;border-color:#2e7d5b;color:#fff;font-weight:700}
+  .meta{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#8a6a3b}
+  #clearBtn{border:none;background:none;color:#c0392b;font-size:14px;cursor:pointer;font-family:inherit;text-decoration:underline;padding:4px}
+  main{max-width:1180px;margin:0 auto;padding:22px 16px 40px}
+  .grid{display:grid;grid-template-columns:1fr;gap:22px}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 4px 18px rgba(120,80,20,.13);display:flex;flex-direction:column}
+  .card img.shot{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#eee}
+  .card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:9px;flex:1}
+  .card h2{font-size:20px;line-height:1.35}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{font-size:12px;border-radius:999px;padding:2px 10px}
+  .tag.d{background:#e6f2ea;color:#1f6b4a}
+  .tag.p{background:#fdf0d5;color:#96690f}
+  .card p{font-size:15px}
+  .card p b{color:#2e7d5b}
+  .play{margin-top:auto;display:block;text-align:center;background:#e8833a;color:#fff;font-size:18px;font-weight:700;text-decoration:none;padding:13px;border-radius:14px}
+  .play:active{background:#cf6f28}
+  .empty{text-align:center;padding:60px 16px;color:#8a6a3b;font-size:17px;display:none}
+  footer{text-align:center;padding:26px 16px 40px;color:#8a6a3b;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎮 Niun 的族語遊戲樂園</h1>
+  <p>選你的方言別、選想練習的內容，點進去就能開始玩！</p>
+  <div class="counter"><span>使用人次</span><img src="https://api.visitorbadge.io/api/visitors?path=niun-games-home" alt="使用人次" onerror="this.style.display='none'"></div>
+</header>
+
+<div class="toolbar">
+  <div class="toolbar-inner">
+    <div class="row">
+      <div>
+        <label class="flabel" for="kw">🔍 搜尋遊戲</label>
+        <input type="search" id="kw" placeholder="輸入關鍵字，例如：跑酷、海報、發音…">
+      </div>
+      <div>
+        <label class="flabel" for="dialectSel">🗣️ 方言別</label>
+        <select id="dialectSel"><option value="">全部方言別</option></select>
+      </div>
+    </div>
+    <div class="chips" id="practiceChips"><span class="flabel">📚 練習內容：</span></div>
+    <div class="meta"><span id="count"></span><button id="clearBtn" type="button">清除篩選</button></div>
+  </div>
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">😢 找不到符合的遊戲，換個關鍵字或清除篩選再試試看。</div>
+</main>
+
+<footer>
+  <p>設計者 Niun Istasipal</p>
+  <p>每個遊戲都有自己的網址，這裡是總入口，之後還會繼續加入新遊戲。</p>
+</footer>
+
+<script>
+/* ============================================================
+   新增遊戲的方法：只要在下面 GAMES 陣列裡加一筆資料就好，
+   卡片、方言別選單、練習內容標籤都會自動產生，不用改其他地方。
+   每筆資料格式：
+   { title:"遊戲名稱", url:"遊戲網址（原本的網址，不用搬家）",
+     img:"screenshots/截圖檔名.jpg",
+     dialects:["巒群布農語"],          // 這個遊戲有的方言別，寫全名
+     practice:["聽力","單字"],          // 練習內容標籤
+     how:"玩法說明…", practiceText:"主要練習的內容…" }
+   ============================================================ */
+const BUNUN5 = ["巒群布農語","丹群布農語","卡群布農語","卓群布農語","郡群布農語"];
+const SIX = ["賽考利克泰雅語", ...BUNUN5];
+const GAMES = [
+  { title:"族語單詞競賽練習海報", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/", img:"screenshots/poster.jpg",
+    dialects:SIX, practice:["單字","句型造句","聽力發音","單詞競賽"],
+    how:"48 張情境海報，把單字拖曳配對到圖片上；點橘色格子可以換詞造句；挑戰模式看中文、自己組出句子。",
+    practiceText:"12 個單元的情境對話單字與句型，配合單詞競賽詞表練習。" },
+  { title:"找一找闖關", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/findit.html", img:"screenshots/findit.jpg",
+    dialects:SIX, practice:["聽力","單字","單詞競賽"],
+    how:"48 關一關一關玩：聽發音，從一堆卡片裡找出對的那張放進箱子。有圖片版和文字版，玩到哪一關會自動記住。",
+    practiceText:"海報單字的聽力辨認，越後面的關卡重複出現的單字越多。" },
+  { title:"知識星空圖", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/starmap.html", img:"screenshots/starmap.jpg",
+    dialects:SIX, practice:["單字複習","學習紀錄"],
+    how:"在海報和找一找裡練過的單字，會在星空圖上亮成星星；12 個單元是 12 個星座，可以搜尋單字，也可以分享自己的星空圖。",
+    practiceText:"看自己學過哪些單字、還有哪些沒亮起來，方便複習。" },
+  { title:"山裡的跑酷", url:"https://chiasan3-niun.github.io/shanli-paoku/", img:"screenshots/parkour.jpg",
+    dialects:SIX, practice:["聽力","句型對話","族語認證","單字"],
+    how:"答對題目換能量，操控小動物往上爬，爬到 1000 公尺山頂就成功。可以自己選角色，有山豬、猴子、蝸牛、台灣黑熊和聖誕老公公。",
+    practiceText:"族語E樂園句型篇國中版「生活百句」78 課的聽力四種題型，加上單字題。" },
+  { title:"記憶籃：單字回家", url:"https://chiasan3-niun.github.io/memory-basket/", img:"screenshots/memory.jpg",
+    dialects:["賽考利克泰雅語"], practice:["單字記憶","聽力發音"],
+    how:"水彩風格小遊戲，分四個階段：先認識 → 遮起來想 → 混在一起回收 → 延遲挑戰。真的記住的單字會「回家」進到籃子裡。",
+    practiceText:"初級動物 8 個單字的主動回想練習（試玩版，之後會擴充更多單字）。" },
+  { title:"跳跳單字王國", url:"https://chiasan3-niun.github.io/jump-vocab-kingdom/", img:"screenshots/jump.jpg",
+    dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","英文"],
+    practice:["單字記憶","個人單字庫"],
+    how:"背單字賺金幣，跳平台、買家具裝飾自己的房子，還有全服排行榜。可以自己匯入想背的單字，做成自己的單字庫。",
+    practiceText:"每個語別內建學習詞表 1,094 個單字，也可以練習自己匯入的單字。" },
+  { title:"蝸牛布農族飲食故事繪本", url:"https://snail-bunun-picturebooks.vercel.app/", img:"screenshots/snail.jpg",
+    dialects:BUNUN5, practice:["繪本閱讀","聽力發音"],
+    how:"五個方言別的全族語繪本都可以線上讀、聽有聲繪本，還有動物閃卡和「跟著繪本找蝸牛」小遊戲。",
+    practiceText:"繪本故事閱讀，認識布農族飲食文化和相關詞彙。" },
+  { title:"巒群布農語發音網站", url:"https://muse.ai/s/luan-qun-bu-nong-yu-fa-yin-wang-zhan-ac6xdxjxfruxxxx6/Rk3Mh-b17vCcclWZUyMr0-lBRqy_h_g3L0aQdQxHpts", img:"screenshots/pron-luan.jpg",
+    dialects:["巒群布農語"], practice:["發音音節","聽力"],
+    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
+    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
+  { title:"卡群布農語發音網站", url:"https://muse.ai/s/qia-qun-bu-nong-yu-fa-yin-wang-zhan-xzq6xgxqaxhxyxuab/4fHDMBXB4e5Q30NNWOkqFmWP7oAlTsmaf30z45bdmBg", img:"screenshots/pron-ka.jpg",
+    dialects:["卡群布農語"], practice:["發音音節","聽力"],
+    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
+    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
+  { title:"郡群布農語發音網站", url:"https://muse.ai/s/jun-qun-bu-nong-yu-fa-yin-wang-zhan-hb6xgxqaxgb0xwxh/wccLuqoCDOonIJKf5tBVQR6tzpqGSxHivvCgQlT83-Y", img:"screenshots/pron-jun.jpg",
+    dialects:["郡群布農語"], practice:["發音音節","聽力"],
+    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
+    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
+  { title:"丹群布農語發音網站", url:"https://muse.ai/s/dan-qun-bu-nong-yu-fa-yin-wang-zhan-xsxi6xgxqaxdxhagxu/zxF_-l7J0NlkUzMrWDDe32-yq-oMVUOG5YBBGt-UpR4", img:"screenshots/pron-dan.jpg",
+    dialects:["丹群布農語"], practice:["發音音節","聽力"],
+    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
+    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
+  { title:"卓群布農語發音網站", url:"https://muse.ai/s/zhuo-qun-bu-nong-yu-fa-yin-wang-zhan-xfq6xgxqaxczevxj/NILVRfxTT505NxfnPwsr8R9R_qqt-MdaJ1PbySBfSBA", img:"screenshots/pron-zhuo.jpg",
+    dialects:["卓群布農語"], practice:["發音音節","聽力"],
+    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
+    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
+  { title:"巒群布農語找一找遊戲", url:"https://muse.ai/s/zhao-yi-zhao-you-xi-xdxo6xdexjxe6xa6d/wY4gb232tmOCrJH98XPpxl1JVxfuHLLodqXIINAXOsc", img:"screenshots/find-luan.jpg",
+    dialects:["巒群布農語"], practice:["聽力","單字"],
+    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
+    practiceText:"繪本 16 個單字的聽力辨認。" },
+  { title:"卡群布農語找一找遊戲", url:"https://muse.ai/s/qia-qun-bu-nong-yu-zhao-yi-zhao-you-xi-mxq6xgxqxdcx0xnek/dBWdIVAlvldykXa5A8d7ryOGWbVZWgENscctg7q1FXU", img:"screenshots/find-ka.jpg",
+    dialects:["卡群布農語"], practice:["聽力","單字"],
+    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
+    practiceText:"繪本 16 個單字的聽力辨認。" },
+  { title:"郡群布農語找一找遊戲", url:"https://muse.ai/s/jun-qun-bu-nong-yu-zhao-yi-zhao-you-xi-vi6xgxqxdgxpyxoxj/bIj7De_LWinHNqux8-egAYQ8_nhOMYzQoVmKdO4eYdo", img:"screenshots/find-jun.jpg",
+    dialects:["郡群布農語"], practice:["聽力","單字"],
+    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
+    practiceText:"繪本 16 個單字的聽力辨認。" },
+  { title:"丹群布農語找一找遊戲", url:"https://muse.ai/s/dan-qun-bu-nong-yu-zhao-yi-zhao-you-xi-xdi6xgxqxdbpxtah/LbTtY5hrybeLsUanYJHeBxVAkJKuDy960OWYDRw_J1c", img:"screenshots/find-dan.jpg",
+    dialects:["丹群布農語"], practice:["聽力","單字"],
+    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
+    practiceText:"繪本 16 個單字的聽力辨認。" },
+  { title:"卓群布農語找一找遊戲", url:"https://muse.ai/s/zhuo-qun-bu-nong-yu-zhao-yi-70f44d10-yi6xgxqxdexnxgrxo/Xe6uwrNdPBuwPD65Hn5KcqfUlC-drTruuwWKnl4Cyts", img:"screenshots/find-zhuo.jpg",
+    dialects:["卓群布農語"], practice:["聽力","單字"],
+    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
+    practiceText:"繪本 16 個單字的聽力辨認。" },
+];
+
+/* 方言別分組：依名稱自動歸到族群，新增方言別會自己出現 */
+function dialectGroup(d){
+  if(d.endsWith("布農語")) return "布農族";
+  if(d.endsWith("泰雅語")) return "泰雅族";
+  if(d.endsWith("賽德克語")) return "賽德克族";
+  if(d === "太魯閣語") return "太魯閣族";
+  return "其他語言";
+}
+
+const kwEl = document.getElementById("kw");
+const dialectSel = document.getElementById("dialectSel");
+const chipsEl = document.getElementById("practiceChips");
+const gridEl = document.getElementById("grid");
+const emptyEl = document.getElementById("empty");
+const countEl = document.getElementById("count");
+let activePractice = "";
+
+(function buildFilters(){
+  const groups = {};
+  GAMES.forEach(g => g.dialects.forEach(d => {
+    const grp = dialectGroup(d);
+    (groups[grp] = groups[grp] || new Set()).add(d);
+  }));
+  const GROUP_ORDER = ["布農族","泰雅族","賽德克族","太魯閣族","其他語言"];
+  Object.keys(groups).sort((a,b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b)).forEach(grp => {
+    const og = document.createElement("optgroup"); og.label = grp;
+    [...groups[grp]].forEach(d => {
+      const o = document.createElement("option"); o.value = d; o.textContent = d; og.appendChild(o);
+    });
+    dialectSel.appendChild(og);
+  });
+  const practices = [...new Set(GAMES.flatMap(g => g.practice))];
+  practices.forEach(p => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = p;
+    b.onclick = () => { activePractice = (activePractice === p ? "" : p); render(); };
+    b.dataset.practice = p;
+    chipsEl.appendChild(b);
+  });
+})();
+
+function matches(g, kw, dialect, practice){
+  if(dialect && !g.dialects.includes(dialect)) return false;
+  if(practice && !g.practice.includes(practice)) return false;
+  if(kw){
+    const hay = [g.title, g.how, g.practiceText, ...g.dialects].join(" ");
+    if(!hay.includes(kw)) return false;
+  }
+  return true;
+}
+
+function render(){
+  const kw = kwEl.value.trim();
+  const dialect = dialectSel.value;
+  document.querySelectorAll(".chip").forEach(c =>
+    c.classList.toggle("on", c.dataset.practice === activePractice));
+  const list = GAMES.filter(g => matches(g, kw, dialect, activePractice));
+  gridEl.innerHTML = list.map(g => `
+    <article class="card">
+      <img class="shot" src="${g.img}" alt="${g.title}遊戲畫面" loading="lazy">
+      <div class="body">
+        <h2>${g.title}</h2>
+        <div class="tags">${g.dialects.map(d => `<span class="tag d">${d}</span>`).join("")}</div>
+        <div class="tags">${g.practice.map(p => `<span class="tag p">${p}</span>`).join("")}</div>
+        <p><b>玩法：</b>${g.how}</p>
+        <p><b>練習內容：</b>${g.practiceText}</p>
+        <a class="play" href="${g.url}" target="_blank" rel="noopener">▶ 開始玩</a>
+      </div>
+    </article>`).join("");
+  emptyEl.style.display = list.length ? "none" : "block";
+  countEl.textContent = `共 ${list.length} 個遊戲` + (list.length !== GAMES.length ? `（全部 ${GAMES.length} 個）` : "");
+}
+
+kwEl.addEventListener("input", render);
+dialectSel.addEventListener("change", render);
+document.getElementById("clearBtn").onclick = () => {
+  kwEl.value = ""; dialectSel.value = ""; activePractice = ""; render();
+};
+render();
+</script>
+</body>
+</html>
