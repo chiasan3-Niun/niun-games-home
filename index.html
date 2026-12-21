@@ -110,6 +110,11 @@
   footer{text-align:center;padding:8px 16px 46px;color:#4e342e;font-size:15px;font-weight:700}
   footer p:first-child{display:inline-block;background:#fff;padding:6px 22px;border-radius:999px;
     box-shadow:0 5px 0 #80cbc4;margin-bottom:10px;font-weight:900;color:#00695c}
+  .credits{max-width:860px;margin:18px auto 0;background:#fff;border-radius:24px;padding:20px 24px;text-align:left;
+    box-shadow:0 7px 0 #90caf9,0 16px 28px rgba(60,50,0,.12);font-weight:500;line-height:1.75;font-size:14.5px;color:#4e342e}
+  .credits h2{font-size:17px;font-weight:900;color:#00695c;margin:0 0 8px;text-align:center}
+  .credits p{margin:6px 0}
+  .credits a{color:#1565c0;word-break:break-all}
 </style>
 </head>
 <body>
@@ -150,6 +155,12 @@
 <footer>
   <p>設計者 Niun Istasipal</p>
   <p>每個遊戲都有自己的網址，這裡是總入口，之後還會繼續加入新遊戲。</p>
+  <div class="credits">
+    <h2>📖 資料來源與授權</h2>
+    <p><b>內容資料來源：</b>本頁連結遊戲所用之族語學習詞表、情境對話與句型篇內容，主要來自原住民族語E樂園。資料來源-原住民族語E樂園由財團法人原住民族語言研究發展基金會 製作，以創用CC 姓名標示-非商業性-相同方式分享 4.0國際授權條款釋出。（<a href="https://klokah.iformosa.com.tw/" target="_blank" rel="noopener">https://klokah.iformosa.com.tw/</a>，授權說明：<a href="https://klokah.iformosa.com.tw/cc" target="_blank" rel="noopener">https://klokah.iformosa.com.tw/cc</a>）</p>
+    <p><b>音檔來源：</b>發音來源：財團法人原住民族語言研究發展基金會「族語語音合成系統」之合成音，各遊戲依其方言別於遊戲內標示；少數音檔為設計者本人錄音，亦於各遊戲內標示。</p>
+    <p>布農族飲食故事繪本內容為設計者 Niun Istasipal 之創作。本站遊戲為非商業教學用途，依創用CC「姓名標示─非商業性─相同方式分享」授權條款分享。</p>
+  </div>
 </footer>
 
 <script>
@@ -187,7 +198,7 @@ const GAMES = [
     how:"水彩風格小遊戲，分四個階段：先認識 → 遮起來想 → 混在一起回收 → 延遲挑戰。真的記住的單字會「回家」進到籃子裡。",
     practiceText:"初級動物 8 個單字的主動回想練習（試玩版，之後會擴充更多單字）。" },
   { title:"跳跳單字王國", url:"https://chiasan3-niun.github.io/jump-vocab-kingdom/", img:"screenshots/jump.jpg",
-    dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","英文"],
+    dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","英文"],
     practice:["單字記憶","個人單字庫"],
     how:"背單字賺金幣，跳平台、買家具裝飾自己的房子，還有全服排行榜。可以自己匯入想背的單字，做成自己的單字庫。",
     practiceText:"每個語別內建學習詞表 1,094 個單字，也可以練習自己匯入的單字。" },
@@ -243,6 +254,7 @@ function dialectGroup(d){
   if(d.endsWith("泰雅語")) return "泰雅族";
   if(d.endsWith("賽德克語")) return "賽德克族";
   if(d === "太魯閣語") return "太魯閣族";
+  if(d.endsWith("排灣語")) return "排灣族";
   return "其他語言";
 }
 
@@ -260,7 +272,7 @@ let activePractice = "";
     const grp = dialectGroup(d);
     (groups[grp] = groups[grp] || new Set()).add(d);
   }));
-  const GROUP_ORDER = ["布農族","泰雅族","賽德克族","太魯閣族","其他語言"];
+  const GROUP_ORDER = ["布農族","泰雅族","賽德克族","太魯閣族","排灣族","其他語言"];
   Object.keys(groups).sort((a,b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b)).forEach(grp => {
     const og = document.createElement("optgroup"); og.label = grp;
     [...groups[grp]].forEach(d => {
