@@ -198,7 +198,7 @@ const GAMES = [
     how:"水彩風格小遊戲，分四個階段：先認識 → 遮起來想 → 混在一起回收 → 延遲挑戰。真的記住的單字會「回家」進到籃子裡。",
     practiceText:"初級動物 8 個單字的主動回想練習（試玩版，之後會擴充更多單字）。" },
   { title:"跳跳單字王國", url:"https://chiasan3-niun.github.io/jump-vocab-kingdom/", img:"screenshots/jump.jpg",
-    dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","英文"],
+    dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","南勢阿美語","秀姑巒阿美語","海岸阿美語","馬蘭阿美語","恆春阿美語","賽夏語","邵語","英文"],
     practice:["單字記憶","個人單字庫"],
     how:"背單字賺金幣，跳平台、買家具裝飾自己的房子，還有全服排行榜。可以自己匯入想背的單字，做成自己的單字庫。",
     practiceText:"每個語別內建學習詞表 1,094 個單字，也可以練習自己匯入的單字。" },
@@ -255,6 +255,9 @@ function dialectGroup(d){
   if(d.endsWith("賽德克語")) return "賽德克族";
   if(d === "太魯閣語") return "太魯閣族";
   if(d.endsWith("排灣語")) return "排灣族";
+  if(d.endsWith("阿美語")) return "阿美族";
+  if(d === "賽夏語") return "賽夏族";
+  if(d === "邵語") return "邵族";
   return "其他語言";
 }
 
@@ -272,7 +275,7 @@ let activePractice = "";
     const grp = dialectGroup(d);
     (groups[grp] = groups[grp] || new Set()).add(d);
   }));
-  const GROUP_ORDER = ["布農族","泰雅族","賽德克族","太魯閣族","排灣族","其他語言"];
+  const GROUP_ORDER = ["布農族","泰雅族","賽德克族","太魯閣族","排灣族","阿美族","賽夏族","邵族","其他語言"];
   Object.keys(groups).sort((a,b) => GROUP_ORDER.indexOf(a) - GROUP_ORDER.indexOf(b)).forEach(grp => {
     const og = document.createElement("optgroup"); og.label = grp;
     [...groups[grp]].forEach(d => {
