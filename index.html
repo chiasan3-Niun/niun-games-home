@@ -115,6 +115,30 @@
   .credits h2{font-size:17px;font-weight:900;color:#00695c;margin:0 0 8px;text-align:center}
   .credits p{margin:6px 0}
   .credits a{color:#1565c0;word-break:break-all}
+
+  /* ---------- Error report ---------- */
+  .report-wrap{max-width:860px;margin:0 auto;padding:0 14px 10px}
+  .report{background:#fff;border-radius:28px;padding:26px 24px 22px;border:3px solid #fff;
+    box-shadow:0 8px 0 #ef5350,0 22px 36px rgba(80,20,20,.16)}
+  .report h2{font-size:24px;font-weight:900;color:#c62828;text-align:center;margin-bottom:6px}
+  .report .lead{text-align:center;color:#5d4037;font-weight:700;margin-bottom:18px}
+  .report .row{margin-bottom:14px}
+  .report textarea,.report input[type=text]{width:100%;padding:13px 18px;font-size:16px;font-family:inherit;font-weight:700;
+    border:3px solid #ef9a9a;border-radius:20px;background:#fff8f8;color:var(--ink);
+    box-shadow:inset 0 3px 6px rgba(198,40,40,.10)}
+  .report textarea{min-height:110px;resize:vertical;border-radius:20px}
+  .report textarea:focus,.report input[type=text]:focus{outline:none;border-color:#fb8c00}
+  .report .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+  .report button{flex:1 1 200px;border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:17px;
+    padding:14px;border-radius:999px;color:#fff;background:linear-gradient(180deg,#ef5350,#c62828);
+    box-shadow:0 6px 0 #7f0000,inset 0 3px 5px rgba(255,255,255,.5)}
+  .report button:active{transform:translateY(4px);box-shadow:0 2px 0 #7f0000}
+  .report button:disabled{opacity:.6;cursor:default}
+  .report button.copy{background:linear-gradient(180deg,#ffb74d,#f57c00);box-shadow:0 6px 0 #bf360c,inset 0 3px 5px rgba(255,255,255,.5)}
+  #r-msg{text-align:center;font-weight:900;color:#2e7d32;margin-top:12px;min-height:24px}
+  .card .report-btn{margin-top:10px;display:block;text-align:center;font-size:14.5px;font-weight:900;
+    color:#c62828;background:#ffebee;border:2px dashed #ef9a9a;border-radius:999px;padding:8px;cursor:pointer;font-family:inherit;width:100%}
+  .card .report-btn:hover{background:#ffcdd2}
 </style>
 </head>
 <body>
@@ -151,6 +175,48 @@
   <div class="grid" id="grid"></div>
   <div class="empty" id="empty">😢 找不到符合的遊戲，換個關鍵字或清除篩選再試試看。</div>
 </main>
+
+<section class="report-wrap" id="report">
+  <div class="report">
+    <h2>🐞 發現錯誤？幫忙回報</h2>
+    <p class="lead">玩遊戲的時候如果看到單字拼錯、發音不對、圖片配錯，或是按鈕沒反應，<br>請在這裡告訴我們，不用帳號，送出後我們會檢查並修正，謝謝你幫忙找錯誤！</p>
+    <div class="row">
+      <div>
+        <label class="flabel" for="r-game">🎮 哪個遊戲</label>
+        <select id="r-game"></select>
+      </div>
+      <div>
+        <label class="flabel" for="r-lang">🗣️ 方言別</label>
+        <select id="r-lang"></select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label class="flabel" for="r-type">❓ 錯誤類型</label>
+        <select id="r-type">
+          <option>單字拼寫錯誤</option>
+          <option>發音不正確／沒有聲音</option>
+          <option>中文意思不正確</option>
+          <option>圖片配錯</option>
+          <option>句子不正確</option>
+          <option>按鈕沒反應／操作問題</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div>
+        <label class="flabel" for="r-contact">✉️ 你的稱呼或聯絡方式（可不填）</label>
+        <input type="text" id="r-contact" placeholder="例如：王老師／學校名稱">
+      </div>
+    </div>
+    <label class="flabel" for="r-text">📝 錯誤說明（哪個單字／哪一課／哪一關，寫越清楚越好）</label>
+    <textarea id="r-text" placeholder="例如：第3單元海報2，狗的單字拼錯了，應該是……"></textarea>
+    <div class="btns">
+      <button type="button" id="r-send">送出回報（不用帳號）</button>
+      <button type="button" id="r-copy" class="copy">複製回報內容</button>
+    </div>
+    <p id="r-msg"></p>
+  </div>
+</section>
 
 <footer>
   <p>設計者 Niun Istasipal</p>
@@ -320,6 +386,7 @@ function render(){
         <p><b>玩法：</b>${g.how}</p>
         <p><b>練習內容：</b>${g.practiceText}</p>
         <a class="play" href="${g.url}" target="_blank" rel="noopener">▶ 開始玩</a>
+        <button type="button" class="report-btn" onclick="reportGame('${g.title}')">🐞 發現錯誤？回報這個遊戲</button>
       </div>
     </article>`).join("");
   emptyEl.style.display = list.length ? "none" : "block";
@@ -332,6 +399,51 @@ document.getElementById("clearBtn").onclick = () => {
   kwEl.value = ""; dialectSel.value = ""; activePractice = ""; render();
 };
 render();
+
+/* ---------- 錯誤回報 ---------- */
+(function buildReport(){
+  const gameSel = document.getElementById("r-game");
+  GAMES.forEach(g => { const o=document.createElement("option"); o.textContent=g.title; gameSel.appendChild(o); });
+  const other=document.createElement("option"); other.textContent="首頁／其他"; gameSel.appendChild(other);
+  const langSel = document.getElementById("r-lang");
+  const langs=[...new Set(GAMES.flatMap(g=>g.dialects))];
+  langs.forEach(d => { const o=document.createElement("option"); o.textContent=d; langSel.appendChild(o); });
+  const unsure=document.createElement("option"); unsure.textContent="不確定／跟方言別無關"; langSel.appendChild(unsure);
+})();
+function reportGame(title){
+  document.getElementById("r-game").value = title;
+  document.getElementById("report").scrollIntoView({behavior:"smooth"});
+  setTimeout(()=>document.getElementById("r-text").focus(), 600);
+}
+function reportText(){
+  return "【Niun 的族語遊戲樂園 錯誤回報】\n遊戲：" + document.getElementById("r-game").value
+    + "\n方言別：" + document.getElementById("r-lang").value
+    + "\n錯誤類型：" + document.getElementById("r-type").value
+    + "\n說明：" + document.getElementById("r-text").value
+    + "\n回報者：" + (document.getElementById("r-contact").value || "（未填）");
+}
+document.getElementById("r-send").onclick = function(){
+  const textEl = document.getElementById("r-text");
+  if(!textEl.value.trim()){ alert("請先寫一下錯誤說明，我們才知道要修哪裡喔！"); textEl.focus(); return; }
+  const btn=this; btn.disabled=true; btn.textContent="送出中…";
+  fetch("https://formsubmit.co/ajax/chiasan3@gmail.com",{method:"POST",
+    headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({_subject:"族語遊戲樂園錯誤回報：" + document.getElementById("r-game").value + " " + document.getElementById("r-lang").value,
+      message:reportText()})})
+  .then(r=>r.json()).then(()=>{
+    btn.textContent="✅ 已送出，謝謝回報！";
+    document.getElementById("r-msg").textContent="收到你的回報了，我們會檢查並修正！";
+    textEl.value="";
+    setTimeout(()=>{btn.disabled=false;btn.textContent="送出回報（不用帳號）";},3000);
+  })
+  .catch(()=>{ btn.disabled=false; btn.textContent="送出回報（不用帳號）";
+    alert("送出失敗，請按「複製回報內容」貼給設計者。"); });
+};
+document.getElementById("r-copy").onclick = function(){
+  navigator.clipboard.writeText(reportText()).then(()=>{
+    document.getElementById("r-msg").textContent="已複製，可以貼給設計者。";
+  });
+};
 </script>
 </body>
 </html>
