@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>布農族繪本發音｜Niun 的族語遊戲樂園</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:linear-gradient(180deg,#b3e5fc,#fff8e1);min-height:100vh;display:flex;flex-direction:column}
+header{text-align:center;padding:18px 12px 10px}h1{font-size:clamp(22px,5vw,34px);font-weight:900;color:#01579b}
+.sub{color:#00695c;font-weight:700;margin-top:4px}
+.tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px}
+.tab{border:3px solid #4fc3f7;background:#fff;color:#0277bd;border-radius:999px;padding:9px 20px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #b3e5fc}
+.tab.on{background:#039be5;color:#fff;box-shadow:0 2px 0 #01579b;transform:translateY(2px)}
+iframe{flex:1;width:100%;border:none;min-height:78vh;background:#fff}
+.back{text-align:center;padding:12px}.back a{color:#00695c;font-weight:900;text-decoration:none;background:#fff;padding:8px 20px;border-radius:999px;box-shadow:0 4px 0 #80cbc4}</style></head>
+<body><header><h1>🔊 布農族繪本發音</h1><p class="sub">選你的群：繪本 16 個單字，音節一格一格點著聽</p></header>
+<nav class="tabs" id="tabs"></nav>
+<iframe id="game" title="布農族繪本發音"></iframe>
+<p class="back"><a href="./">← 回 Niun 的族語遊戲樂園</a></p>
+<script>
+const GROUPS=[["luan","巒群"],["dan","丹群"],["ka","卡群"],["zhuo","卓群"],["jun","郡群"]];
+const tabs=document.getElementById("tabs"),frame=document.getElementById("game");
+function pick(key){
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.k===key));
+  frame.src="bunun-pron/"+key+"/";
+  history.replaceState(null,"","#"+key);
+}
+GROUPS.forEach(([k,name])=>{const b=document.createElement("button");b.type="button";b.className="tab";b.dataset.k=k;b.textContent=name;b.onclick=()=>pick(k);tabs.appendChild(b);});
+const start=GROUPS.some(([k])=>k===location.hash.slice(1))?location.hash.slice(1):"luan";
+pick(start);
+</script></body></html>

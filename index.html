@@ -204,13 +204,13 @@
         </select>
       </div>
       <div>
-        <label class="flabel" for="r-contact">✉️ 你的稱呼或聯絡方式（可不填）</label>
-        <input type="text" id="r-contact" placeholder="例如：王老師／學校名稱">
+        <label class="flabel" for="r-contact">✉️ 如需回覆，請填寫 Email（可不填）</label>
+        <input type="text" id="r-contact" placeholder="例如：teacher@school.edu.tw">
       </div>
     </div>
     <label class="flabel" for="r-text">📝 錯誤說明（哪個單字／哪一課／哪一關，寫越清楚越好）</label>
     <textarea id="r-text" placeholder="例如：第3單元海報2，狗的單字拼錯了，應該是……"></textarea>
-    <label class="flabel" for="r-file">🖼️ 附上截圖或錄音（可不填，圖片／音檔都可以，檔案不要太大）</label>
+    <label class="flabel" for="r-file">🖼️ 附上截圖或錄音（可不填，圖片／音檔都可以，合計 2 MB 以內）</label>
     <input type="file" id="r-file" accept="image/*,audio/*" multiple>
     <p id="r-filemsg" style="font-size:.9em;color:#666"></p>
     <div class="btns">
@@ -248,74 +248,41 @@ const SIX = ["賽考利克泰雅語", ...BUNUN5];
 const ALL26 = [...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","南勢阿美語","秀姑巒阿美語","海岸阿美語","馬蘭阿美語","恆春阿美語","賽夏語","邵語"];
 const GAMES = [
   { title:"族語單詞競賽練習海報", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/", img:"screenshots/poster.jpg",
-    dialects:ALL26, practice:["單字","句型造句","聽力發音","單詞競賽"],
-    how:"48 張情境海報，把單字拖曳配對到圖片上；點橘色格子可以換詞造句；挑戰模式看中文、自己組出句子。",
-    practiceText:"12 個單元的情境對話單字與句型，配合單詞競賽詞表練習。" },
+    dialects:ALL26, practice:["單字","句型","聽力","發音","單詞競賽"],
+    how:"48 張情境海報大挑戰！把單字拖到正確的圖片上，點橘色格子換詞造句，挑戰模式只看中文、自己組出整句，練到能直接上場比賽。",
+    practiceText:"文本來自族語E樂園學習詞表與句型篇對話，12 個單元情境。可以練單字認讀、聽力辨認和換詞造句。" },
   { title:"找一找闖關", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/findit.html", img:"screenshots/findit.jpg",
     dialects:ALL26, practice:["聽力","單字","單詞競賽"],
-    how:"48 關一關一關玩：聽發音，從一堆卡片裡找出對的那張放進箱子。有圖片版和文字版，玩到哪一關會自動記住。",
-    practiceText:"海報單字的聽力辨認，越後面的關卡重複出現的單字越多。" },
+    how:"48 關聽力大冒險！聽發音，從一堆卡片裡找出對的那張放進箱子，圖片版、文字版任你選，玩到哪一關自動幫你記住。",
+    practiceText:"文本來自族語E樂園學習詞表，海報單字全收錄。可以練聽力辨認和單字認讀，越後面的關卡越有挑戰。" },
   { title:"知識星空圖", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/starmap.html", img:"screenshots/starmap.jpg",
-    dialects:ALL26, practice:["單字複習","學習紀錄"],
-    how:"在海報和找一找裡練過的單字，會在星空圖上亮成星星；12 個單元是 12 個星座，可以搜尋單字，也可以分享自己的星空圖。",
-    practiceText:"看自己學過哪些單字、還有哪些沒亮起來，方便複習。" },
+    dialects:ALL26, practice:["單字"],
+    how:"你學過的單字會在夜空亮成星星！12 個單元是 12 個星座，練得越多、星空越亮，還可以搜尋單字、分享自己的星空圖。",
+    practiceText:"文本來自族語E樂園學習詞表，和海報、找一找連動。可以檢視學習進度、找出還沒學的單字來複習。" },
   { title:"山裡的跑酷", url:"https://chiasan3-niun.github.io/shanli-paoku/", img:"screenshots/parkour.jpg",
-    dialects:ALL26, practice:["聽力","句型對話","族語認證","單字"],
-    how:"答對題目換能量，操控小動物往上爬，爬到 1000 公尺山頂就成功。可以自己選角色，有山豬、猴子、蝸牛、台灣黑熊和聖誕老公公。",
-    practiceText:"族語E樂園句型篇國中版「生活百句」78 課的聽力四種題型，加上單字題。" },
+    dialects:ALL26, practice:["聽力","句型","族語認證","單字"],
+    how:"答對題目換能量，帶著山豬、黑熊往 1000 公尺山頂衝！答錯就沒力氣，爬多高看你答多準，還能自己選角色。",
+    practiceText:"文本來自族語E樂園句型篇國中版生活百句與學習詞表。可以練聽力理解、對話句型，順便準備族語認證。" },
   { title:"記憶籃：單字回家", url:"https://chiasan3-niun.github.io/memory-basket/", img:"screenshots/memory.jpg",
-    dialects:ALL26, practice:["單字記憶","發音音節","聽力發音"],
-    how:"水彩風格小遊戲，先選語別、再選一個字母進去玩，分四個階段：先認識 → 遮起來想 → 混在一起回收 → 延遲挑戰。真的記住的單字會「回家」進到籃子裡，音節可以一格一格點著聽。",
-    practiceText:"族語E樂園字母篇主動回想練習，26 個語別（布農5、泰雅6、賽德克3、太魯閣、排灣4、阿美5、賽夏、邵）共 3,008 個單字，附音節發音、慢速播放和遮中文練習。" },
+    dialects:ALL26, practice:["單字","發音","聽力"],
+    how:"水彩小遊戲，單字先認識、遮起來想、混在一起回收，最後延遲挑戰——真的記住的單字才會「回家」進籃子，音節還能一格一格點著聽。",
+    practiceText:"文本來自族語E樂園字母篇，每個字母一課，26 個語別共 3,008 個單字。可以練字母拼讀、音節發音和主動回想單字。" },
   { title:"跳跳單字王國", url:"https://chiasan3-niun.github.io/jump-vocab-kingdom/", img:"screenshots/jump.jpg",
-    dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","南勢阿美語","秀姑巒阿美語","海岸阿美語","馬蘭阿美語","恆春阿美語","賽夏語","邵語","英文"],
-    practice:["單字記憶","個人單字庫"],
-    how:"背單字賺金幣，跳平台、買家具裝飾自己的房子，還有全服排行榜。可以自己匯入想背的單字，做成自己的單字庫。",
-    practiceText:"每個語別內建學習詞表 1,094 個單字，也可以練習自己匯入的單字。" },
+    dialects:[...ALL26,"英文"], practice:["單字","個人單字庫"],
+    how:"背自己的單字，蓋自己的王國！跳平台賺金幣、買家具裝飾房子，還有全服排行榜，自己的單字自己匯入來背。",
+    practiceText:"文本來自族語E樂園學習詞表，每個語別內建 1,094 個單字，也可以匯入自己的單字庫。可以練單字記憶和拼讀。" },
   { title:"蝸牛布農族飲食故事繪本", url:"https://snail-bunun-picturebooks.vercel.app/", img:"screenshots/snail.jpg",
-    dialects:BUNUN5, practice:["繪本閱讀","聽力發音"],
-    how:"五個方言別的全族語繪本都可以線上讀、聽有聲繪本，還有動物閃卡和「跟著繪本找蝸牛」小遊戲。",
-    practiceText:"繪本故事閱讀，認識布農族飲食文化和相關詞彙。" },
-  { title:"巒群布農語發音網站", url:"https://muse.ai/s/luan-qun-bu-nong-yu-fa-yin-wang-zhan-ac6xdxjxfruxxxx6/Rk3Mh-b17vCcclWZUyMr0-lBRqy_h_g3L0aQdQxHpts", img:"screenshots/pron-luan.jpg",
-    dialects:["巒群布農語"], practice:["發音音節","聽力"],
-    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
-    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
-  { title:"卡群布農語發音網站", url:"https://muse.ai/s/qia-qun-bu-nong-yu-fa-yin-wang-zhan-xzq6xgxqaxhxyxuab/4fHDMBXB4e5Q30NNWOkqFmWP7oAlTsmaf30z45bdmBg", img:"screenshots/pron-ka.jpg",
-    dialects:["卡群布農語"], practice:["發音音節","聽力"],
-    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
-    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
-  { title:"郡群布農語發音網站", url:"https://muse.ai/s/jun-qun-bu-nong-yu-fa-yin-wang-zhan-hb6xgxqaxgb0xwxh/wccLuqoCDOonIJKf5tBVQR6tzpqGSxHivvCgQlT83-Y", img:"screenshots/pron-jun.jpg",
-    dialects:["郡群布農語"], practice:["發音音節","聽力"],
-    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
-    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
-  { title:"丹群布農語發音網站", url:"https://muse.ai/s/dan-qun-bu-nong-yu-fa-yin-wang-zhan-xsxi6xgxqaxdxhagxu/zxF_-l7J0NlkUzMrWDDe32-yq-oMVUOG5YBBGt-UpR4", img:"screenshots/pron-dan.jpg",
-    dialects:["丹群布農語"], practice:["發音音節","聽力"],
-    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
-    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
-  { title:"卓群布農語發音網站", url:"https://muse.ai/s/zhuo-qun-bu-nong-yu-fa-yin-wang-zhan-xfq6xgxqaxczevxj/NILVRfxTT505NxfnPwsr8R9R_qqt-MdaJ1PbySBfSBA", img:"screenshots/pron-zhuo.jpg",
-    dialects:["卓群布農語"], practice:["發音音節","聽力"],
-    how:"點單字聽發音，點每一個音節可以分開聽，也可以慢速播放；把中文遮起來，自己先想想看是什麼意思。",
-    practiceText:"繪本 16 個單字的發音和音節拼讀。" },
-  { title:"巒群布農語找一找遊戲", url:"https://muse.ai/s/zhao-yi-zhao-you-xi-xdxo6xdexjxe6xa6d/wY4gb232tmOCrJH98XPpxl1JVxfuHLLodqXIINAXOsc", img:"screenshots/find-luan.jpg",
-    dialects:["巒群布農語"], practice:["聽力","單字"],
-    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
-    practiceText:"繪本 16 個單字的聽力辨認。" },
-  { title:"卡群布農語找一找遊戲", url:"https://muse.ai/s/qia-qun-bu-nong-yu-zhao-yi-zhao-you-xi-mxq6xgxqxdcx0xnek/dBWdIVAlvldykXa5A8d7ryOGWbVZWgENscctg7q1FXU", img:"screenshots/find-ka.jpg",
-    dialects:["卡群布農語"], practice:["聽力","單字"],
-    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
-    practiceText:"繪本 16 個單字的聽力辨認。" },
-  { title:"郡群布農語找一找遊戲", url:"https://muse.ai/s/jun-qun-bu-nong-yu-zhao-yi-zhao-you-xi-vi6xgxqxdgxpyxoxj/bIj7De_LWinHNqux8-egAYQ8_nhOMYzQoVmKdO4eYdo", img:"screenshots/find-jun.jpg",
-    dialects:["郡群布農語"], practice:["聽力","單字"],
-    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
-    practiceText:"繪本 16 個單字的聽力辨認。" },
-  { title:"丹群布農語找一找遊戲", url:"https://muse.ai/s/dan-qun-bu-nong-yu-zhao-yi-zhao-you-xi-xdi6xgxqxdbpxtah/LbTtY5hrybeLsUanYJHeBxVAkJKuDy960OWYDRw_J1c", img:"screenshots/find-dan.jpg",
-    dialects:["丹群布農語"], practice:["聽力","單字"],
-    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
-    practiceText:"繪本 16 個單字的聽力辨認。" },
-  { title:"卓群布農語找一找遊戲", url:"https://muse.ai/s/zhuo-qun-bu-nong-yu-zhao-yi-70f44d10-yi6xgxqxdexnxgrxo/Xe6uwrNdPBuwPD65Hn5KcqfUlC-drTruuwWKnl4Cyts", img:"screenshots/find-zhuo.jpg",
-    dialects:["卓群布農語"], practice:["聽力","單字"],
-    how:"聽族語，從一堆東西裡找出對的那個放進木箱；找對了會唸出那個單字的發音。",
-    practiceText:"繪本 16 個單字的聽力辨認。" },
+    dialects:BUNUN5, practice:["繪本閱讀","聽力","發音"],
+    how:"跟著蝸牛去旅行！五群的全族語繪本線上讀、聽有聲繪本，還有動物閃卡和「跟著繪本找蝸牛」小遊戲。",
+    practiceText:"文本來自布農族飲食故事繪本，五群各有自己的版本。可以練繪本閱讀、聽力理解，認識布農族飲食文化。" },
+  { title:"布農族繪本發音", url:"bunun-pronunciation.html", img:"screenshots/pron-luan.jpg",
+    dialects:BUNUN5, practice:["發音","聽力","單字"],
+    how:"點單字聽發音，音節一格一格分開聽，還能慢速播放、連續播放；把中文遮起來，先想想看是什麼意思。進去選你的群：巒、丹、卡、卓、郡群。",
+    practiceText:"文本來自布農族飲食故事繪本，每群自己的 16 個單字。可以練音節拼讀和發音聽辨。" },
+  { title:"布農族找一找", url:"bunun-findit.html", img:"screenshots/find-luan.jpg",
+    dialects:BUNUN5, practice:["聽力","單字"],
+    how:"耳朵大挑戰！聽族語，從一堆東西裡找出對的那個放進木箱，找對了會唸出發音。進去選你的群：巒、丹、卡、卓、郡群。",
+    practiceText:"文本來自布農族飲食故事繪本，每群自己的 16 個單字。可以練聽力辨認和單字認讀。" },
 ];
 
 /* 方言別分組：依名稱自動歸到族群，新增方言別會自己出現 */
@@ -328,6 +295,7 @@ function dialectGroup(d){
   if(d.endsWith("阿美語")) return "阿美族";
   if(d === "賽夏語") return "賽夏族";
   if(d === "邵語") return "邵族";
+  if(d === "英文") return "英文";
   return "其他語言";
 }
 
@@ -353,7 +321,7 @@ let activePractice = "";
     });
     dialectSel.appendChild(og);
   });
-  const practices = [...new Set(GAMES.flatMap(g => g.practice))];
+  const practices = ["單字","聽力","發音","句型","單詞競賽","族語認證","繪本閱讀","個人單字庫"].filter(p => GAMES.some(g => g.practice.includes(p)));
   practices.forEach(p => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "chip"; b.textContent = p;
@@ -384,7 +352,7 @@ function render(){
       <img class="shot" src="${g.img}" alt="${g.title}遊戲畫面" loading="lazy">
       <div class="body">
         <h2>${g.title}</h2>
-        <div class="tags">${g.dialects.map(d => `<span class="tag d">${d}</span>`).join("")}</div>
+        <div class="tags">${[...new Set(g.dialects.map(dialectGroup))].map(d => `<span class="tag d">${d}</span>`).join("")}</div>
         <div class="tags">${g.practice.map(p => `<span class="tag p">${p}</span>`).join("")}</div>
         <p><b>玩法：</b>${g.how}</p>
         <p><b>練習內容：</b>${g.practiceText}</p>
@@ -423,11 +391,13 @@ function reportText(){
     + "\n方言別：" + document.getElementById("r-lang").value
     + "\n錯誤類型：" + document.getElementById("r-type").value
     + "\n說明：" + document.getElementById("r-text").value
-    + "\n回報者：" + (document.getElementById("r-contact").value || "（未填）");
+    + "\n回覆 Email：" + (document.getElementById("r-contact").value || "（未填）");
 }
 document.getElementById("r-send").onclick = function(){
   const textEl = document.getElementById("r-text");
   if(!textEl.value.trim()){ alert("請先寫一下錯誤說明，我們才知道要修哪裡喔！"); textEl.focus(); return; }
+  const totalSize=[...document.getElementById("r-file").files].reduce((a,f)=>a+f.size,0);
+  if(totalSize > 2*1024*1024){ alert("附件合計超過 2 MB，請換小一點的檔案再送出喔！"); return; }
   const btn=this; btn.disabled=true; btn.textContent="送出中…";
   const fd=new FormData();
   fd.append("_subject","族語遊戲樂園錯誤回報：" + document.getElementById("r-game").value + " " + document.getElementById("r-lang").value);
@@ -447,8 +417,13 @@ document.getElementById("r-send").onclick = function(){
     alert("送出失敗，請按「複製回報內容」貼給設計者。"); });
 };
 document.getElementById("r-file").onchange = function(){
-  const names=[...this.files].map(f=>f.name+"（"+(f.size/1024/1024).toFixed(1)+" MB）");
-  document.getElementById("r-filemsg").textContent = names.length ? "已選："+names.join("、") : "";
+  const names=[...this.files].map(f=>f.name+"（"+(f.size/1024/1024).toFixed(2)+" MB）");
+  const total=[...this.files].reduce((a,f)=>a+f.size,0);
+  const over = total > 2*1024*1024;
+  document.getElementById("r-filemsg").textContent = names.length
+    ? "已選："+names.join("、")+"，合計 "+(total/1024/1024).toFixed(2)+" MB"+(over?"，超過 2 MB，請換小一點的檔案！":"")
+    : "";
+  document.getElementById("r-filemsg").style.color = over ? "#c62828" : "#666";
 };
 document.getElementById("r-copy").onclick = function(){
   navigator.clipboard.writeText(reportText()).then(()=>{
