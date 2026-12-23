@@ -210,6 +210,9 @@
     </div>
     <label class="flabel" for="r-text">📝 錯誤說明（哪個單字／哪一課／哪一關，寫越清楚越好）</label>
     <textarea id="r-text" placeholder="例如：第3單元海報2，狗的單字拼錯了，應該是……"></textarea>
+    <label class="flabel" for="r-file">🖼️ 附上截圖或錄音（可不填，圖片／音檔都可以，檔案不要太大）</label>
+    <input type="file" id="r-file" accept="image/*,audio/*" multiple>
+    <p id="r-filemsg" style="font-size:.9em;color:#666"></p>
     <div class="btns">
       <button type="button" id="r-send">送出回報（不用帳號）</button>
       <button type="button" id="r-copy" class="copy">複製回報內容</button>
@@ -245,15 +248,15 @@ const SIX = ["賽考利克泰雅語", ...BUNUN5];
 const ALL26 = [...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","南勢阿美語","秀姑巒阿美語","海岸阿美語","馬蘭阿美語","恆春阿美語","賽夏語","邵語"];
 const GAMES = [
   { title:"族語單詞競賽練習海報", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/", img:"screenshots/poster.jpg",
-    dialects:SIX, practice:["單字","句型造句","聽力發音","單詞競賽"],
+    dialects:ALL26, practice:["單字","句型造句","聽力發音","單詞競賽"],
     how:"48 張情境海報，把單字拖曳配對到圖片上；點橘色格子可以換詞造句；挑戰模式看中文、自己組出句子。",
     practiceText:"12 個單元的情境對話單字與句型，配合單詞競賽詞表練習。" },
   { title:"找一找闖關", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/findit.html", img:"screenshots/findit.jpg",
-    dialects:[...SIX,"澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語"], practice:["聽力","單字","單詞競賽"],
+    dialects:ALL26, practice:["聽力","單字","單詞競賽"],
     how:"48 關一關一關玩：聽發音，從一堆卡片裡找出對的那張放進箱子。有圖片版和文字版，玩到哪一關會自動記住。",
     practiceText:"海報單字的聽力辨認，越後面的關卡重複出現的單字越多。" },
   { title:"知識星空圖", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/starmap.html", img:"screenshots/starmap.jpg",
-    dialects:SIX, practice:["單字複習","學習紀錄"],
+    dialects:ALL26, practice:["單字複習","學習紀錄"],
     how:"在海報和找一找裡練過的單字，會在星空圖上亮成星星；12 個單元是 12 個星座，可以搜尋單字，也可以分享自己的星空圖。",
     practiceText:"看自己學過哪些單字、還有哪些沒亮起來，方便複習。" },
   { title:"山裡的跑酷", url:"https://chiasan3-niun.github.io/shanli-paoku/", img:"screenshots/parkour.jpg",
@@ -261,9 +264,9 @@ const GAMES = [
     how:"答對題目換能量，操控小動物往上爬，爬到 1000 公尺山頂就成功。可以自己選角色，有山豬、猴子、蝸牛、台灣黑熊和聖誕老公公。",
     practiceText:"族語E樂園句型篇國中版「生活百句」78 課的聽力四種題型，加上單字題。" },
   { title:"記憶籃：單字回家", url:"https://chiasan3-niun.github.io/memory-basket/", img:"screenshots/memory.jpg",
-    dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語"], practice:["單字記憶","發音音節","聽力發音"],
+    dialects:ALL26.slice(0,19), practice:["單字記憶","發音音節","聽力發音"],
     how:"水彩風格小遊戲，先選語別、再選一個字母進去玩，分四個階段：先認識 → 遮起來想 → 混在一起回收 → 延遲挑戰。真的記住的單字會「回家」進到籃子裡，音節可以一格一格點著聽。",
-    practiceText:"族語E樂園字母篇主動回想練習，布農五群＋泰雅六語別＋賽德克三語別＋太魯閣＋排灣四語別共 2,208 個單字，附音節發音、慢速播放和遮中文練習。" },
+    practiceText:"族語E樂園字母篇主動回想練習，26 個語別（布農5、泰雅6、賽德克3、太魯閣、排灣4、阿美5、賽夏、邵）共 3,008 個單字，附音節發音、慢速播放和遮中文練習。" },
   { title:"跳跳單字王國", url:"https://chiasan3-niun.github.io/jump-vocab-kingdom/", img:"screenshots/jump.jpg",
     dialects:[...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","南勢阿美語","秀姑巒阿美語","海岸阿美語","馬蘭阿美語","恆春阿美語","賽夏語","邵語","英文"],
     practice:["單字記憶","個人單字庫"],
@@ -426,18 +429,26 @@ document.getElementById("r-send").onclick = function(){
   const textEl = document.getElementById("r-text");
   if(!textEl.value.trim()){ alert("請先寫一下錯誤說明，我們才知道要修哪裡喔！"); textEl.focus(); return; }
   const btn=this; btn.disabled=true; btn.textContent="送出中…";
+  const fd=new FormData();
+  fd.append("_subject","族語遊戲樂園錯誤回報：" + document.getElementById("r-game").value + " " + document.getElementById("r-lang").value);
+  fd.append("message",reportText());
+  const files=document.getElementById("r-file").files;
+  for(const f of files){ fd.append("attachment",f); }
   fetch("https://formsubmit.co/ajax/chiasan3@gmail.com",{method:"POST",
-    headers:{"Content-Type":"application/json","Accept":"application/json"},
-    body:JSON.stringify({_subject:"族語遊戲樂園錯誤回報：" + document.getElementById("r-game").value + " " + document.getElementById("r-lang").value,
-      message:reportText()})})
+    headers:{"Accept":"application/json"},
+    body:fd})
   .then(r=>r.json()).then(()=>{
     btn.textContent="✅ 已送出，謝謝回報！";
     document.getElementById("r-msg").textContent="收到你的回報了，我們會檢查並修正！";
-    textEl.value="";
+    textEl.value=""; document.getElementById("r-file").value=""; document.getElementById("r-filemsg").textContent="";
     setTimeout(()=>{btn.disabled=false;btn.textContent="送出回報（不用帳號）";},3000);
   })
   .catch(()=>{ btn.disabled=false; btn.textContent="送出回報（不用帳號）";
     alert("送出失敗，請按「複製回報內容」貼給設計者。"); });
+};
+document.getElementById("r-file").onchange = function(){
+  const names=[...this.files].map(f=>f.name+"（"+(f.size/1024/1024).toFixed(1)+" MB）");
+  document.getElementById("r-filemsg").textContent = names.length ? "已選："+names.join("、") : "";
 };
 document.getElementById("r-copy").onclick = function(){
   navigator.clipboard.writeText(reportText()).then(()=>{
