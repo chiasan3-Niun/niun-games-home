@@ -353,22 +353,56 @@ function matches(g, kw, dialect, practice){
   return true;
 }
 
+/* 排序規則：第一排最新遊戲（小妖怪單字對戰、情報空戰）固定置頂；
+   其餘依真實點擊數由多到少（全網域統計優先，尚無資料時用這台裝置的點擊紀錄），
+   沒有點擊的遊戲排後面。星星只在有足夠真實點擊資料時才顯示，不造假。 */
+const PINNED = ["小妖怪單字對戰","情報空戰"];
+let clickCounts = {};
+try { clickCounts = JSON.parse(localStorage.getItem("niun-home-clicks") || "{}"); } catch(e){}
+const SB_URL = "https://hssizjmyyrvduzqotkhl.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhzc2l6am15eXJ2ZHV6cW90a2hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTA4NDYsImV4cCI6MjExMzM2Njg0Nn0.UiDSDF8GrnmA-R-VK9gEbCRhDi0ZaBrnpYn0_6-KX5U";
+fetch(SB_URL + "/rest/v1/game_clicks?select=game", {headers:{apikey:SB_KEY, Authorization:"Bearer "+SB_KEY}})
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(rows => { const c={}; rows.forEach(x=>c[x.game]=(c[x.game]||0)+1); clickCounts=c; render(); })
+  .catch(()=>{});
+function recordClick(title){
+  clickCounts[title] = (clickCounts[title]||0) + 1;
+  try { localStorage.setItem("niun-home-clicks", JSON.stringify(clickCounts)); } catch(e){}
+  fetch(SB_URL + "/rest/v1/game_clicks", {method:"POST", keepalive:true,
+    headers:{apikey:SB_KEY, Authorization:"Bearer "+SB_KEY, "Content-Type":"application/json", Prefer:"return=minimal"},
+    body:JSON.stringify({game:title})}).catch(()=>{});
+}
+function sortedGames(){
+  const pinned = PINNED.map(t => GAMES.find(g => g.title === t)).filter(Boolean);
+  const rest = GAMES.filter(g => !PINNED.includes(g.title))
+    .slice().sort((a,b) => (clickCounts[b.title]||0) - (clickCounts[a.title]||0));
+  return [...pinned, ...rest];
+}
+function stars(g){
+  const max = Math.max(0, ...GAMES.map(x => clickCounts[x.title]||0));
+  const n = clickCounts[g.title]||0;
+  if(max < 10 || n === 0) return "";
+  const s = Math.max(1, Math.round(n / max * 5));
+  return `<div class="tags"><span class="tag p" title="依真實點擊數">${"★".repeat(s)}${"☆".repeat(5-s)}</span></div>`;
+}
+
 function render(){
   const kw = kwEl.value.trim();
   const dialect = dialectSel.value;
   document.querySelectorAll(".chip").forEach(c =>
     c.classList.toggle("on", c.dataset.practice === activePractice));
-  const list = GAMES.filter(g => matches(g, kw, dialect, activePractice));
+  const list = sortedGames().filter(g => matches(g, kw, dialect, activePractice));
   gridEl.innerHTML = list.map(g => `
     <article class="card">
       <img class="shot" src="${g.img}" alt="${g.title}遊戲畫面" loading="lazy">
       <div class="body">
         <h2>${g.title}</h2>
+        ${stars(g)}
         <div class="tags">${[...new Set(g.dialects.map(dialectGroup))].map(d => `<span class="tag d">${d}</span>`).join("")}</div>
         <div class="tags">${g.practice.map(p => `<span class="tag p">${p}</span>`).join("")}</div>
         <p><b>玩法：</b>${g.how}</p>
         <p><b>練習內容：</b>${g.practiceText}</p>
-        <a class="play" href="${g.url}" target="_blank" rel="noopener">▶ 開始玩</a>
+        <a class="play" href="${g.url}" target="_blank" rel="noopener" onclick="recordClick('${g.title}')">▶ 開始玩</a>
         <button type="button" class="report-btn" onclick="reportGame('${g.title}')">🐞 發現錯誤？回報這個遊戲</button>
       </div>
     </article>`).join("");
