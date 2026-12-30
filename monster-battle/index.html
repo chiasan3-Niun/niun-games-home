@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>怪獸搶答大戰｜布農族五群</title>
+<title>怪獸搶答大戰｜26 種方言別</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#33261a;overflow:hidden;background:#cfe6bd}
@@ -83,7 +83,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 .chip{font-size:17px;font-weight:900;padding:10px 18px;border-radius:99px;border:2px solid #8a6b45;background:#fff}
 .chip.sel{background:#ffd166}
 .chip:disabled{opacity:.45;cursor:not-allowed;background:#e8e0d0}
-.chip small{display:block;font-size:12px;font-weight:800;color:#6b5a45}
+.peopleLab{flex-basis:100%;text-align:center;font-weight:900;color:#6b4a1f;margin-top:4px}.chip small{display:block;font-size:12px;font-weight:800;color:#6b5a45}
 .stepLab{text-align:center;font-weight:900;font-size:clamp(17px,2.6vw,21px);margin:12px 0 2px;color:#7a3b06}
 #rangeInfo{text-align:center;font-weight:800;line-height:1.7}
 .big{font-size:24px;font-weight:900;padding:14px 42px;border-radius:18px;border:3px solid #8a4b12;background:linear-gradient(#ffd166,#ff9f43)}
@@ -119,7 +119,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 .barRow{font-size:14px;gap:6px}.barRow .lab{flex-basis:118px}.barRow .num{flex-basis:92px}
 .sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
 </style></head><body><div id="bgLayer"></div><div id="app">
-<header><div class="t">👹 怪獸搶答大戰 <span style="font-size:.65em">布農族五群</span></div>
+<header><div class="t">👹 怪獸搶答大戰 <span style="font-size:.65em">26 種方言別</span></div>
 <button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
 <button class="ib" id="pauseBtn" title="暫停">⏸</button><button class="ib" id="homeBtn" title="首頁">🏠</button><button class="ib" id="helpBtn" title="玩法">？</button></header>
 
@@ -130,7 +130,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <div class="row" id="modeRow"></div>
 <div class="mgrid" id="mgrid"></div>
 <div id="p2Pick" style="display:none"><div style="text-align:center;font-weight:900;margin:8px 0 4px">玩家 2 選小妖怪（右邊）</div><div class="mgrid" id="mgrid2"></div></div>
-<div class="stepLab">② 再選題目範圍（布農哪一群＋內容＋細分類）</div>
+<div class="stepLab">② 再選題目範圍（族別＋方言別＋內容＋細分類）</div>
 <div class="row" id="groupRow"></div>
 <div class="row" id="typeRow"></div>
 <div class="stepLab" id="subLab">細分類（可多選，不選＝全部）</div>
@@ -148,9 +148,8 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <div class="small">線上連線：房主先在上面選好題目範圍，再建立房間，把 4 碼房號告訴朋友；朋友輸入房號加入後，用房主選的範圍對戰（加入時會顯示）。學習紀錄各記各的。</div>
 </div>
 <div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="shopBtn" style="background:linear-gradient(#ffd6e8,#f28bb4)">🛒 小妖怪商店</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="boardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
-<div class="small">布農族五群分開出題，各用自己群的詞和發音，不混用。<br>
-單詞競賽來源：2022 學習詞表（族語 E 樂園 klokah）五群各 1,094 詞；字母篇來源：族語 E 樂園字母篇。內容由財團法人原住民族語言研究發展基金會製作，以創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。<br>
-12 階教材生詞與族語認證（句型篇國中／高中版）五群皆已建置，各用自己群的資料，不混用。資料來源：原住民族語E樂園（klokah.iformosa.com.tw/resource）由財團法人原住民族語言研究發展基金會製作，以創用CC 姓名標示-非商業性-相同方式分享 4.0國際授權釋出。</div>
+<div class="small">26 種方言別分開出題，各用自己語別的詞和發音，不混用。<br>
+詞彙資料來源：族語 E 樂園（klokah.iformosa.com.tw/resource）2022 學習詞表、字母篇、十二年國教原住民族語文教材（12 階）、句型篇學習手冊（族語認證），由財團法人原住民族語言研究發展基金會製作，依創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
 </div></section>
 
 <section class="screen" id="scrBattle">
@@ -204,7 +203,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 </div></section>
 </div>
 <div id="shopDlg"><div id="shopDlgCard"></div></div>
-<script src="bg.js?v=20261231d"></script><script src="data.js?v=20261231d"></script><script src="monsters.js?v=20261231d"></script><script src="mqtt.min.js?v=20261231d"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
+<script src="bg.js?v=20261231e"></script><script src="data.js?v=20261231e"></script><script src="monsters.js?v=20261231e"></script><script src="mqtt.min.js?v=20261231e"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -229,13 +228,20 @@ let save=Object.assign({rank:0,streak:0,wins:0,losses:0,mon:0,music:true,sfx:tru
 if(!save.words)save.words={};if(!save.battles)save.battles=[];
 if(!save.qtypes)save.qtypes={};if(!save.days)save.days=[];
 if(save.bestAnsStreak==null)save.bestAnsStreak=0;if(save.curAnsStreak==null)save.curAnsStreak=0;
-/* ===== 布農五群 × 四種內容題庫（嚴格分群，不混用） ===== */
-const GROUPS=[["luan","巒群","Takbanuaz"],["dan","丹群","Takivatan"],["ka","卡群","Takibakha"],["zhuo","卓群","Takitudu"],["jun","郡群","Isbukun"]];
+/* ===== 26 種方言別 × 四種內容題庫（嚴格分語別，不混用；非布農題庫懶載入 banks/<key>.js） ===== */
+const GROUPS=[["luan", "巒群布農語", "Takbanuaz", "布農族"], ["dan", "丹群布農語", "Takivatan", "布農族"], ["ka", "卡群布農語", "Takibakha", "布農族"], ["zhuo", "卓群布農語", "Takitudu", "布農族"], ["jun", "郡群布農語", "Isbukun", "布農族"], ["squliq", "賽考利克泰雅語", "Squliq", "泰雅族"], ["tsole", "澤敖利泰雅語", "C'uli'", "泰雅族"], ["matuuwal", "汶水泰雅語", "Matu'uwal", "泰雅族"], ["plngawan", "萬大泰雅語", "Plngawan", "泰雅族"], ["skikun", "四季泰雅語", "Skikun", "泰雅族"], ["yilan-culi", "宜蘭澤敖利泰雅語", "宜蘭 C'uli'", "泰雅族"], ["tgdaya", "德固達雅賽德克語", "Tgdaya", "賽德克族"], ["toda", "都達賽德克語", "Toda", "賽德克族"], ["delugu", "德鹿谷賽德克語", "Truku", "賽德克族"], ["truku", "太魯閣語", "Truku", "太魯閣族"], ["paiwan-east", "東排灣語", "", "排灣族"], ["paiwan-north", "北排灣語", "", "排灣族"], ["paiwan-central", "中排灣語", "", "排灣族"], ["paiwan-south", "南排灣語", "", "排灣族"], ["amis-nanshi", "南勢阿美語", "", "阿美族"], ["amis-xiuguluan", "秀姑巒阿美語", "", "阿美族"], ["amis-coastal", "海岸阿美語", "", "阿美族"], ["amis-malan", "馬蘭阿美語", "", "阿美族"], ["amis-hengchun", "恆春阿美語", "", "阿美族"], ["saisiyat", "賽夏語", "", "賽夏族"], ["thao", "邵語", "", "邵族"]];
+const BANK_COUNTS={"luan":{"comp":[1094,69],"manual":[2499,108],"cert":[563,86],"alpha":[100,100]},"dan":{"comp":[1094,65],"alpha":[90,90],"cert":[567,69],"manual":[3380,86]},"ka":{"comp":[1094,58],"alpha":[103,103],"cert":[567,51],"manual":[3013,110]},"zhuo":{"comp":[1094,62],"alpha":[104,104],"cert":[559,63],"manual":[2799,92]},"jun":{"comp":[1094,77],"alpha":[90,90],"cert":[567,73],"manual":[3556,81]},"squliq":{"comp":[1094,63],"manual":[3521,178],"cert":[332,31],"alpha":[120,120]},"tsole":{"comp":[1094,72],"manual":[3349,136],"cert":[371,26],"alpha":[115,115]},"matuuwal":{"comp":[1094,45],"manual":[3635,94],"cert":[312,30],"alpha":[108,108]},"plngawan":{"comp":[1094,92],"manual":[2410,144],"cert":[331,47],"alpha":[115,115]},"skikun":{"comp":[1094,84],"manual":[2968,156],"cert":[307,37],"alpha":[115,115]},"yilan-culi":{"comp":[1094,85],"manual":[3091,137],"cert":[329,35],"alpha":[115,115]},"tgdaya":{"comp":[1094,109],"manual":[3638,126],"cert":[338,52],"alpha":[115,115]},"toda":{"comp":[1094,91],"manual":[4167,199],"cert":[341,42],"alpha":[118,118]},"delugu":{"comp":[1094,94],"manual":[4207,181],"cert":[349,38],"alpha":[123,123]},"truku":{"comp":[1094,104],"manual":[3161,190],"cert":[316,51],"alpha":[120,120]},"paiwan-east":{"comp":[1094,85],"manual":[3155,112],"cert":[293,50],"alpha":[140,140]},"paiwan-north":{"comp":[1094,53],"manual":[3383,60],"cert":[333,24],"alpha":[140,140]},"paiwan-central":{"comp":[1094,82],"manual":[3503,124],"cert":[333,30],"alpha":[137,137]},"paiwan-south":{"comp":[1094,57],"manual":[3532,93],"cert":[322,23],"alpha":[140,140]},"amis-nanshi":{"comp":[1094,83],"manual":[3290,113],"cert":[386,59],"alpha":[105,105]},"amis-xiuguluan":{"comp":[1094,53],"manual":[3247,73],"cert":[337,21],"alpha":[115,115]},"amis-coastal":{"comp":[1094,61],"manual":[3506,75],"cert":[325,32],"alpha":[115,115]},"amis-malan":{"comp":[1094,53],"manual":[4006,72],"cert":[346,28],"alpha":[115,115]},"amis-hengchun":{"comp":[1094,59],"manual":[3713,85],"cert":[359,34],"alpha":[115,115]},"saisiyat":{"comp":[1094,101],"manual":[2730,190],"cert":[317,64],"alpha":[115,115]},"thao":{"comp":[1094,96],"manual":[2409,92],"cert":[307,35],"alpha":[120,120]}};
 const TYPES=[["comp","🏆 單詞競賽"],["manual","📖 12階教材"],["cert","🎓 族語認證"],["alpha","🔤 字母篇"]];
 const groupName=g=>(GROUPS.find(x=>x[0]===g)||GROUPS[0])[1];
-const groupFull=g=>{const x=GROUPS.find(x=>x[0]===g)||GROUPS[0];return x[1]+" "+x[2]};
+const groupFull=g=>{const x=GROUPS.find(x=>x[0]===g)||GROUPS[0];return x[3]+"・"+x[1]+(x[2]?" "+x[2]:"")};
 const typeName=t=>(TYPES.find(x=>x[0]===t)||TYPES[0])[1].replace(/^\S+\s/,"");
 const bankOf=(g,t)=>(window.BANKS[g]||{})[t]||null;
+const bankLoading={};
+function ensureBank(g){if(window.BANKS[g])return Promise.resolve(true);
+ if(bankLoading[g])return bankLoading[g];
+ bankLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="banks/"+g+".js?v=20261231e";
+  sc.onload=()=>res(!!window.BANKS[g]);sc.onerror=()=>res(false);document.head.appendChild(sc)});
+ return bankLoading[g]}
 const COMP_THEMES=["數字","代名詞","疑問詞","親屬","人物","身體","動物","植物","物品","自然環境","天氣天象","住家場所","時間","方位","農事","狩獵","信仰祭儀","服飾織布","器具","交通","飲食","顏色","聲音","生活詞彙","動作1","動作2","飲食動作","感官言語","情感","日常動作","身體狀況","形容詞","助詞","動詞變化","否定詞","副詞連接詞"];
 function subKey(w,t){const e=w.e||"";
  if(t==="comp"){const m=e.match(/(\d{2})-/);return m?m[1]:"01"}
@@ -265,7 +271,7 @@ const rangeLabel=(g,t,subs)=>{const ks=subs===undefined?selSubKeys(g,t):subs;
 const wkey=(g,t,w)=>g+"|"+t+"|"+w.b+"|"+w.z;
 const hasAudio=w=>!!w&&w.a!==undefined&&w.a!==""&&w.a!==null;
 let selGroup=save.selGroup||"luan",selType=save.selType||"comp";
-if(!bankOf(selGroup,selType))selType="comp";
+if(!(BANK_COUNTS[selGroup]||{})[selType])selType="comp";
 /* 舊存檔遷移：舊單字都是巒群，字母篇的詞歸字母篇、其餘歸單詞競賽；段位/集點/怪獸/商店/排行榜原樣保留 */
 if(!save.words2){save.words2={};
  const alphaSet=new Set(window.BANKS.luan.alpha.map(w=>w.b+"|"+w.z));
@@ -279,7 +285,7 @@ const alphaLoading={};
 const alphaReady=g=>!!(window.ALPHA_AUDIO&&window.ALPHA_AUDIO[g]);
 function ensureAlpha(g){if(alphaReady(g))return Promise.resolve();
  if(alphaLoading[g])return alphaLoading[g];
- alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js?v=20261231d";
+ alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js?v=20261231e";
   sc.onload=()=>res();sc.onerror=()=>res();document.head.appendChild(sc)});
  return alphaLoading[g]}
 /* ===== 段位分級怪獸 + 集點商店 =====
@@ -346,35 +352,37 @@ function speak(w,g){if(!hasAudio(w))return;const grp=g||(G?G.group:selGroup);
 function renderHome(){
  $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級（${TIER_NAMES[playerTier()]}級怪獸出沒中）　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
  $("pointsLine").textContent=`⭐ 集點 ${save.points} 點　已擁有小妖怪 ${save.owned.length} / ${MONSTERS.length} 隻`;
- if(!bankOf(selGroup,selType))selType="comp";
+ if(!(BANK_COUNTS[selGroup]||{})[selType])selType="comp";
  save.selGroup=selGroup;save.selType=selType;
  const fmt=n=>n.toLocaleString("zh-TW");
- $("groupRow").innerHTML=GROUPS.map(([g,name,full])=>{
-  const tot=TYPES.reduce((a,[t])=>a+(bankOf(g,t)?bankOf(g,t).length:0),0);
-  return `<button class="chip ${selGroup===g?'sel':''}" data-group="${g}">${name}<small>${full}・共 ${fmt(tot)} 題</small></button>`}).join("");
- document.querySelectorAll("#groupRow .chip").forEach(b=>b.onclick=()=>{selGroup=b.dataset.group;persist();renderHome();tone(660)});
+ let lastPeople="";
+ $("groupRow").innerHTML=GROUPS.map(([g,name,full,people])=>{
+  const tot=TYPES.reduce((a,[t])=>a+(((BANK_COUNTS[g]||{})[t]||[0])[0]),0);
+  const lab=people!==lastPeople?`<div class="peopleLab">${people}</div>`:"";lastPeople=people;
+  return lab+`<button class="chip ${selGroup===g?'sel':''}" data-group="${g}">${name}<small>${full?full+"・":""}共 ${fmt(tot)} 題</small></button>`}).join("");
+ document.querySelectorAll("#groupRow .chip").forEach(b=>b.onclick=()=>{selGroup=b.dataset.group;persist();tone(660);
+  if(window.BANKS[selGroup])renderHome();else{$("rangeInfo").textContent="載入題庫中…";ensureBank(selGroup).then(()=>renderHome())}});
  $("typeRow").innerHTML=TYPES.map(([t,name])=>{
-  const bank=bankOf(selGroup,t);
-  if(!bank)return `<button class="chip" disabled title="該群${typeName(t)}資料尚未建置">${name}<small>尚未建置</small></button>`;
-  const na=bank.filter(hasAudio).length;
-  return `<button class="chip ${selType===t?'sel':''}" data-type="${t}">${name}<small>${fmt(bank.length)} 題・🔊${fmt(na)}</small></button>`}).join("");
+  const cnt=(BANK_COUNTS[selGroup]||{})[t];
+  if(!cnt)return `<button class="chip" disabled title="該語別${typeName(t)}資料尚未建置">${name}<small>尚未建置</small></button>`;
+  return `<button class="chip ${selType===t?'sel':''}" data-type="${t}">${name}<small>${fmt(cnt[0])} 題・🔊${fmt(cnt[1])}</small></button>`}).join("");
  document.querySelectorAll("#typeRow .chip:not(:disabled)").forEach(b=>b.onclick=()=>{selType=b.dataset.type;persist();renderHome();tone(760)});
- const subs=subcats(selGroup,selType),curKeys=selSubKeys(selGroup,selType);
+ const subs=window.BANKS[selGroup]?subcats(selGroup,selType):[],curKeys=selSubKeys(selGroup,selType);
  $("subLab").textContent="細分類（"+({comp:"學習詞表主題",manual:"教材階別",cert:"認證級別",alpha:"字母"}[selType])+"，可多選，不選＝全部）";
- $("subRow").innerHTML=`<button class="chip ${!curKeys?'sel':''}" data-sub="__all">全部<small>${fmt(bankOf(selGroup,selType).length)} 題</small></button>`+
-  subs.map(sc=>`<button class="chip ${curKeys&&curKeys.includes(sc.k)?'sel':''}" data-sub="${sc.k}">${sc.label}<small>${fmt(sc.n)} 題・🔊${fmt(sc.na)}</small></button>`).join("");
+ $("subRow").innerHTML=`<button class="chip ${!curKeys?'sel':''}" data-sub="__all">全部<small>${fmt(((BANK_COUNTS[selGroup]||{})[selType]||[0])[0])} 題</small></button>`+
+  subs.map(sc=>`<button class="chip ${curKeys&&curKeys.includes(sc.k)?'sel':''}" data-sub="${sc.k}">${sc.label}<small>${fmt(sc.n)} 題・🔊${fmt(sc.na)}</small></button>`).join("")+(window.BANKS[selGroup]?"":'<span class="small">載入題庫中…</span>');
  document.querySelectorAll("#subRow .chip").forEach(b=>b.onclick=()=>{const key=selGroup+"|"+selType;
   if(b.dataset.sub==="__all")delete save.selSubs[key];
   else{let ks=selSubKeys(selGroup,selType)||[];ks=ks.includes(b.dataset.sub)?ks.filter(x=>x!==b.dataset.sub):[...ks,b.dataset.sub];
    if(ks.length)save.selSubs[key]=ks;else delete save.selSubs[key]}
   persist();renderHome();tone(720)});
- const curBank=filteredBank(selGroup,selType),curAudio=curBank.filter(hasAudio).length;
- $("rangeInfo").innerHTML=`目前範圍：<b>${rangeLabel(selGroup,selType)}</b>，共 ${fmt(curBank.length)} 題（🔊 ${fmt(curAudio)} 題有發音${curAudio<curBank.length?"，其餘是文字題":""}）`
+ const curBank=window.BANKS[selGroup]?filteredBank(selGroup,selType):[],curAudio=window.BANKS[selGroup]?curBank.filter(hasAudio).length:(((BANK_COUNTS[selGroup]||{})[selType]||[0,0])[1]);
+ $("rangeInfo").innerHTML=`目前範圍：<b>${rangeLabel(selGroup,selType)}</b>，共 ${fmt(window.BANKS[selGroup]?curBank.length:(((BANK_COUNTS[selGroup]||{})[selType]||[0])[0]))} 題（🔊 ${fmt(curAudio)} 題有發音${curAudio<curBank.length?"，其餘是文字題":""}）`
   ;
  $("step3Lab").textContent=mode==="online"?"③ 建立／加入房間開始對戰":"③ 開始對戰";
  const rs=recordSummary();
  const bankLearned=Object.values(save.words2).filter(r=>r.g===selGroup&&r.t===selType&&(!selSubKeys(selGroup,selType)||selSubKeys(selGroup,selType).includes(r.sub||subKey({e:(bankOf(r.g,r.t)||[]).find(w=>w.b===r.b&&w.z===r.z)?.e||""},r.t)))).length;
- $("homeRecord").textContent=rs.seen?`📚 ${rangeLabel(selGroup,selType)}已學 ${bankLearned} / ${fmt(curBank.length)} 字・全部範圍已學 ${rs.seen} 字・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
+ $("homeRecord").textContent=rs.seen?`📚 ${rangeLabel(selGroup,selType)}已學 ${bankLearned} / ${fmt(window.BANKS[selGroup]?curBank.length:(((BANK_COUNTS[selGroup]||{})[selType]||[0])[0]))} 字・全部範圍已學 ${rs.seen} 字・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
  $("mgrid").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}</small></button>`}).join("");
  document.querySelectorAll("#mgrid .mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
  $("modeRow").innerHTML=[["ai","🤖 單人打 AI"],["local","👥 同機雙人"],["online","🌐 線上連線"]].map(m=>`<button class="chip ${mode===m[0]?'sel':''}" data-mode="${m[0]}">${m[1]}</button>`).join("");
@@ -400,7 +408,11 @@ function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.re
 const SKILLS=[["double","💥 雙倍傷害"],["twice","🎯 連丟 2 發"],["power","🌪 強力投擲（無視山風）"],["heal","💚 回血 +25"]];
 function drawSkills(){return shuffle(SKILLS).slice(0,3).map(s=>({id:s[0],name:s[1],used:false}))}
 function startBattle(opts){
- opts=opts||{};clearTimers();paused=false;
+ opts=opts||{};
+ const needGroup=opts.group||selGroup;
+ if(!window.BANKS[needGroup]){const b=$("banner");show("scrBattle");if(b)b.textContent="載入題庫中…";
+  ensureBank(needGroup).then(ok=>{if(ok)startBattle(opts);else{show("scrHome");$("rangeInfo").textContent="題庫載入失敗，請檢查網路後再試"}});return}
+ clearTimers();paused=false;
  const battleMode=opts.mode||mode;
  let pMon=save.mon,aMon,pName,aName;
  if(battleMode==="ai"){const maxTier=Math.min(7,playerTier()+1);
@@ -473,7 +485,7 @@ function rescueQuestion(){
 function rescuePrompt(rq,prefix){
  if(rq.listen){$("qbox").innerHTML=`🛡 ${prefix}防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
   speak(rq.word);$("replay2").onclick=()=>speak(rq.word)}
- else $("qbox").textContent=`🛡 ${prefix}防禦救援：「${rq.word.z}」的${groupName(G.group)}布農語是？答對擋下攻擊！`;
+ else $("qbox").textContent=`🛡 ${prefix}防禦救援：「${rq.word.z}」的${groupName(G.group)}是？答對擋下攻擊！`;
 }
 let qStart=0,aiTime=0,answered=false,currentQ=null;
 function nextRound(){
@@ -487,7 +499,7 @@ function nextRound(){
  const q=$("qbox");
  if(currentQ.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
    $("replay").onclick=()=>speak(word);}
- else if(currentQ.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}布農語是？`;
+ else if(currentQ.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
  if(G.mode!=="ai"){renderQ2P();return}
  $("opts").className="";
@@ -770,7 +782,7 @@ function openBoard(tab){lbTab=tab||"local";renderBoard();show("scrBoard");if(lbT
 function saveLbNick(){save.nickname=$("lbNick").value.trim().slice(0,12);save.lbOptIn=$("lbOptIn").checked;persist();renderBoard()}
 function renderRecord(){
  let total=0,audioTotal=0;
- GROUPS.forEach(([g])=>TYPES.forEach(([t])=>{const bank=bankOf(g,t);if(bank){total+=bank.length;audioTotal+=bank.filter(hasAudio).length}}));
+ GROUPS.forEach(([g])=>TYPES.forEach(([t])=>{const c=(BANK_COUNTS[g]||{})[t];if(c){total+=c[0];audioTotal+=c[1]}}));
  const entries=Object.values(save.words2||{});
  const bankWord=(g,t,b,z)=>{const bank=bankOf(g,t);return bank?bank.find(w=>w.b===b&&w.z===z):null};
  const learned=entries.length;
@@ -792,21 +804,21 @@ function renderRecord(){
  const recent=save.battles.filter(b=>b.rounds).slice(0,10);
  const recRight=recent.reduce((a,b)=>a+(b.right||0),0),recRounds=recent.reduce((a,b)=>a+b.rounds,0);
  const recRate=recRounds?Math.round(recRight/recRounds*100):null;
- const typeNames={listen:"🔊 聽發音選單字",zh2bu:"中翻布農語",bu2zh:"布農語翻中文",rescue:"🛡 防禦救援"};
+ const typeNames={listen:"🔊 聽發音選單字",zh2bu:"中文翻族語",bu2zh:"族語翻中文",rescue:"🛡 防禦救援"};
  const typeRows=Object.keys(typeNames).map(t=>{const q=(save.qtypes||{})[t];
    return q&&q.seen?bar(typeNames[t]+" 正確率",q.right,q.seen,"orange")
      :`<div class="barRow"><div class="lab">${typeNames[t]}</div><div class="barTrack"></div><div class="num">尚無紀錄</div></div>`}).join("");
  const audioLearned=entries.filter(r=>hasAudio(bankWord(r.g,r.t,r.b,r.z))).length;
  /* 分群 × 分類統計 */
- const breakdown=GROUPS.map(([g])=>`<h3>${groupFull(g)}</h3>`+TYPES.map(([t])=>{
-   const bank=bankOf(g,t);
-   if(!bank)return `<div class="barRow"><div class="lab">${typeName(t)}</div><div class="barTrack"></div><div class="num">尚未建置</div></div>`;
+ const breakdown=GROUPS.filter(([g])=>entries.some(r=>r.g===g)).map(([g])=>`<h3>${groupFull(g)}</h3>`+TYPES.map(([t])=>{
+   const cnt=(BANK_COUNTS[g]||{})[t];
+   if(!cnt)return `<div class="barRow"><div class="lab">${typeName(t)}</div><div class="barTrack"></div><div class="num">尚未建置</div></div>`;
    const mine=entries.filter(r=>r.g===g&&r.t===t);
    const mast=mine.filter(r=>wordState(r)==="mastered").length;
    const bs=(save.bankStats||{})[g+"|"+t];
    const acc=bs&&bs.seen?`・答對率 ${Math.round(bs.right/bs.seen*100)}%`:"";
-   return bar(`${typeName(t)}（學會 ${mast}）`,mine.length,bank.length)+`<div class="small" style="text-align:right">🔊 ${bank.filter(hasAudio).length} 題有發音${acc}</div>`;
-  }).join("")).join("");
+   return bar(`${typeName(t)}（學會 ${mast}）`,mine.length,cnt[0])+`<div class="small" style="text-align:right">🔊 ${cnt[1]} 題有發音${acc}</div>`;
+  }).join("")).join("")||'<div class="small">還沒有紀錄</div>';
  $("recordStats").innerHTML=learned?`
  <div style="text-align:center">已學 <span class="bigNum">${learned}</span> / 總詞彙 ${total} 字（${pct(learned)}%）</div>
  ${bar("📚 已學",learned,total)}
@@ -820,7 +832,7 @@ function renderRecord(){
  <h3>🔊 有發音的單字進度</h3>
  ${bar("有發音（聽力題）",audioLearned,audioTotal)}
  ${bar("文字單字",learned-audioLearned,total-audioTotal)}
- <h3>🗂 各群・各類進度</h3>${breakdown}
+ <h3>🗂 各語別・各類進度（有紀錄的語別）</h3>${breakdown}
  <h3>🔎 細分類進度（有紀錄的）</h3>${(()=>{const rows=[];GROUPS.forEach(([g])=>TYPES.forEach(([t])=>{subcats(g,t).forEach(sc=>{
    const mine=entries.filter(r=>r.g===g&&r.t===t&&(r.sub||subKey(bankWord(g,t,r.b,r.z)||{e:""},t))===sc.k);
    if(!mine.length)return;const ss=(save.bankStats||{})[g+"|"+t+"|"+sc.k];
@@ -1275,7 +1287,7 @@ function guestRenderQ(msg){
  const q=$("qbox");
  if(msg.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
   $("replay").onclick=()=>speak(word);}
- else if(msg.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}布農語是？`;
+ else if(msg.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${qLabel(o)}</button>`).join("");
  document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),200*(i+1));
@@ -1344,6 +1356,7 @@ function guestEnd(msg){
  G.pHp=msg.pHp;G.aHp=msg.aHp;G.pCorrect=msg.pCorrect;G.aCorrect=msg.aCorrect;G.round=msg.round;
  G.seen=msg.seen.map(wordFromRef);updateHp();endBattle2P();
 }
+if(!window.BANKS[selGroup])ensureBank(selGroup).then(()=>renderHome());
 window.MVB={get G(){return G},get net(){return net},get save(){return save},get Q(){return currentQ},get sel(){return{group:selGroup,type:selType,subs:selSubKeys(selGroup,selType),mode}},subcats,filteredBank,subKey,startBattle,renderHome,renderRecord,bankOf,hasAudio,rescueQuestion};
 renderHome();
 
