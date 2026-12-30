@@ -202,7 +202,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 </div></section>
 </div>
 <div id="shopDlg"><div id="shopDlgCard"></div></div>
-<script src="bg.js"></script><script src="data.js"></script><script src="monsters.js"></script><script src="mqtt.min.js"></script>
+<script src="bg.js?v=20261231b"></script><script src="data.js?v=20261231b"></script><script src="monsters.js?v=20261231b"></script><script src="mqtt.min.js?v=20261231b"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -252,7 +252,7 @@ const alphaLoading={};
 const alphaReady=g=>!!(window.ALPHA_AUDIO&&window.ALPHA_AUDIO[g]);
 function ensureAlpha(g){if(alphaReady(g))return Promise.resolve();
  if(alphaLoading[g])return alphaLoading[g];
- alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js";
+ alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js?v=20261231b";
   sc.onload=()=>res();sc.onerror=()=>res();document.head.appendChild(sc)});
  return alphaLoading[g]}
 /* ===== 段位分級怪獸 + 集點商店 =====
