@@ -4,7 +4,7 @@
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#33261a;overflow:hidden}
-body{background:linear-gradient(#fdf6e3,#e6f2d8 55%,#cfe6bd)}
+body{background:linear-gradient(#fdf6e3,#e6f2d8 55%,#cfe6bd);background-size:cover;background-position:center 62%;background-repeat:no-repeat}
 #app{height:100dvh;display:flex;flex-direction:column}
 header{display:flex;gap:6px;align-items:center;padding:6px 10px}
 header .t{flex:1;font-weight:900;font-size:clamp(16px,2.6vw,24px)}
@@ -13,7 +13,8 @@ button{font-family:inherit;cursor:pointer}
 .ib.off{opacity:.45}
 .screen{flex:1;display:none;flex-direction:column;min-height:0;padding:4px 12px 12px}
 .screen.on{display:flex}
-#scene{position:relative;flex:0 0 55%;min-height:200px;border-radius:22px;overflow:hidden;background:center 68%/cover no-repeat;box-shadow:inset 0 0 0 3px #ffffff88,0 4px 18px #0002}
+#scene{position:relative;flex:0 0 52%;min-height:200px;border-radius:22px;overflow:hidden;background:transparent;box-shadow:inset 0 0 0 3px #ffffff66}
+#answerZone{flex:1;display:flex;flex-direction:column;justify-content:flex-start;margin-top:8px;padding:2px 14px 10px;border-radius:22px;background:linear-gradient(rgba(255,253,244,.62),rgba(255,250,230,.78));box-shadow:inset 0 0 0 2px #ffffff88;backdrop-filter:blur(2px)}
 .mtn{position:absolute;bottom:38%;width:0;height:0;border-left:16vw solid transparent;border-right:16vw solid transparent;border-bottom:26vh solid #7fae8e;opacity:.8}
 .fighter{position:absolute;bottom:5%;width:min(30vh,34vw);text-align:center;transition:transform .15s;z-index:2}
 .fighter::after{content:"";position:absolute;left:12%;right:12%;bottom:-4px;height:22px;background:radial-gradient(ellipse,#2e4a1e55,transparent 70%);border-radius:50%;z-index:-1}
@@ -24,7 +25,12 @@ button{font-family:inherit;cursor:pointer}
 .hpbar{height:12px;background:#e8dcc8;border-radius:99px;overflow:hidden;margin-top:2px}
 .hpfill{height:100%;background:linear-gradient(90deg,#57c96b,#2e9e4f);transition:width .5s}
 #wind{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fffdf4dd;border:2px solid #8a6b45;border-radius:99px;padding:4px 16px;font-weight:900;font-size:clamp(15px,2.4vw,20px);white-space:nowrap}
-#proj{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ffb84d 55%,#e56b1f);display:none;z-index:5;box-shadow:0 0 14px #ffb84d}
+#proj{position:absolute;width:40px;height:40px;display:none;z-index:5;filter:drop-shadow(0 3px 4px #0005);pointer-events:none}
+#proj svg{width:100%;height:100%;display:block;animation:spin .55s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#proj.impact svg{animation:none;transform:scale(1.7);opacity:.85;transition:.18s}
+.projIcon{display:inline-block;width:26px;height:26px;vertical-align:-6px;margin-right:4px}
+.projIcon svg{width:100%;height:100%}
 #dmg{position:absolute;font-size:40px;font-weight:900;color:#d93b2b;text-shadow:2px 2px #fff;display:none;z-index:6}
 #banner{text-align:center;font-weight:900;font-size:clamp(18px,3vw,27px);padding:6px 4px 0;min-height:1.4em}
 #qbox{text-align:center;font-size:clamp(22px,4vw,36px);font-weight:900;padding:0 2px 4px}
@@ -78,12 +84,12 @@ button{font-family:inherit;cursor:pointer}
 <div class="fighter" id="pF"><div class="hpbox"><span id="pName"></span> <span id="pHpTxt"></span><div class="hpbar"><div class="hpfill" id="pHp"></div></div></div><img id="pImg"></div>
 <div class="fighter" id="aF"><div class="hpbox"><span id="aName"></span> <span id="aHpTxt"></span><div class="hpbar"><div class="hpfill" id="aHp"></div></div></div><img id="aImg"></div>
 </div>
-<div id="banner"></div><div id="qbox"></div>
+<div id="answerZone"><div id="banner"></div><div id="qbox"></div>
 <div id="timerWrap"><div id="timer"></div></div>
 <div id="opts"></div>
 <div id="chargeWrap"><div id="chargeBar"><div id="chargeFill"></div><div id="refMark"></div></div>
 <div style="font-weight:800">藍線＝無風參考 62%　順風減力、逆風加力</div>
-<button id="throwBtn">按住集氣・放開投擲！</button><div id="skills"></div></div>
+<button id="throwBtn">按住集氣・放開投擲！</button><div id="skills"></div></div></div>
 </section>
 
 <section class="screen" id="scrEnd"><div class="card">
@@ -106,7 +112,21 @@ button{font-family:inherit;cursor:pointer}
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const MONSTERS=[["小角怪","角角彈"],["恐龍怪","恐龍彈"],["觸角怪","觸角彈"],["三眼怪","眼球彈"],["小飛龍","龍息彈"],["捲角羊","羊毛彈"],["獨角怪","獨角彈"],["綠芽怪","芽芽彈"],["小妖怪9","彈彈球"],["小妖怪10","彈彈球"],["小妖怪11","彈彈球"],["小妖怪12","彈彈球"]];
+const MONSTERS=[["小角怪","角角彈","horn"],["恐龍怪","恐龍蛋","egg"],["觸角怪","泡泡彈","bubble"],["三眼怪","眼球彈","eye"],["小飛龍","龍息火球","flame"],["捲角羊","羊毛彈","wool"],["獨角怪","星星彈","star"],["綠芽怪","葉子彈","leaf"],["小妖怪9","彈彈球","orb"],["小妖怪10","彈彈球","acorn"],["小妖怪11","彈彈球","drop"],["小妖怪12","彈彈球","berry"]];
+const PROJ_SVG={
+horn:'<svg viewBox="0 0 100 100"><path d="M78 8 Q40 30 22 78 Q18 92 32 88 Q66 72 84 22 Q88 8 78 8Z" fill="#f2d492" stroke="#b98a3e" stroke-width="4"/><path d="M66 30 Q44 48 34 72" fill="none" stroke="#d9ae5f" stroke-width="6" stroke-linecap="round"/></svg>',
+egg:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="42" fill="#fdf3d8" stroke="#c9a35c" stroke-width="4"/><circle cx="38" cy="42" r="8" fill="#f0a35e" opacity=".8"/><circle cx="62" cy="64" r="10" fill="#e58e8e" opacity=".8"/><circle cx="58" cy="34" r="6" fill="#8fc1a0" opacity=".8"/></svg>',
+bubble:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#bfe6f7" fill-opacity=".55" stroke="#6fb6d9" stroke-width="4"/><ellipse cx="36" cy="34" rx="13" ry="8" fill="#fff" opacity=".9" transform="rotate(-30 36 34)"/><circle cx="66" cy="66" r="7" fill="#fff" opacity=".7"/></svg>',
+eye:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fffdf4" stroke="#b98a8a" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="#7a4a8a"/><circle cx="50" cy="50" r="12" fill="#2b1a33"/><circle cx="58" cy="42" r="6" fill="#fff"/></svg>',
+flame:'<svg viewBox="0 0 100 100"><path d="M50 4 Q66 30 80 48 Q92 66 80 84 Q66 98 50 98 Q32 98 20 84 Q8 66 22 46 Q30 34 36 22 Q40 34 48 40 Q44 20 50 4Z" fill="#ff8a3d" stroke="#d95d1e" stroke-width="4"/><path d="M50 44 Q62 58 62 72 Q62 88 50 88 Q38 88 38 72 Q38 58 50 44Z" fill="#ffd166"/></svg>',
+wool:'<svg viewBox="0 0 100 100"><g fill="#fdf6ec" stroke="#cbb59a" stroke-width="3"><circle cx="34" cy="40" r="20"/><circle cx="62" cy="34" r="22"/><circle cx="70" cy="62" r="20"/><circle cx="42" cy="68" r="22"/><circle cx="52" cy="50" r="24"/></g><path d="M34 44 Q52 34 68 46 M36 64 Q54 54 70 62" fill="none" stroke="#e3d2ba" stroke-width="5" stroke-linecap="round"/></svg>',
+star:'<svg viewBox="0 0 100 100"><path d="M50 4 L62 38 L98 38 L69 59 L80 94 L50 72 L20 94 L31 59 L2 38 L38 38Z" fill="#ffd166" stroke="#d99a1e" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="50" r="9" fill="#fff3c4"/></svg>',
+leaf:'<svg viewBox="0 0 100 100"><path d="M86 12 Q30 16 16 62 Q10 86 30 84 Q76 78 86 12Z" fill="#7fbf6a" stroke="#4e8a3e" stroke-width="4"/><path d="M80 20 Q48 48 26 78" fill="none" stroke="#4e8a3e" stroke-width="5" stroke-linecap="round"/><path d="M58 40 L74 38 M44 56 L62 54" stroke="#a8d89a" stroke-width="5" stroke-linecap="round"/></svg>',
+orb:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#c9a7eb" stroke="#8a5fb8" stroke-width="4"/><path d="M14 62 Q50 34 86 62" fill="none" stroke="#fff" stroke-width="7" opacity=".8"/><circle cx="36" cy="34" r="9" fill="#fff" opacity=".85"/></svg>',
+acorn:'<svg viewBox="0 0 100 100"><path d="M24 42 Q24 84 50 96 Q76 84 76 42Z" fill="#d9a05b" stroke="#9a6a2e" stroke-width="4"/><path d="M16 44 Q50 20 84 44 Q84 56 50 56 Q16 56 16 44Z" fill="#8a5a33" stroke="#6b4222" stroke-width="4"/><path d="M50 28 Q54 14 66 10" fill="none" stroke="#6b4222" stroke-width="6" stroke-linecap="round"/></svg>',
+drop:'<svg viewBox="0 0 100 100"><path d="M50 4 Q78 44 82 64 Q84 90 50 94 Q16 90 18 64 Q22 44 50 4Z" fill="#6fc3e8" stroke="#3e8ab8" stroke-width="4"/><ellipse cx="38" cy="62" rx="9" ry="14" fill="#fff" opacity=".75" transform="rotate(-16 38 62)"/></svg>',
+berry:'<svg viewBox="0 0 100 100"><circle cx="50" cy="60" r="36" fill="#e56b8a" stroke="#b83e5e" stroke-width="4"/><path d="M50 28 Q44 12 30 10 Q44 4 54 16 Q66 4 78 12 Q62 14 56 28Z" fill="#5e9e4e" stroke="#3e7a30" stroke-width="3"/><ellipse cx="38" cy="50" rx="9" ry="13" fill="#fff" opacity=".7" transform="rotate(-18 38 50)"/></svg>'};
+function projIcon(monIdx){return `<span class="projIcon">${PROJ_SVG[MONSTERS[monIdx][2]]||PROJ_SVG.orb}</span>`}
 const DIFFS=[["新手",9000,14000],["道館",6000,10000],["冠軍",3500,7000]];
 const RANKS="ZYXWVUTSRQPONMLKJIHGFEDCBA".split("");
 let save=Object.assign({rank:0,streak:0,wins:0,losses:0,mon:0,music:true,sfx:true,words:{},battles:[]},JSON.parse(localStorage.getItem("mvb-save")||"null")||{});
@@ -138,7 +158,7 @@ function speak(w){if(!w||!w.a)return;duck();const a=new Audio("data:audio/mpeg;b
 function renderHome(){
  $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
  const rs=recordSummary();$("homeRecord").textContent=rs.seen?`📚 已學 ${rs.seen} 個單字・答對率 ${rs.rate}%・學會 ${rs.mastered} 個・待複習 ${rs.review} 個`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
- $("mgrid").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${m[1]}</small></button>`).join("");
+ $("mgrid").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${projIcon(i)}${m[1]}</small></button>`).join("");
  document.querySelectorAll(".mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
  $("diffRow").innerHTML=DIFFS.map((d,i)=>`<button class="chip ${diff===i?'sel':''}" data-i="${i}">AI：${d[0]}</button>`).join("");
  document.querySelectorAll("#diffRow .chip").forEach(b=>b.onclick=()=>{diff=+b.dataset.i;renderHome()});
@@ -221,21 +241,55 @@ function answer(i){
 /* throw physics: landing offset from center; ideal power 62 adjusted by wind */
 function rollWind(){const dir=Math.random()<.5?-1:1,str=1+Math.floor(Math.random()*5);return{dir,str}}
 function showWind(w){$("wind").textContent=`🍃 山風 ${w.dir>0?"→ 順風":"← 逆風"} ${w.str} 級`}
+/* Pure trajectory simulation: projectile points + collision with the opponent's
+   actual body box. If the projectile visually overlaps the body, it IS a hit. */
+function simulateThrow(o){
+ const sign=o.fromPlayer?1:-1;
+ const windToward=o.fromPlayer?o.wind.dir:-o.wind.dir;
+ const need=62-(o.powerful?0:windToward*o.wind.str*2.2);
+ let err=o.power-need; if(o.powerful)err=(o.power-62)*.5;
+ const landX=o.body.cx+sign*err*o.sceneW*.009;
+ const landY=o.sceneH*.90, arcH=o.sceneH*.42;
+ const r=o.projSize*.38, steps=140, pts=[];
+ let hit=false,crit=false,hitPt=null;
+ for(let i=0;i<=steps;i++){
+   const k=i/steps;
+   const x=o.start.x+(landX-o.start.x)*k;
+   const y=o.start.y+(landY-o.start.y)*k-Math.sin(k*Math.PI)*arcH;
+   pts.push({x,y});
+   if(x+r>o.body.x0&&x-r<o.body.x1&&y+r>o.body.y0&&y-r<o.body.y1){
+     hit=true;crit=Math.abs(err)<=5.5;hitPt={x,y};pts.length=i+1;break;
+   }
+ }
+ return {pts,hit,crit,err,need,landX,hitPt};
+}
+window.__simulateThrow=simulateThrow;
 function throwAnim(fromPlayer,power,wind,powerful,cb){
- const scene=$("scene").getBoundingClientRect(),proj=$("proj");
- const sx=fromPlayer?scene.width*.16:scene.width*.84,ex=fromPlayer?scene.width*.84:scene.width*.16;
- const ideal=62+(powerful?0:-wind.dir*wind.str*4*(fromPlayer?1:-1)*-1);
- /* wind toward target (dir>0 for player) reduces needed power */
- const need=62-(fromPlayer?wind.dir:-wind.dir)*wind.str*4;
- const err=powerful?(power-62)*.35:(power-need);
- const landX=ex+(fromPlayer?1:-1)*err*scene.width*.011;
- const hit=Math.abs(err)<=9,crit=Math.abs(err)<=3.5;
- proj.style.display="block";proj.style.width=proj.style.height=(powerful?54:34)+"px";
- const t0=performance.now(),dur=750;
+ const sceneEl=$("scene"),scene=sceneEl.getBoundingClientRect(),proj=$("proj");
+ const atkImg=$(fromPlayer?"pImg":"aImg").getBoundingClientRect();
+ const tgtImg=$(fromPlayer?"aImg":"pImg").getBoundingClientRect();
+ const rel=r=>({x0:r.left-scene.left,y0:r.top-scene.top,x1:r.right-scene.left,y1:r.bottom-scene.top,
+   cx:(r.left+r.right)/2-scene.left,cy:(r.top+r.bottom)/2-scene.top,w:r.width,h:r.height});
+ const atk=rel(atkImg),tgt=rel(tgtImg);
+ /* body box = opponent image, lightly inset (ears/tail tips excluded) */
+ const body={x0:tgt.x0+tgt.w*.07,x1:tgt.x1-tgt.w*.07,y0:tgt.y0+tgt.h*.10,y1:tgt.y1-tgt.h*.02,cx:tgt.cx,cy:tgt.cy};
+ const monIdx=fromPlayer?save.mon:G.aiMon;
+ const size=powerful?58:42;
+ proj.innerHTML=PROJ_SVG[MONSTERS[monIdx][2]]||PROJ_SVG.orb;
+ proj.classList.remove("impact");
+ proj.style.width=proj.style.height=size+"px";
+ const sim=simulateThrow({fromPlayer,power,wind,powerful,sceneW:scene.width,sceneH:scene.height,
+   start:{x:atk.cx+(fromPlayer?atk.w*.32:-atk.w*.32),y:atk.cy-atk.h*.08},body,projSize:size});
+ proj.style.display="block";
+ const t0=performance.now(),dur=780;
  (function step(){const k=Math.min(1,(performance.now()-t0)/dur);
-   proj.style.left=(sx+(landX-sx)*k)+"px";
-   proj.style.top=(scene.height*.62-Math.sin(k*Math.PI)*scene.height*.38)+"px";
-   if(k<1)requestAnimationFrame(step);else{proj.style.display="none";cb(hit,crit,err)}})();
+   const idx=Math.min(sim.pts.length-1,Math.floor(k*(sim.pts.length-1)));
+   const pt=sim.pts[idx];
+   proj.style.left=(pt.x-size/2)+"px";proj.style.top=(pt.y-size/2)+"px";
+   if(k<1)requestAnimationFrame(step);
+   else if(sim.hit){proj.classList.add("impact");tone(180,.2,"square",.12);
+     later(()=>{proj.style.display="none";cb(true,sim.crit,sim.err)},200)}
+   else{later(()=>{proj.style.display="none";cb(false,false,sim.err)},260)}})();
 }
 function damageFx(onPlayer,amount,label){
  const f=$(onPlayer?"pF":"aF");f.classList.remove("hit");void f.offsetWidth;f.classList.add("hit");
@@ -247,7 +301,8 @@ function damageFx(onPlayer,amount,label){
 }
 function playerAttack(){
  G.phase="attack";const wind=rollWind();showWind(wind);
- $("opts").style.display="none";$("qbox").textContent=`用「${MONSTERS[save.mon][1]}」攻擊！`;
+ $("opts").style.display="none";$("qbox").innerHTML=`用「${MONSTERS[save.mon][1]}」攻擊！`;
+ $("throwBtn").innerHTML=`${projIcon(save.mon)}按住集氣・放開投擲「${MONSTERS[save.mon][1]}」`;
  $("chargeWrap").style.display="block";renderSkills();
  let charge=0,holding=false,thrown=false;const t0=performance.now();
  $("chargeFill").style.width="0%";animateTimer(6000);
@@ -267,7 +322,7 @@ function playerAttack(){
      })})();
  }
  const iv=setInterval(()=>{if(thrown){clearInterval(iv);return}
-   if(holding)charge=Math.min(100,charge+2.2);
+   if(holding)charge=Math.min(100,charge+1.5);
    $("chargeFill").style.width=charge+"%";
    if(performance.now()-t0>6000){clearInterval(iv);doThrow(holding?charge:58)}},30);
  btn.onpointerdown=e=>{e.preventDefault();holding=true;charge=0};
@@ -291,8 +346,8 @@ function aiAttack(playerCanDefend){
  if(skillRoll<.12){mult=2;$("banner").textContent+="　AI 用了雙倍傷害！"}
  else if(skillRoll<.22){powerful=true;$("banner").textContent+="　AI 用了強力投擲！"}
  else if(skillRoll<.3){shots=2;$("banner").textContent+="　AI 連丟 2 發！"}
- const need=62-(-wind.dir)*wind.str*4;
- const aiPower=Math.max(20,Math.min(98,need+(Math.random()*22-11)));
+ const need=62-(-wind.dir)*wind.str*2.2;
+ const aiPower=Math.max(20,Math.min(98,need+(Math.random()*26-13)));
  let defense=0; /* 0 none, .5 half, 1 full */
  function launch(){
    let done=0;
@@ -350,7 +405,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);renderHome();show("scrHome")}
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力，落點越接近對手越容易暴擊。\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n鍵盤：空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
  if(["1","2","3","4"].includes(e.key)){const b=document.querySelectorAll(".opt")[+e.key-1];if(b&&!b.disabled)b.click()}
@@ -371,6 +426,6 @@ function renderRecord(){
 $("recordBtn").onclick=()=>{renderRecord();show("scrRecord")};
 $("endRecordBtn").onclick=()=>{renderRecord();show("scrRecord")};
 $("recordBackBtn").onclick=()=>{renderHome();show("scrHome")};
-document.getElementById("scene").style.backgroundImage=`url(${window.BG_IMG})`;
+document.body.style.backgroundImage=`linear-gradient(rgba(253,246,227,.18),rgba(230,242,216,.38) 52%,rgba(207,230,189,.62)),url(${window.BG_IMG})`;
 renderHome();
 </script></body></html>
