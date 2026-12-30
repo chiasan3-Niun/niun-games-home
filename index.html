@@ -247,6 +247,14 @@ const BUNUN5 = ["巒群布農語","丹群布農語","卡群布農語","卓群布
 const SIX = ["賽考利克泰雅語", ...BUNUN5];
 const ALL26 = [...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","南勢阿美語","秀姑巒阿美語","海岸阿美語","馬蘭阿美語","恆春阿美語","賽夏語","邵語"];
 const GAMES = [
+  { title:"小妖怪單字對戰", url:"https://chiasan3-niun.github.io/niun-games-home/monster-battle/", img:"screenshots/monster.svg",
+    dialects:["巒群布農語"], practice:["單字","聽力"],
+    how:"選一隻小妖怪上場對戰！搶答最快的人攻擊，看山風集氣投擲；答對但慢一點，還能聽發音防禦救援。可以單人打 AI、同機雙人、線上連線對打，集點買新角色，段位越高出現越稀有的怪獸。",
+    practiceText:"文本來自族語E樂園學習詞表，巒群布農語先行，1,046 個單字，100 詞有發音。可以練單字認讀、聽力辨認和反應速度，答錯的詞延遲再出現複習，學習紀錄和排行榜都幫你記好。" },
+  { title:"情報空戰", url:"https://chiasan3-niun.github.io/intel-air-battle/", img:"screenshots/intel.jpg",
+    dialects:[...ALL26,"英文"], practice:["聽力","句型","單字"],
+    how:"開飛機打敵機，同時接情報！題目先出現，答案補給包一個一個飄下來，飛過去接對的。沒接到還有第二輪，答錯的題目會再出現，練到精熟為止，還能升級飛機、賺金幣。",
+    practiceText:"文本來自族語E樂園生活百句（國中版），26 個語別各 150 句、各用自己的音檔；另外有常春藤 Level 4 高中英文（1,106 字）和翰林版國中英文（1,263 字）。分關練習、錯題重複、延遲複習，練聽力理解和句型。" },
   { title:"族語單詞競賽練習海報", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/", img:"screenshots/poster.jpg",
     dialects:ALL26, practice:["單字","句型","聽力","發音","單詞競賽"],
     how:"48 張情境海報大挑戰！把單字拖到正確的圖片上，點橘色格子換詞造句，挑戰模式只看中文、自己組出整句，練到能直接上場比賽。",
@@ -271,10 +279,6 @@ const GAMES = [
     dialects:ALL26, practice:["單字","發音","聽力"],
     how:"怪獸在後面慢慢追小車！選拚母音或拚子音，把缺的字母一座一座補成石橋墩，小車過橋逃走；每題換一隻怪獸，收集滿 20 隻圍著營火跳舞。老師可以選題，也可以自編題。",
     practiceText:"文本來自族語E樂園字母篇，26 個語別共 3,008 個單字，教師依課別選題，練母音／子音字母拼讀。" },
-  { title:"情報空戰", url:"https://chiasan3-niun.github.io/intel-air-battle/", img:"screenshots/intel.jpg",
-    dialects:[...ALL26,"英文"], practice:["聽力","句型","單字"],
-    how:"開飛機打敵機，同時接情報！題目先出現，答案補給包一個一個飄下來，飛過去接對的。沒接到還有第二輪，答錯的題目會再出現，練到精熟為止，還能升級飛機、賺金幣。",
-    practiceText:"文本來自族語E樂園生活百句（國中版），26 個語別各 150 句、各用自己的音檔；另外有常春藤 Level 4 高中英文（1,106 字）和翰林版國中英文（1,263 字）。分關練習、錯題重複、延遲複習，練聽力理解和句型。" },
   { title:"跳跳單字王國", url:"https://chiasan3-niun.github.io/jump-vocab-kingdom/", img:"screenshots/jump.jpg",
     dialects:[...ALL26,"英文"], practice:["單字","個人單字庫"],
     how:"背自己的單字，蓋自己的王國！跳平台賺金幣、買家具裝飾房子，還有全服排行榜，自己的單字自己匯入來背。",
