@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>小妖怪單字對戰｜巒群布農語試玩版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#33261a;overflow:hidden}
+body{background:linear-gradient(#bfe6f2 0 45%,#a8d8a8 45% 70%,#7cb87c 70%)}
+#app{height:100dvh;display:flex;flex-direction:column}
+header{display:flex;gap:6px;align-items:center;padding:6px 10px}
+header .t{flex:1;font-weight:900;font-size:clamp(16px,2.6vw,24px)}
+button{font-family:inherit;cursor:pointer}
+.ib{border:2px solid #8a6b45;background:#fffdf4;border-radius:12px;min-width:42px;height:40px;font-size:17px;font-weight:800}
+.ib.off{opacity:.45}
+.screen{flex:1;display:none;flex-direction:column;min-height:0;padding:4px 12px 12px}
+.screen.on{display:flex}
+#scene{position:relative;flex:1;min-height:180px;border-radius:22px;overflow:hidden;background:linear-gradient(#aee0f5 0 52%,#9fd39a 52% 78%,#6faf6a 78%);box-shadow:inset 0 0 0 3px #ffffff88}
+.mtn{position:absolute;bottom:38%;width:0;height:0;border-left:16vw solid transparent;border-right:16vw solid transparent;border-bottom:26vh solid #7fae8e;opacity:.8}
+.fighter{position:absolute;bottom:9%;width:min(26vh,34vw);text-align:center;transition:transform .15s}
+.fighter img{width:100%;filter:drop-shadow(0 8px 6px #0004)}
+#pF{left:5%}#aF{right:5%}#aF img{transform:scaleX(-1)}
+.fighter.hit{animation:shake .45s}@keyframes shake{25%{transform:translateX(-10px)}50%{transform:translateX(8px)}75%{transform:translateX(-5px)}}
+.hpbox{background:#fffdf4ee;border:2px solid #8a6b45;border-radius:12px;padding:3px 8px;font-weight:900;font-size:14px}
+.hpbar{height:12px;background:#e8dcc8;border-radius:99px;overflow:hidden;margin-top:2px}
+.hpfill{height:100%;background:linear-gradient(90deg,#57c96b,#2e9e4f);transition:width .5s}
+#wind{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fffdf4dd;border:2px solid #8a6b45;border-radius:99px;padding:4px 16px;font-weight:900;font-size:clamp(15px,2.4vw,20px);white-space:nowrap}
+#proj{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#ffb84d 55%,#e56b1f);display:none;z-index:5;box-shadow:0 0 14px #ffb84d}
+#dmg{position:absolute;font-size:40px;font-weight:900;color:#d93b2b;text-shadow:2px 2px #fff;display:none;z-index:6}
+#banner{text-align:center;font-weight:900;font-size:clamp(19px,3.4vw,30px);padding:8px 4px 2px;min-height:1.5em}
+#qbox{text-align:center;font-size:clamp(22px,4.5vw,38px);font-weight:900;padding:2px}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px;width:100%;margin:8px auto}
+.opt{font-size:clamp(19px,3.4vw,28px);font-weight:800;padding:14px 8px;border-radius:16px;border:3px solid #8a6b45;background:#fffdf4;opacity:0;transform:translateY(14px);transition:.25s}
+.opt.show{opacity:1;transform:none}
+.opt.right{background:#b9ecb9;border-color:#2e9e4f}.opt.wrong{background:#f6c1c1;border-color:#d93b2b}
+.opt:disabled{color:inherit}
+#timerWrap{height:12px;background:#ffffffaa;border-radius:99px;overflow:hidden;max-width:900px;width:100%;margin:0 auto}
+#timer{height:100%;background:#ff8a3d;width:100%}
+#chargeWrap{display:none;max-width:900px;width:100%;margin:6px auto;text-align:center}
+#chargeBar{position:relative;height:30px;background:#fffdf4;border:3px solid #8a6b45;border-radius:99px;overflow:hidden}
+#chargeFill{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff8a3d,#d93b2b)}
+#refMark{position:absolute;left:62%;top:0;bottom:0;width:4px;background:#2b6cb0}
+#throwBtn{margin-top:8px;font-size:clamp(20px,3.6vw,28px);font-weight:900;padding:16px 30px;border-radius:18px;border:3px solid #8a4b12;background:linear-gradient(#ffd166,#ff9f43);touch-action:none;user-select:none}
+#skills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.skill{font-size:16px;font-weight:900;padding:9px 14px;border-radius:99px;border:2px solid #6b4e2e;background:#fff3d6}
+.skill:disabled{opacity:.35}
+.card{background:#fffdf4ee;border:3px solid #8a6b45;border-radius:20px;padding:14px;max-width:980px;margin:auto;width:100%;overflow:auto}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mon{border:3px solid #d9c39a;border-radius:16px;background:#fff;padding:6px;text-align:center;font-weight:900;font-size:15px}
+.mon img{width:100%;max-height:15vh;object-fit:contain}
+.mon.sel{border-color:#e56b1f;background:#fff0d6}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:17px;font-weight:900;padding:10px 18px;border-radius:99px;border:2px solid #8a6b45;background:#fff}
+.chip.sel{background:#ffd166}
+.big{font-size:24px;font-weight:900;padding:14px 42px;border-radius:18px;border:3px solid #8a4b12;background:linear-gradient(#ffd166,#ff9f43)}
+.small{font-size:13px;color:#6b5a45;text-align:center;line-height:1.6}
+#review{text-align:left;font-size:17px;line-height:1.9}
+#review button{font-size:15px;border-radius:8px;border:2px solid #8a6b45;background:#fff;padding:2px 10px}
+@media(max-width:640px){.mgrid{grid-template-columns:repeat(4,1fr)}.fighter{width:36vw}}
+</style></head><body><div id="app">
+<header><div class="t">👹 小妖怪單字對戰 <span style="font-size:.65em">巒群布農語試玩版</span></div>
+<button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
+<button class="ib" id="pauseBtn" title="暫停">⏸</button><button class="ib" id="homeBtn" title="首頁">🏠</button><button class="ib" id="helpBtn" title="玩法">？</button></header>
+
+<section class="screen on" id="scrHome"><div class="card">
+<div style="text-align:center;font-size:clamp(22px,4vw,34px);font-weight:900">選你的小妖怪上場！</div>
+<div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div>
+<div class="mgrid" id="mgrid"></div>
+<div class="row" id="diffRow"></div>
+<div class="row" id="hpRow"></div>
+<div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button></div>
+<div class="small">試玩版：巒群布農語（Takbanuaz）先行，之後擴充 26 種方言別。<br>
+單字來源：2022 學習詞表巒群布農語／族語 E 樂園（klokah），內容由財團法人原住民族語言研究發展基金會製作，以創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
+</div></section>
+
+<section class="screen" id="scrBattle">
+<div id="scene"><div class="mtn" style="left:2%"></div><div class="mtn" style="left:34%;border-bottom-color:#67997c"></div><div class="mtn" style="right:2%"></div>
+<div id="wind">🍃 山風</div><div id="proj"></div><div id="dmg"></div>
+<div class="fighter" id="pF"><div class="hpbox"><span id="pName"></span> <span id="pHpTxt"></span><div class="hpbar"><div class="hpfill" id="pHp"></div></div></div><img id="pImg"></div>
+<div class="fighter" id="aF"><div class="hpbox"><span id="aName"></span> <span id="aHpTxt"></span><div class="hpbar"><div class="hpfill" id="aHp"></div></div></div><img id="aImg"></div>
+</div>
+<div id="banner"></div><div id="qbox"></div>
+<div id="timerWrap"><div id="timer"></div></div>
+<div id="opts"></div>
+<div id="chargeWrap"><div id="chargeBar"><div id="chargeFill"></div><div id="refMark"></div></div>
+<div style="font-weight:800">藍線＝無風參考 62%　順風減力、逆風加力</div>
+<button id="throwBtn">按住集氣・放開投擲！</button><div id="skills"></div></div>
+</section>
+
+<section class="screen" id="scrEnd"><div class="card">
+<div id="endTitle" style="text-align:center;font-size:clamp(26px,5vw,40px);font-weight:900"></div>
+<div id="endStats" style="text-align:center;font-weight:800;font-size:18px;line-height:1.8"></div>
+<div class="row"><button class="big" id="againBtn">🔁 再戰一局</button><button class="big" id="backBtn">🏠 回首頁</button></div>
+<h3>📖 本局單字複習（點 🔊 再聽一次）</h3><div id="review"></div>
+</div></section>
+</div>
+<script src="data.js"></script><script src="monsters.js"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const MONSTERS=[["小角怪","角角彈"],["恐龍怪","恐龍彈"],["觸角怪","觸角彈"],["三眼怪","眼球彈"],["小飛龍","龍息彈"],["捲角羊","羊毛彈"],["獨角怪","獨角彈"],["綠芽怪","芽芽彈"],["小妖怪9","彈彈球"],["小妖怪10","彈彈球"],["小妖怪11","彈彈球"],["小妖怪12","彈彈球"]];
+const DIFFS=[["新手",9000,14000],["道館",6000,10000],["冠軍",3500,7000]];
+const RANKS="ZYXWVUTSRQPONMLKJIHGFEDCBA".split("");
+let save=JSON.parse(localStorage.getItem("mvb-save")||"null")||{rank:0,streak:0,wins:0,losses:0,mon:0,music:true,sfx:true};
+function persist(){localStorage.setItem("mvb-save",JSON.stringify(save))}
+let diff=0,hpMax=100,G=null,paused=false,timers=[];
+function later(fn,ms){const t=setTimeout(()=>{if(!paused)fn();else later(fn,300)},ms);timers.push(t);return t}
+function clearTimers(){timers.forEach(clearTimeout);timers=[]}
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+/* audio */
+let AC=null,bgmTimer=null;
+function ac(){if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}
+function tone(f,d=.15,type="sine",v=.12){if(!save.sfx)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+d)}catch(e){}}
+let bgmGain=null;
+function bgm(on){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}if(!on||!save.music)return;const notes=[523,587,659,784,659,587];let i=0;
+ bgmTimer=setInterval(()=>{if(paused)return;try{const c=ac();if(!bgmGain){bgmGain=c.createGain();bgmGain.gain.value=.035;bgmGain.connect(c.destination)}
+ const o=c.createOscillator();o.type="triangle";o.frequency.value=notes[i++%notes.length];o.connect(bgmGain);o.start();o.stop(c.currentTime+.45)}catch(e){}},480)}
+function duck(){if(bgmGain)bgmGain.gain.value=.008;setTimeout(()=>{if(bgmGain)bgmGain.gain.value=.035},1600)}
+function speak(w){if(!w||!w.a)return;duck();const a=new Audio("data:audio/mpeg;base64,"+w.a);a.play().catch(()=>{})}
+/* home */
+function renderHome(){
+ $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
+ $("mgrid").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${m[1]}</small></button>`).join("");
+ document.querySelectorAll(".mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
+ $("diffRow").innerHTML=DIFFS.map((d,i)=>`<button class="chip ${diff===i?'sel':''}" data-i="${i}">AI：${d[0]}</button>`).join("");
+ document.querySelectorAll("#diffRow .chip").forEach(b=>b.onclick=()=>{diff=+b.dataset.i;renderHome()});
+ $("hpRow").innerHTML=[100,150].map(h=>`<button class="chip ${hpMax===h?'sel':''}" data-h="${h}">HP ${h}</button>`).join("");
+ document.querySelectorAll("#hpRow .chip").forEach(b=>b.onclick=()=>{hpMax=+b.dataset.h;renderHome()});
+ $("musicBtn").classList.toggle("off",!save.music);$("sfxBtn").classList.toggle("off",!save.sfx);
+}
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
+/* battle */
+const SKILLS=[["double","💥 雙倍傷害"],["twice","🎯 連丟 2 發"],["power","🌪 強力投擲（無視山風）"],["heal","💚 回血 +25"]];
+function startBattle(){
+ clearTimers();paused=false;
+ const aiMon=rnd(MONSTERS.map((_,i)=>i).filter(i=>i!==save.mon));
+ G={pHp:hpMax,aHp:hpMax,round:0,aiMon,skills:shuffle(SKILLS).slice(0,3).map(s=>({id:s[0],name:s[1],used:false})),
+    activeSkill:null,usedZh:new Set(),wrongQueue:[],seen:[],wrong:[],pCorrect:0,aCorrect:0,times:[],best:0,phase:"q"};
+ $("pImg").src=window.MONSTER_IMGS[save.mon];
+ $("aImg").src=window.MONSTER_IMGS[aiMon];
+ $("pName").textContent=MONSTERS[save.mon][0];$("aName").textContent="AI "+MONSTERS[aiMon][0];
+ show("scrBattle");bgm(true);updateHp();nextRound();
+}
+function updateHp(){$("pHp").style.width=Math.max(0,G.pHp/hpMax*100)+"%";$("aHp").style.width=Math.max(0,G.aHp/hpMax*100)+"%";
+ $("pHpTxt").textContent=Math.max(0,G.pHp)+"/"+hpMax;$("aHpTxt").textContent=Math.max(0,G.aHp)+"/"+hpMax}
+function pickWord(){
+ if(G.wrongQueue.length&&Math.random()<.6)return G.wrongQueue.shift();
+ const pool=window.LUAN_WORDS.filter(w=>!G.usedZh.has(w.z));
+ return rnd(pool.length?pool:window.LUAN_WORDS);
+}
+function makeQuestion(word){
+ const types=word.a?["listen","zh2bu","bu2zh"]:["zh2bu","bu2zh"];
+ const type=rnd(types);
+ const others=shuffle(window.LUAN_WORDS.filter(w=>w.z!==word.z&&w.b!==word.b)).slice(0,3);
+ const opts=shuffle([word,...others]);
+ return {word,type,opts};
+}
+let qStart=0,aiTime=0,answered=false,currentQ=null;
+function nextRound(){
+ if(G.pHp<=0||G.aHp<=0)return endBattle();
+ G.round++;G.phase="q";G.activeSkill=null;answered=false;
+ const word=pickWord();G.usedZh.add(word.z);
+ if(!G.seen.find(w=>w.b===word.b))G.seen.push(word);
+ currentQ=makeQuestion(word);
+ $("chargeWrap").style.display="none";$("opts").style.display="grid";
+ $("banner").textContent=`第 ${G.round} 回合：搶答！最快答對的攻擊`;
+ const q=$("qbox");
+ if(currentQ.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
+   $("replay").onclick=()=>speak(word);}
+ else if(currentQ.type==="zh2bu")q.textContent=`「${word.z}」的巒群布農語是？`;
+ else q.textContent=`${word.b} 是什麼意思？`;
+ const label=o=>currentQ.type==="bu2zh"?o.z:o.b;
+ $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${label(o)}</button>`).join("");
+ document.querySelectorAll(".opt").forEach((b,i)=>{later(()=>b.classList.add("show"),250*(i+1));b.onclick=()=>answer(i)});
+ qStart=performance.now();
+ const[_,lo,hi]=DIFFS[diff];aiTime=lo+Math.random()*(hi-lo);
+ animateTimer(25000);
+ later(()=>{if(!answered)answer(-1)},25000);
+}
+function animateTimer(ms){const t0=performance.now();(function step(){if(answered||paused)return;const r=1-(performance.now()-t0)/ms;
+ $("timer").style.width=Math.max(0,r*100)+"%";if(r>0)requestAnimationFrame(step)})()}
+function answer(i){
+ if(answered||G.phase!=="q")return;answered=true;
+ const t=(performance.now()-qStart)/1000;G.times.push(t);
+ const word=currentQ.word;
+ const correct=i>=0&&currentQ.opts[i]===word;
+ document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;b.classList.add("show");
+   if(currentQ.opts[j]===word)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+ const aiCorrect=Math.random()<.85,aiT=aiTime/1000;
+ if(correct){G.pCorrect++;tone(880,.2,"sine",.15)}else{tone(220,.3,"sawtooth",.08);
+   if(!G.wrong.find(w=>w.b===word.b))G.wrong.push(word);
+   if(!G.wrongQueue.find(w=>w.b===word.b))G.wrongQueue.push(word);}
+ if(aiCorrect)G.aCorrect++;
+ speak(word);
+ later(()=>{
+   if(correct&&(!aiCorrect||t<=aiT)){$("banner").textContent=`⚡ 你搶答成功（${t.toFixed(1)} 秒）！換你攻擊`;playerAttack()}
+   else if(aiCorrect){$("banner").textContent=correct?`AI 快一點（${aiT.toFixed(1)} 秒），你答對了，可以防禦！`:`AI 搶答成功（${aiT.toFixed(1)} 秒），小心！`;aiAttack(correct)}
+   else{$("banner").textContent="雙方都沒答對，下一回合！";later(nextRound,1400)}
+ },1300);
+}
+/* throw physics: landing offset from center; ideal power 62 adjusted by wind */
+function rollWind(){const dir=Math.random()<.5?-1:1,str=1+Math.floor(Math.random()*5);return{dir,str}}
+function showWind(w){$("wind").textContent=`🍃 山風 ${w.dir>0?"→ 順風":"← 逆風"} ${w.str} 級`}
+function throwAnim(fromPlayer,power,wind,powerful,cb){
+ const scene=$("scene").getBoundingClientRect(),proj=$("proj");
+ const sx=fromPlayer?scene.width*.16:scene.width*.84,ex=fromPlayer?scene.width*.84:scene.width*.16;
+ const ideal=62+(powerful?0:-wind.dir*wind.str*4*(fromPlayer?1:-1)*-1);
+ /* wind toward target (dir>0 for player) reduces needed power */
+ const need=62-(fromPlayer?wind.dir:-wind.dir)*wind.str*4;
+ const err=powerful?(power-62)*.35:(power-need);
+ const landX=ex+(fromPlayer?1:-1)*err*scene.width*.011;
+ const hit=Math.abs(err)<=9,crit=Math.abs(err)<=3.5;
+ proj.style.display="block";proj.style.width=proj.style.height=(powerful?54:34)+"px";
+ const t0=performance.now(),dur=750;
+ (function step(){const k=Math.min(1,(performance.now()-t0)/dur);
+   proj.style.left=(sx+(landX-sx)*k)+"px";
+   proj.style.top=(scene.height*.62-Math.sin(k*Math.PI)*scene.height*.38)+"px";
+   if(k<1)requestAnimationFrame(step);else{proj.style.display="none";cb(hit,crit,err)}})();
+}
+function damageFx(onPlayer,amount,label){
+ const f=$(onPlayer?"pF":"aF");f.classList.remove("hit");void f.offsetWidth;f.classList.add("hit");
+ const d=$("dmg"),scene=$("scene").getBoundingClientRect();
+ d.textContent=label;d.style.display="block";
+ d.style.left=(onPlayer?scene.width*.12:scene.width*.72)+"px";d.style.top="30%";
+ tone(amount?160:440,.25,"square",.1);
+ later(()=>d.style.display="none",1100);
+}
+function playerAttack(){
+ G.phase="attack";const wind=rollWind();showWind(wind);
+ $("opts").style.display="none";$("qbox").textContent=`用「${MONSTERS[save.mon][1]}」攻擊！`;
+ $("chargeWrap").style.display="block";renderSkills();
+ let charge=0,holding=false,thrown=false;const t0=performance.now();
+ $("chargeFill").style.width="0%";animateTimer(6000);
+ const btn=$("throwBtn");
+ function doThrow(power){
+   if(thrown)return;thrown=true;$("chargeWrap").style.display="none";
+   const skill=G.activeSkill;let mult=skill==="double"?2:skill==="power"?1.4:1;
+   const shots=skill==="twice"?2:1;let done=0;
+   (function shoot(){
+     throwAnim(true,power,wind,skill==="power",(hit,crit)=>{
+       let dmg=hit?Math.round((crit?32:24)*mult):0;
+       if(skill==="double")dmg=Math.min(64,dmg);
+       G.aHp-=dmg;G.best=Math.max(G.best,dmg);updateHp();
+       damageFx(false,dmg,hit?(crit?`💥 暴擊 -${dmg}`:`-${dmg}`):"落空！");
+       $("banner").textContent=hit?(crit?"要害暴擊！":"命中！"):"可惜，落在旁邊了";
+       if(++done<shots)later(shoot,500);else later(nextRound,1300);
+     })})();
+ }
+ const iv=setInterval(()=>{if(thrown){clearInterval(iv);return}
+   if(holding)charge=Math.min(100,charge+2.2);
+   $("chargeFill").style.width=charge+"%";
+   if(performance.now()-t0>6000){clearInterval(iv);doThrow(holding?charge:58)}},30);
+ btn.onpointerdown=e=>{e.preventDefault();holding=true;charge=0};
+ btn.onpointerup=()=>{if(holding){holding=false;clearInterval(iv);doThrow(charge)}};
+ btn.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();if(!holding){holding=true;charge=0}}};
+ btn.onkeyup=e=>{if(e.code==="Space"&&holding){holding=false;clearInterval(iv);doThrow(charge)}};
+ btn.focus();
+}
+function renderSkills(){
+ $("skills").innerHTML=G.skills.map((s,i)=>`<button class="skill" data-i="${i}" ${s.used?"disabled":""}>${s.name}</button>`).join("");
+ document.querySelectorAll(".skill").forEach(b=>b.onclick=()=>{
+   const s=G.skills[+b.dataset.i];if(s.used)return;s.used=true;
+   if(s.id==="heal"){G.pHp=Math.min(hpMax,G.pHp+25);updateHp();$("banner").textContent="💚 回血 +25！繼續集氣投擲"}
+   else G.activeSkill=s.id;
+   renderSkills();tone(990)});
+}
+function aiAttack(playerCanDefend){
+ G.phase="defend";const wind=rollWind();showWind(wind);
+ $("opts").style.display="none";
+ const skillRoll=Math.random();let mult=1,powerful=false,shots=1;
+ if(skillRoll<.12){mult=2;$("banner").textContent+="　AI 用了雙倍傷害！"}
+ else if(skillRoll<.22){powerful=true;$("banner").textContent+="　AI 用了強力投擲！"}
+ else if(skillRoll<.3){shots=2;$("banner").textContent+="　AI 連丟 2 發！"}
+ const need=62-(-wind.dir)*wind.str*4;
+ const aiPower=Math.max(20,Math.min(98,need+(Math.random()*22-11)));
+ let defense=0; /* 0 none, .5 half, 1 full */
+ function launch(){
+   let done=0;
+   (function shoot(){
+     throwAnim(false,aiPower,wind,powerful,(hit,crit)=>{
+       let dmg=hit?Math.round((crit?32:24)*mult):0;
+       if(defense===1)dmg=0;else if(defense===.5)dmg=Math.round(dmg/2);
+       G.pHp-=dmg;updateHp();
+       damageFx(true,dmg,!hit?"AI 落空！":defense===1?"🛡 完全擋下！":defense===.5?`🛡 擋下一半 -${dmg}`:`-${dmg}`);
+       if(++done<shots)later(shoot,500);else later(nextRound,1400);
+     })})();
+ }
+ if(playerCanDefend){
+   const pool=window.LUAN_WORDS.filter(w=>w.a);
+   const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
+   $("qbox").innerHTML=`🛡 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
+   speak(word);$("replay2").onclick=()=>speak(word);
+   $("opts").style.display="grid";
+   $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+   const t0=performance.now();let done=false;animateTimer(6000);answered=false;
+   document.querySelectorAll(".opt").forEach((b,i)=>b.onclick=()=>{
+     if(done)return;done=true;answered=true;
+     const ok=opts[i]===word,dt=(performance.now()-t0)/1000;
+     b.classList.add(ok?"right":"wrong");
+     defense=ok?(dt<=3?1:.5):0;
+     $("banner").textContent=ok?(defense===1?"🛡 反應超快，完全防禦！":"🛡 防禦成功，傷害減半！"):"防禦失敗……";
+     tone(ok?880:220,.2);later(launch,700);
+   });
+   later(()=>{if(!done){done=true;answered=true;$("banner").textContent="來不及防禦！";launch()}},6000);
+ }else{
+   $("qbox").textContent="AI 攻擊中……（這回合答錯，沒有防禦）";
+   later(launch,1100);
+ }
+}
+function endBattle(){
+ G.phase="end";bgm(false);
+ const win=G.aHp<=0;
+ if(win){save.wins++;save.streak++;if(save.streak>=3&&save.rank<RANKS.length-1){save.rank++;save.streak=0}}
+ else{save.losses++;save.streak=0}
+ persist();
+ $("endTitle").textContent=win?"🎉 勝利！小妖怪贏了":"💪 惜敗，再練一次！";
+ const avg=G.times.length?(G.times.reduce((a,b)=>a+b,0)/G.times.length).toFixed(1):"-";
+ $("endStats").innerHTML=`剩餘 HP：你 ${Math.max(0,G.pHp)} vs AI ${Math.max(0,G.aHp)}<br>
+ 答對：你 ${G.pCorrect} 題、AI ${G.aCorrect} 題　平均搶答 ${avg} 秒　最高單擊 ${G.best}<br>
+ 段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
+ $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
+ document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
+ show("scrEnd");tone(win?1046:330,.4);
+}
+$("startBtn").onclick=startBattle;
+$("againBtn").onclick=startBattle;
+$("backBtn").onclick=()=>{renderHome();show("scrHome")};
+$("homeBtn").onclick=()=>{clearTimers();bgm(false);renderHome();show("scrHome")};
+$("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
+$("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
+$("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
+$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力，落點越接近對手越容易暴擊。\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n鍵盤：空白鍵集氣投擲。");
+document.addEventListener("keydown",e=>{
+ if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
+ if(["1","2","3","4"].includes(e.key)){const b=document.querySelectorAll(".opt")[+e.key-1];if(b&&!b.disabled)b.click()}
+});
+renderHome();
+</script></body></html>
