@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>語用學每天一點</title>
+    <link>https://chiasan3-niun.github.io/niun-games-home/podcast/feed.xml</link>
+    <atom:link href="https://chiasan3-niun.github.io/niun-games-home/podcast/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>每天五分鐘，學一點語用學。為什麼「繞著講」反而是禮貌？一句話沒說出口的意思，對方怎麼聽懂？主持人 Laibaz 和阿哲用台灣生活例子，講合作原則、會話含義、禮貌和對話結構，最後連到族語教學和布農語的禮貌研究。節目由余佳珊（Niun Istasipal）製作，她是布農族語老師、國立清華大學臺灣語言研究與教育研究所碩士生，研究巒群布農語的禮貌策略。適合想學語言學、教族語，或單純好奇「人為什麼這樣說話」的你。</description>
+    <language>zh-tw</language>
+    <itunes:author>余佳珊（Niun Istasipal）</itunes:author>
+    <itunes:owner>
+      <itunes:name>余佳珊（Niun Istasipal）</itunes:name>
+      <itunes:email>niun33@gapp.nthu.edu.tw</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://chiasan3-niun.github.io/niun-games-home/podcast/cover.jpg"/>
+    <itunes:category text="Education"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <item>
+      <title>語用學每天一點 EP11：面子，正面子與負面子</title>
+      <description>Laibaz 和阿哲用台灣生活例子講面子：正面子想被肯定、負面子想不被強迫，請求、拒絕、道歉各傷哪一面，最後連到巒群布農語禮貌策略研究。來源：Brown &amp; Levinson (1987)；Haugh (2007)。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-bf51bd53-911c-443a-8114-086982b19d34.mp3" length="4292708" type="audio/mpeg"/>
+      <guid isPermaLink="false">de2d5c58-d001-40cf-a951-09b51a494e56</guid>
+      <pubDate>Tue, 29 Dec 2026 23:39:20 +0000</pubDate>
+      <itunes:duration>266</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP9：回到布農語，七題觀察清單</title>
+      <description>Laibaz 和阿哲把前八集收成七題觀察清單，回到巒群布農語禮貌策略研究</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-bfb54e63-445e-4bd7-8e0f-c40fc0608fd3.mp3" length="4581860" type="audio/mpeg"/>
+      <guid isPermaLink="false">ff2825ad-c5ae-4d99-b79a-509723de1158</guid>
+      <pubDate>Mon, 28 Dec 2026 00:03:12 +0000</pubDate>
+      <itunes:duration>285</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP8：非語言互動</title>
+      <description>Laibaz 和阿哲聊聲音表情手勢距離怎麼一起說話，連到巒群布農語禮貌研究</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-100252b6-d617-42d6-810c-26b09d817ca9.mp3" length="3995492" type="audio/mpeg"/>
+      <guid isPermaLink="false">38a02cc5-52cd-4b14-bb45-cab7c9f3c185</guid>
+      <pubDate>Mon, 28 Dec 2026 00:02:14 +0000</pubDate>
+      <itunes:duration>248</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP7：對話的結構</title>
+      <description>Laibaz 和阿哲聊對話開場輪流結束與沉默，連到巒群布農語禮貌研究</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-50b8a438-1a8c-4b6a-85c8-a9d974a451ec.mp3" length="4561508" type="audio/mpeg"/>
+      <guid isPermaLink="false">bc229858-f60e-4890-88d8-f67e7ebe9b38</guid>
+      <pubDate>Mon, 28 Dec 2026 00:01:22 +0000</pubDate>
+      <itunes:duration>283</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP6：語域 Register</title>
+      <description>Laibaz 和阿哲聊語域，對不同的人換一種講法，連到巒群布農語禮貌研究</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-1a1bb058-149d-4b54-b8d4-434e0ab88626.mp3" length="4395620" type="audio/mpeg"/>
+      <guid isPermaLink="false">ef6b2c30-dbff-470a-b2c0-4699d325fba8</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:35 +0000</pubDate>
+      <itunes:duration>273</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP5：禮貌是評價，證據在回應裡</title>
+      <description>Laibaz 和阿哲聊 Haugh 的看法，禮貌是評價，證據在下一輪回應，連到巒群布農語禮貌研究</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-eb5d22b1-e23c-4316-a0dd-e6d9dcefe6f6.mp3" length="4448612" type="audio/mpeg"/>
+      <guid isPermaLink="false">a7f7b3fc-8960-4750-a62d-65532c988a9e</guid>
+      <pubDate>Sun, 27 Dec 2026 23:59:43 +0000</pubDate>
+      <itunes:duration>276</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP4：禮貌怎麼定義</title>
+      <description>Laibaz 和阿哲聊禮貌不是詞彙表，顧面子與符合期待，連到巒群布農語禮貌研究</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-9a45ce3a-cc34-4220-8cfc-c4159d6f670e.mp3" length="4098788" type="audio/mpeg"/>
+      <guid isPermaLink="false">c6b19ec4-4b40-4f9f-b9e7-d0bf34a8769c</guid>
+      <pubDate>Sun, 27 Dec 2026 23:58:35 +0000</pubDate>
+      <itunes:duration>254</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP3：會話含義與繞是禮貌策略</title>
+      <description>Laibaz 和阿哲聊會話含義：沒講出口的意思怎麼被聽懂，繞圈子為什麼是禮貌策略，連到巒群布農語禮貌研究</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-6420ce33-97ee-44d1-ae35-d9a59b19d550.mp3" length="3937892" type="audio/mpeg"/>
+      <guid isPermaLink="false">116bc238-ab65-436a-bda4-ff9766c8f7dd</guid>
+      <pubDate>Sun, 27 Dec 2026 23:47:10 +0000</pubDate>
+      <itunes:duration>244</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語用學每天一點 EP1：語用學在看什麼</title>
+      <description>Laibaz 和阿哲陪 Yu 每天學一點語用學，第一集：人用語言在情境中做事</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/26ff44dc-fe13-4452-b65d-693e6a68bcdb/ep-6aa6e7c1-50ff-443f-bb96-4ef5459a77b0.mp3" length="4814180" type="audio/mpeg"/>
+      <guid isPermaLink="false">06b319da-eefb-4dff-978f-314654a3de6f</guid>
+      <pubDate>Sun, 27 Dec 2026 17:27:50 +0000</pubDate>
+      <itunes:duration>299</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+  </channel>
+</rss>
