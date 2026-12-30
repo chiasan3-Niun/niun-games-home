@@ -78,6 +78,16 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 .chip{font-size:17px;font-weight:900;padding:10px 18px;border-radius:99px;border:2px solid #8a6b45;background:#fff}
 .chip.sel{background:#ffd166}
 .big{font-size:24px;font-weight:900;padding:14px 42px;border-radius:18px;border:3px solid #8a4b12;background:linear-gradient(#ffd166,#ff9f43)}
+.barRow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:16px;font-weight:800}
+.barRow .lab{flex:0 0 150px;text-align:right}
+.barTrack{flex:1;height:20px;background:#e8dcc8;border-radius:99px;overflow:hidden}
+.barFill{height:100%;background:linear-gradient(90deg,#57c96b,#2e9e4f);border-radius:99px;transition:width .5s}
+.barFill.orange{background:linear-gradient(90deg,#ffd166,#ff8a3d)}
+.barRow .num{flex:0 0 110px}
+.bigNum{font-size:clamp(30px,6vw,44px);font-weight:900;color:#b3540e}
+.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.statBox{background:#fffdf4;border:2px solid #d9c39a;border-radius:14px;padding:8px;text-align:center;font-weight:800}
+.statBox .v{font-size:26px;font-weight:900}
 .small{font-size:13px;color:#6b5a45;text-align:center;line-height:1.6}
 #review{text-align:left;font-size:17px;line-height:1.9}
 #review button{font-size:15px;border-radius:8px;border:2px solid #8a6b45;background:#fff;padding:2px 10px}
@@ -92,6 +102,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 #scrBattle.duo #wind{font-size:13px;padding:3px 10px}
 #duoCharge{gap:8px}.chargeSide{padding:6px}.chargeSide .cbar{height:20px;margin:4px 0}
 .throwSide{font-size:15px;padding:10px 4px}.sideTag{font-size:14px}
+.barRow{font-size:14px;gap:6px}.barRow .lab{flex-basis:118px}.barRow .num{flex-basis:92px}
 .sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
 </style></head><body><div id="bgLayer"></div><div id="app">
 <header><div class="t">👹 小妖怪單字對戰 <span style="font-size:.65em">巒群布農語試玩版</span></div>
@@ -143,9 +154,9 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 
 <section class="screen" id="scrRecord"><div class="card">
 <div style="text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900">📚 我的學習紀錄</div>
-<div id="recordStats" style="text-align:center;font-weight:800;font-size:18px;line-height:1.9"></div>
+<div id="recordStats"></div>
 <div class="row"><button class="big" id="recordBackBtn">🏠 回首頁</button></div>
-<h3>❌ 需要複習的單字（答錯過的，會優先再出現）</h3><div id="recordWrong" style="font-size:17px;line-height:1.9"></div>
+<h3>🎯 最常答錯的單字（會優先再出現複習）</h3><div id="recordWrong" style="font-size:17px;line-height:1.9"></div>
 <h3>✅ 已經學會的單字</h3><div id="recordMastered" style="font-size:17px;line-height:1.9"></div>
 <h3>⚔️ 最近對戰</h3><div id="recordBattles" style="font-size:17px;line-height:1.9"></div>
 </div></section>
@@ -173,8 +184,15 @@ const DIFFS=[["新手",9000,14000],["道館",6000,10000],["冠軍",3500,7000]];
 const RANKS="ZYXWVUTSRQPONMLKJIHGFEDCBA".split("");
 let save=Object.assign({rank:0,streak:0,wins:0,losses:0,mon:0,music:true,sfx:true,words:{},battles:[]},JSON.parse(localStorage.getItem("mvb-save")||"null")||{});
 if(!save.words)save.words={};if(!save.battles)save.battles=[];
-function recordWord(w,ok){const r=save.words[w.b]||(save.words[w.b]={z:w.z,seen:0,right:0,wrong:0,last:0});
- r.z=w.z;r.seen++;if(ok)r.right++;else r.wrong++;r.last=Date.now();persist()}
+if(!save.qtypes)save.qtypes={};if(!save.days)save.days=[];
+if(save.bestAnsStreak==null)save.bestAnsStreak=0;if(save.curAnsStreak==null)save.curAnsStreak=0;
+function recordWord(w,ok,type){const r=save.words[w.b]||(save.words[w.b]={z:w.z,seen:0,right:0,wrong:0,last:0});
+ r.z=w.z;r.seen++;if(ok)r.right++;else r.wrong++;r.last=Date.now();
+ if(type){const q=save.qtypes[type]||(save.qtypes[type]={seen:0,right:0});q.seen++;if(ok)q.right++}
+ const today=new Date().toLocaleDateString("sv-SE");
+ if(!save.days.includes(today))save.days.push(today);
+ if(ok){save.curAnsStreak++;save.bestAnsStreak=Math.max(save.bestAnsStreak,save.curAnsStreak)}else save.curAnsStreak=0;
+ persist()}
 function wordState(r){if(r.right>=3&&r.right>r.wrong)return"mastered";if(r.wrong>0&&r.wrong>=r.right)return"review";return"learning"}
 function recordSummary(){const ws=Object.values(save.words);const seen=ws.length;
  const right=ws.reduce((a,r)=>a+r.right,0),tot=ws.reduce((a,r)=>a+r.seen,0);
@@ -200,7 +218,7 @@ function speak(w){if(!w||!w.a)return;duck();const a=new Audio("data:audio/mpeg;b
 /* home */
 function renderHome(){
  $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
- const rs=recordSummary();$("homeRecord").textContent=rs.seen?`📚 已學 ${rs.seen} 個單字・答對率 ${rs.rate}%・學會 ${rs.mastered} 個・待複習 ${rs.review} 個`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
+ const rs=recordSummary();$("homeRecord").textContent=rs.seen?`📚 已學 ${rs.seen} / ${window.LUAN_WORDS.length} 字（${Math.round(rs.seen/window.LUAN_WORDS.length*100)}%）・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
  $("mgrid").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${projIcon(i)}${m[1]}</small></button>`).join("");
  document.querySelectorAll("#mgrid .mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
  $("modeRow").innerHTML=[["ai","🤖 單人打 AI"],["local","👥 同機雙人"],["online","🌐 線上連線"]].map(m=>`<button class="chip ${mode===m[0]?'sel':''}" data-mode="${m[0]}">${m[1]}</button>`).join("");
@@ -292,7 +310,7 @@ function answer(i){
  if(answered||G.phase!=="q")return;answered=true;
  const t=(performance.now()-qStart)/1000;G.times.push(t);
  const word=currentQ.word;
- const correct=i>=0&&currentQ.opts[i]===word;recordWord(word,correct);
+ const correct=i>=0&&currentQ.opts[i]===word;recordWord(word,correct,currentQ.type);
  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;b.classList.add("show");
    if(currentQ.opts[j]===word)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
  const aiCorrect=Math.random()<.85,aiT=aiTime/1000;
@@ -440,7 +458,7 @@ function aiAttack(playerCanDefend){
    const t0=performance.now();let done=false;animateTimer(6000);answered=false;
    document.querySelectorAll(".opt").forEach((b,i)=>b.onclick=()=>{
      if(done)return;done=true;answered=true;
-     const ok=opts[i]===word,dt=(performance.now()-t0)/1000;recordWord(word,ok);
+     const ok=opts[i]===word,dt=(performance.now()-t0)/1000;recordWord(word,ok,"rescue");
      b.classList.add(ok?"right":"wrong");
      defense=ok?(dt<=3?1:.5):0;
      $("banner").textContent=ok?(defense===1?"🛡 反應超快，完全防禦！":"🛡 防禦成功，傷害減半！"):"防禦失敗……";
@@ -489,16 +507,66 @@ document.addEventListener("keydown",e=>{
  if(["1","2","3","4"].includes(e.key)){const b=document.querySelector(`#opts .opt[data-side="p"][data-i="${+e.key-1}"]`)||document.querySelectorAll("#opts .opt")[+e.key-1];if(b&&!b.disabled)b.click()}
 });
 function renderRecord(){
- const rs=recordSummary();
- $("recordStats").innerHTML=rs.seen?`已學單字 <b>${rs.seen}</b> 個　答對率 <b>${rs.rate}%</b><br>✅ 學會 ${rs.mastered} 個　❌ 待複習 ${rs.review} 個　⚔️ 共 ${save.wins+save.losses} 場（${save.wins} 勝 ${save.losses} 敗）`:"還沒有紀錄，打一場對戰就會開始記錄你的學習！";
+ const total=window.LUAN_WORDS.length;
+ const audioSet=new Set(window.LUAN_WORDS.filter(w=>w.a).map(w=>w.b));
  const entries=Object.entries(save.words).map(([b,r])=>({b,...r}));
+ const learned=entries.length;
+ const mastered=entries.filter(r=>wordState(r)==="mastered");
+ const review=entries.filter(r=>wordState(r)==="review").sort((a,b)=>b.wrong-a.wrong||b.last-a.last);
+ const learning=learned-mastered.length-review.length;
+ const notYet=total-learned;
+ const totAns=entries.reduce((a,r)=>a+r.seen,0),totRight=entries.reduce((a,r)=>a+r.right,0);
+ const rate=totAns?Math.round(totRight/totAns*100):0;
+ const pct=n=>total?Math.round(n/total*100):0;
+ const bar=(lab,n,den,cls)=>`<div class="barRow"><div class="lab">${lab}</div><div class="barTrack"><div class="barFill ${cls||""}" style="width:${den?Math.min(100,Math.round(n/den*100)):0}%"></div></div><div class="num">${n} / ${den}（${den?Math.round(n/den*100):0}%）</div></div>`;
+ /* days played: recorded days + dates derived from old battles/word timestamps */
+ const normDay=d=>{const m=String(d).match(/(\d+)\D(\d+)\D(\d+)/);return m?`${m[1]}/${+m[2]}/${+m[3]}`:String(d)};
+ const daySet=new Set((save.days||[]).map(normDay));
+ save.battles.forEach(b=>{if(b.d)daySet.add(normDay(b.d))});
+ entries.forEach(r=>{if(r.last)daySet.add(normDay(new Date(r.last).toLocaleDateString("zh-TW")))});
+ const daysPlayed=daySet.size;
+ /* recent battle accuracy (last 10 with rounds) */
+ const recent=save.battles.filter(b=>b.rounds).slice(0,10);
+ const recRight=recent.reduce((a,b)=>a+(b.right||0),0),recRounds=recent.reduce((a,b)=>a+b.rounds,0);
+ const recRate=recRounds?Math.round(recRight/recRounds*100):null;
+ const typeNames={listen:"🔊 聽發音選單字",zh2bu:"中翻布農語",bu2zh:"布農語翻中文",rescue:"🛡 防禦救援（聽音）"};
+ const typeRows=Object.keys(typeNames).map(t=>{const q=(save.qtypes||{})[t];
+   return q&&q.seen?bar(typeNames[t]+" 正確率",q.right,q.seen,"orange")
+     :`<div class="barRow"><div class="lab">${typeNames[t]}</div><div class="barTrack"></div><div class="num">尚無紀錄</div></div>`}).join("");
+ const audioLearned=entries.filter(r=>audioSet.has(r.b)).length;
+ $("recordStats").innerHTML=learned?`
+ <div style="text-align:center">已學 <span class="bigNum">${learned}</span> / 總詞彙 ${total} 字（${pct(learned)}%）</div>
+ ${bar("📚 已學",learned,total)}
+ <div class="statGrid">
+  <div class="statBox">✅ 已經學會<div class="v">${mastered.length}</div>答對 3 次以上</div>
+  <div class="statBox">🌱 學習中<div class="v">${learning}</div>還在累積</div>
+  <div class="statBox">❌ 需要複習<div class="v">${review.length}</div>答錯較多的</div>
+  <div class="statBox">⬜ 還沒學<div class="v">${notYet}</div>等你來挑戰</div>
+ </div>
+ <div class="small">學會 ${mastered.length}＋學習中 ${learning}＋需要複習 ${review.length}＝已學 ${learned}；已學 ${learned}＋還沒學 ${notYet}＝總詞彙 ${total}</div>
+ <h3>🔊 有發音的單字進度</h3>
+ ${bar("有發音（聽力題）",audioLearned,audioSet.size)}
+ ${bar("文字單字",learned-audioLearned,total-audioSet.size)}
+ <h3>🎯 各題型正確率</h3>${typeRows}
+ <div class="small">題型紀錄從這次更新後開始累計，之前的答題沒有分題型。</div>
+ <h3>📈 答題總覽</h3>
+ <div class="statGrid">
+  <div class="statBox">總答題<div class="v">${totAns}</div>題</div>
+  <div class="statBox">總答對率<div class="v">${rate}%</div>${totRight} / ${totAns}</div>
+  <div class="statBox">最近 ${recent.length} 場正確率<div class="v">${recRate==null?"-":recRate+"%"}</div>${recRounds?recRight+" / "+recRounds+" 回合":""}</div>
+  <div class="statBox">最佳連續答對<div class="v">${save.bestAnsStreak||0}</div>題${save.curAnsStreak?`（目前連對 ${save.curAnsStreak}）`:""}</div>
+  <div class="statBox">玩過天數<div class="v">${daysPlayed}</div>天</div>
+  <div class="statBox">對戰戰績<div class="v">${save.wins}勝 ${save.losses}敗</div>共 ${save.wins+save.losses} 場</div>
+ </div>`:"還沒有紀錄，打一場對戰就會開始記錄你的學習！";
  const audioBtn=b=>{const w=window.LUAN_WORDS.find(x=>x.b===b);return w&&w.a?`<button class="ib" style="min-width:38px;height:34px" data-audio="${b}">🔊</button>`:""};
  const line=r=>`<div>${wordState(r)==="mastered"?"✅":wordState(r)==="review"?"❌":"🌱"} <b>${r.b}</b>　${r.z}　（看過 ${r.seen} 次・答對 ${r.right}・答錯 ${r.wrong}）${audioBtn(r.b)}</div>`;
- const review=entries.filter(r=>wordState(r)==="review").sort((a,b)=>b.wrong-a.wrong||b.last-a.last);
- const mastered=entries.filter(r=>wordState(r)==="mastered").sort((a,b)=>b.last-a.last);
- $("recordWrong").innerHTML=review.length?review.slice(0,60).map(line).join(""):"太棒了，目前沒有需要複習的單字！";
- $("recordMastered").innerHTML=mastered.length?mastered.slice(0,60).map(line).join(""):"答對 3 次以上就會進到這裡，繼續加油！";
- $("recordBattles").innerHTML=save.battles.length?save.battles.map(b=>`<div>${b.d}　${b.win?"🎉 勝利":"💪 惜敗"}　答對 ${b.right} 題／共 ${b.rounds} 回合</div>`).join(""):"還沒有對戰紀錄";
+ const weak=entries.filter(r=>r.wrong>0).sort((a,b)=>b.wrong-a.wrong||a.right-b.right||b.last-a.last);
+ $("recordWrong").innerHTML=weak.length?weak.slice(0,30).map(line).join("")+
+   (weak.length>30?`<div class="small">還有 ${weak.length-30} 個答錯過的單字，之後對戰會優先出現複習</div>`:"")
+   :"太棒了，目前沒有答錯過的單字！";
+ const masteredSorted=mastered.slice().sort((a,b)=>b.last-a.last);
+ $("recordMastered").innerHTML=masteredSorted.length?masteredSorted.slice(0,60).map(line).join(""):"答對 3 次以上就會進到這裡，繼續加油！";
+ $("recordBattles").innerHTML=save.battles.length?save.battles.map(b=>`<div>${b.d}　${b.win?"🎉 勝利":"💪 惜敗"}　答對 ${b.right} 題／共 ${b.rounds} 回合${b.rounds?`（${Math.round(b.right/b.rounds*100)}%）`:""}${b.mode?"・"+b.mode:""}</div>`).join(""):"還沒有對戰紀錄";
  document.querySelectorAll("[data-audio]").forEach(btn=>btn.onclick=()=>speak(window.LUAN_WORDS.find(x=>x.b===btn.dataset.audio)));
 }
 $("recordBtn").onclick=()=>{renderRecord();show("scrRecord")};
@@ -543,7 +611,7 @@ function answerLocal(side,i){
  const correct=currentQ.opts[i]===currentQ.word;
  G.answers[side]={i,t,correct};
  markAnswerUI(side,i,correct);tone(correct?880:220,.18);
- if(side==="p"){recordWord(currentQ.word,correct);G.times.push(t);
+ if(side==="p"){recordWord(currentQ.word,correct,currentQ.type);G.times.push(t);
   if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b))G.wrong.push(currentQ.word);}
  afterAnswer2P();
 }
@@ -551,7 +619,7 @@ function answerOnlineHost(i){
  if(G.phase!=="q"||G.answers.p)return;
  const t=(performance.now()-qStart)/1000;
  const correct=currentQ.opts[i]===currentQ.word;
- G.answers.p={i,t,correct};recordWord(currentQ.word,correct);G.times.push(t);
+ G.answers.p={i,t,correct};recordWord(currentQ.word,correct,currentQ.type);G.times.push(t);
  if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b))G.wrong.push(currentQ.word);
  document.querySelectorAll("#opts .opt").forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add(correct?"right":"wrong","picked")});
  tone(correct?880:220,.18);afterAnswer2P();
@@ -729,8 +797,8 @@ function rescueUI2P(defender,onDone){
   if(done)return;done=true;answered=true;
   const i=+b.dataset.i;
   const ok=opts[i]===word,dt=(performance.now()-t0)/1000;
-  if(G.mode==="local"&&defender==="p")recordWord(word,ok);
-  if(G.mode==="online")recordWord(word,ok);
+  if(G.mode==="local"&&defender==="p")recordWord(word,ok,"rescue");
+  if(G.mode==="online")recordWord(word,ok,"rescue");
   b.classList.add(ok?"right":"wrong");
   const defense=ok?(dt<=3?1:.5):0;
   $("banner").textContent=ok?(defense===1?"🛡 反應超快，完全防禦！":"🛡 防禦成功，傷害減半！"):"防禦失敗……";
@@ -922,7 +990,7 @@ function guestRenderQ(msg){
   b.onclick=()=>{
    if(answered)return;answered=true;
    const t=(performance.now()-qStart)/1000;
-   const correct=currentQ.opts[i]===word;recordWord(word,correct);G.times.push(t);
+   const correct=currentQ.opts[i]===word;recordWord(word,correct,currentQ.type);G.times.push(t);
    if(!correct&&!G.wrong.find(w=>w.b===word.b))G.wrong.push(word);
    document.querySelectorAll("#opts .opt").forEach((bb,j)=>{bb.disabled=true;
     if(j===i)bb.classList.add(correct?"right":"wrong","picked")});
@@ -959,7 +1027,7 @@ function guestDefense(msg){
  document.querySelectorAll("#opts .opt:not(:disabled)").forEach(b=>b.onclick=()=>{
   if(done)return;done=true;answered=true;
   const i=+b.dataset.i;
-  const ok=opts[i]===word,dt=(performance.now()-t0)/1000;recordWord(word,ok);
+  const ok=opts[i]===word,dt=(performance.now()-t0)/1000;recordWord(word,ok,"rescue");
   b.classList.add(ok?"right":"wrong");
   const defense=ok?(dt<=3?1:.5):0;
   $("banner").textContent=ok?(defense===1?"🛡 反應超快，完全防禦！":"🛡 防禦成功，傷害減半！"):"防禦失敗……";
