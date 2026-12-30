@@ -2,7 +2,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>怪獸搶答大戰｜26 種方言別</title>
 <style>
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+button{touch-action:manipulation}
+#throwBtn,.throwSide{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#33261a;overflow:hidden;background:#cfe6bd}
 #bgLayer{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat}
 #app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
@@ -83,7 +86,6 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 .chip{font-size:17px;font-weight:900;padding:10px 18px;border-radius:99px;border:2px solid #8a6b45;background:#fff}
 .chip.sel{background:#ffd166}
 .chip:disabled{opacity:.45;cursor:not-allowed;background:#e8e0d0}
-.peopleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}.peopleBtn{font-size:21px;font-weight:900;padding:18px 10px;border-radius:18px;border:3px solid #8a6b45;background:#fff}.peopleBtn.sel{background:#ffd166;border-color:#e56b1f}.peopleBtn small{display:block;font-size:13px;color:#6b5a45;margin-top:4px}.navRow{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}.backBtn{font-size:18px;font-weight:900;padding:12px 26px;border-radius:99px;border:2px solid #8a6b45;background:#fff}
 .peopleLab{flex-basis:100%;text-align:center;font-weight:900;color:#6b4a1f;margin-top:4px}.chip small{display:block;font-size:12px;font-weight:800;color:#6b5a45}
 .stepLab{text-align:center;font-weight:900;font-size:clamp(17px,2.6vw,21px);margin:12px 0 2px;color:#7a3b06}
 #rangeInfo{text-align:center;font-weight:800;line-height:1.7}
@@ -127,20 +129,11 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <section class="screen on" id="scrHome"><div class="card">
 <div style="text-align:center;font-size:clamp(22px,4vw,34px);font-weight:900">選你的小妖怪上場！</div>
 <div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div><div id="pointsLine" style="text-align:center;font-weight:900;color:#b87700"></div>
-<div id="step1Panel">
 <div class="stepLab">① 先選玩法</div>
 <div class="row" id="modeRow"></div>
 <div class="mgrid" id="mgrid"></div>
 <div id="p2Pick" style="display:none"><div style="text-align:center;font-weight:900;margin:8px 0 4px">玩家 2 選小妖怪（右邊）</div><div class="mgrid" id="mgrid2"></div></div>
-<div class="navRow"><button class="big" id="toPeopleBtn">下一步：選族群 ➜</button></div>
-</div>
-<div id="step2Panel" style="display:none">
-<div class="stepLab">② 先選族群</div>
-<div class="peopleGrid" id="peopleRow"></div>
-<div class="navRow"><button class="backBtn" id="backToModeBtn">⬅ 上一步：玩法</button></div>
-</div>
-<div id="step3Panel" style="display:none">
-<div class="stepLab" id="step3Title">③ 再選方言別和文本範圍</div>
+<div class="stepLab">② 再選題目範圍（族別＋方言別＋內容＋細分類）</div>
 <div class="row" id="groupRow"></div>
 <div class="row" id="typeRow"></div>
 <div class="stepLab" id="subLab">細分類（可多選，不選＝全部）</div>
@@ -148,20 +141,18 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <div id="rangeInfo"></div>
 <div class="row" id="diffRow"></div>
 <div class="row" id="hpRow"></div>
-<div class="navRow"><button class="backBtn" id="backToPeopleBtn">⬅ 上一步：族群</button></div>
-<div class="stepLab" id="step3Lab">開始對戰</div>
+<div class="stepLab" id="step3Lab">③ 開始對戰</div>
 <div id="netPanel" style="display:none">
 <div class="row"><input class="txt" id="nickInput" maxlength="8" placeholder="你的暱稱">
 <button class="chip" id="createRoomBtn">🏠 建立房間</button>
 <input class="txt" id="joinCodeInput" maxlength="4" inputmode="numeric" placeholder="輸入 4 碼房號">
 <button class="chip" id="joinRoomBtn">🚪 加入房間</button></div>
 <div id="roomCode"></div><div id="netStatus"></div>
-<div class="small">線上連線：房主先選好族群、方言別和文本範圍，再建立房間，把 4 碼房號告訴朋友；朋友輸入房號加入後，用房主選的範圍對戰（加入時會顯示）。學習紀錄各記各的。</div>
+<div class="small">線上連線：房主先在上面選好題目範圍，再建立房間，把 4 碼房號告訴朋友；朋友輸入房號加入後，用房主選的範圍對戰（加入時會顯示）。學習紀錄各記各的。</div>
 </div>
 <div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="shopBtn" style="background:linear-gradient(#ffd6e8,#f28bb4)">🛒 小妖怪商店</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="boardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
 <div class="small">26 種方言別分開出題，各用自己語別的詞和發音，不混用。<br>
 詞彙資料來源：族語 E 樂園（klokah.iformosa.com.tw/resource）2022 學習詞表、字母篇、十二年國教原住民族語文教材（12 階）、句型篇學習手冊（族語認證），由財團法人原住民族語言研究發展基金會製作，依創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
-</div>
 </div></section>
 
 <section class="screen" id="scrBattle">
@@ -215,9 +206,11 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 </div></section>
 </div>
 <div id="shopDlg"><div id="shopDlgCard"></div></div>
-<script src="bg.js?v=20261231f"></script><script src="data.js?v=20261231f"></script><script src="monsters.js?v=20261231f"></script><script src="mqtt.min.js?v=20261231f"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
+<script src="bg.js?v=20261231e"></script><script src="data.js?v=20261231e"></script><script src="monsters.js?v=20261231e"></script><script src="mqtt.min.js?v=20261231e"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
 <script>
 "use strict";
+document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});
+document.addEventListener("selectstart",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});
 const $=id=>document.getElementById(id);
 const MONSTERS=window.MONSTER_META;
 const PROJ_SVG={
@@ -251,7 +244,7 @@ const bankOf=(g,t)=>(window.BANKS[g]||{})[t]||null;
 const bankLoading={};
 function ensureBank(g){if(window.BANKS[g])return Promise.resolve(true);
  if(bankLoading[g])return bankLoading[g];
- bankLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="banks/"+g+".js?v=20261231f";
+ bankLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="banks/"+g+".js?v=20261231e";
   sc.onload=()=>res(!!window.BANKS[g]);sc.onerror=()=>res(false);document.head.appendChild(sc)});
  return bankLoading[g]}
 const COMP_THEMES=["數字","代名詞","疑問詞","親屬","人物","身體","動物","植物","物品","自然環境","天氣天象","住家場所","時間","方位","農事","狩獵","信仰祭儀","服飾織布","器具","交通","飲食","顏色","聲音","生活詞彙","動作1","動作2","飲食動作","感官言語","情感","日常動作","身體狀況","形容詞","助詞","動詞變化","否定詞","副詞連接詞"];
@@ -297,7 +290,7 @@ const alphaLoading={};
 const alphaReady=g=>!!(window.ALPHA_AUDIO&&window.ALPHA_AUDIO[g]);
 function ensureAlpha(g){if(alphaReady(g))return Promise.resolve();
  if(alphaLoading[g])return alphaLoading[g];
- alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js?v=20261231f";
+ alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js?v=20261231e";
   sc.onload=()=>res();sc.onerror=()=>res();document.head.appendChild(sc)});
  return alphaLoading[g]}
 /* ===== 段位分級怪獸 + 集點商店 =====
@@ -341,7 +334,7 @@ function recordSummary(){const ws=Object.values(save.words2||{});const seen=ws.l
  review:ws.filter(r=>wordState(r)==="review").length}}
 function persist(){localStorage.setItem("mvb-save",JSON.stringify(save))}
 let diff=0,hpMax=100,G=null,paused=false,timers=[];
-let mode="ai",p2mon=1,net=null,homeStep=1,selPeople=null; /* mode: ai|local|online ; net:{client,code,role,myId,peerName,peerMon} */
+let mode="ai",p2mon=1,net=null; /* mode: ai|local|online ; net:{client,code,role,myId,peerName,peerMon} */
 function later(fn,ms){const t=setTimeout(()=>{if(!paused)fn();else later(fn,300)},ms);timers.push(t);return t}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -367,23 +360,10 @@ function renderHome(){
  if(!(BANK_COUNTS[selGroup]||{})[selType])selType="comp";
  save.selGroup=selGroup;save.selType=selType;
  const fmt=n=>n.toLocaleString("zh-TW");
- if(!selPeople)selPeople=(GROUPS.find(x=>x[0]===selGroup)||GROUPS[0])[3];
- const PEOPLES=[...new Set(GROUPS.map(x=>x[3]))];
- $("peopleRow").innerHTML=PEOPLES.map(pp=>{const vs=GROUPS.filter(x=>x[3]===pp);
-  const tot=vs.reduce((a,[g])=>a+TYPES.reduce((a2,[t])=>a2+(((BANK_COUNTS[g]||{})[t]||[0])[0]),0),0);
-  return `<button class="peopleBtn ${selPeople===pp?'sel':''}" data-people="${pp}">${pp}<small>${vs.length} 種方言別・共 ${fmt(tot)} 題</small></button>`}).join("");
- document.querySelectorAll("#peopleRow .peopleBtn").forEach(b=>b.onclick=()=>{selPeople=b.dataset.people;tone(660);
-  if(!(GROUPS.find(x=>x[0]===selGroup)||[])[3]||(GROUPS.find(x=>x[0]===selGroup))[3]!==selPeople)selGroup=GROUPS.find(x=>x[3]===selPeople)[0];
-  homeStep=3;persist();
-  if(window.BANKS[selGroup])renderHome();else{$("rangeInfo").textContent="載入題庫中…";renderHome();ensureBank(selGroup).then(()=>renderHome())}});
- $("step1Panel").style.display=homeStep===1?"":"none";
- $("step2Panel").style.display=homeStep===2?"":"none";
- $("step3Panel").style.display=homeStep===3?"":"none";
- $("step3Title").textContent="③ "+selPeople+"：再選方言別和文本範圍";
  let lastPeople="";
- $("groupRow").innerHTML=GROUPS.filter(x=>x[3]===selPeople).map(([g,name,full,people])=>{
+ $("groupRow").innerHTML=GROUPS.map(([g,name,full,people])=>{
   const tot=TYPES.reduce((a,[t])=>a+(((BANK_COUNTS[g]||{})[t]||[0])[0]),0);
-  const lab="";lastPeople=people;
+  const lab=people!==lastPeople?`<div class="peopleLab">${people}</div>`:"";lastPeople=people;
   return lab+`<button class="chip ${selGroup===g?'sel':''}" data-group="${g}">${name}<small>${full?full+"・":""}共 ${fmt(tot)} 題</small></button>`}).join("");
  document.querySelectorAll("#groupRow .chip").forEach(b=>b.onclick=()=>{selGroup=b.dataset.group;persist();tone(660);
   if(window.BANKS[selGroup])renderHome();else{$("rangeInfo").textContent="載入題庫中…";ensureBank(selGroup).then(()=>renderHome())}});
@@ -404,7 +384,7 @@ function renderHome(){
  const curBank=window.BANKS[selGroup]?filteredBank(selGroup,selType):[],curAudio=window.BANKS[selGroup]?curBank.filter(hasAudio).length:(((BANK_COUNTS[selGroup]||{})[selType]||[0,0])[1]);
  $("rangeInfo").innerHTML=`目前範圍：<b>${rangeLabel(selGroup,selType)}</b>，共 ${fmt(window.BANKS[selGroup]?curBank.length:(((BANK_COUNTS[selGroup]||{})[selType]||[0])[0]))} 題（🔊 ${fmt(curAudio)} 題有發音${curAudio<curBank.length?"，其餘是文字題":""}）`
   ;
- $("step3Lab").textContent=mode==="online"?"建立／加入房間開始對戰":"開始對戰";
+ $("step3Lab").textContent=mode==="online"?"③ 建立／加入房間開始對戰":"③ 開始對戰";
  const rs=recordSummary();
  const bankLearned=Object.values(save.words2).filter(r=>r.g===selGroup&&r.t===selType&&(!selSubKeys(selGroup,selType)||selSubKeys(selGroup,selType).includes(r.sub||subKey({e:(bankOf(r.g,r.t)||[]).find(w=>w.b===r.b&&w.z===r.z)?.e||""},r.t)))).length;
  $("homeRecord").textContent=rs.seen?`📚 ${rangeLabel(selGroup,selType)}已學 ${bankLearned} / ${fmt(window.BANKS[selGroup]?curBank.length:(((BANK_COUNTS[selGroup]||{})[selType]||[0])[0]))} 字・全部範圍已學 ${rs.seen} 字・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
@@ -426,9 +406,6 @@ function renderHome(){
  document.querySelectorAll("#diffRow .chip").forEach(b=>b.onclick=()=>{diff=+b.dataset.i;renderHome()});
  $("hpRow").innerHTML=[100,150].map(h=>`<button class="chip ${hpMax===h?'sel':''}" data-h="${h}">HP ${h}</button>`).join("");
  document.querySelectorAll("#hpRow .chip").forEach(b=>b.onclick=()=>{hpMax=+b.dataset.h;renderHome()});
- $("toPeopleBtn").onclick=()=>{homeStep=2;renderHome();tone(720);window.scrollTo(0,0)};
- $("backToModeBtn").onclick=()=>{homeStep=1;renderHome();tone(560);window.scrollTo(0,0)};
- $("backToPeopleBtn").onclick=()=>{homeStep=2;renderHome();tone(560);window.scrollTo(0,0)};
  $("musicBtn").classList.toggle("off",!save.music);$("sfxBtn").classList.toggle("off",!save.sfx);
 }
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
@@ -736,7 +713,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：①先選玩法（單人 AI／同機雙人／線上連線）②先選族群（布農／泰雅／賽德克／太魯閣／排灣／阿美／賽夏／邵）③再選該族的方言別和文本範圍（單詞競賽／12階教材／族語認證／字母篇＋細分類，可多選），最後開始對戰。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：先選玩法（單人 AI／同機雙人／線上連線），再選題目範圍（布農哪一群＋單詞競賽／12階教材／族語認證／字母篇＋細分類：主題／階別／級別／字母，可多選），最後開始對戰。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
  if(["1","2","3","4"].includes(e.key)){const b=document.querySelector(`#opts .opt[data-side="p"][data-i="${+e.key-1}"]`)||document.querySelectorAll("#opts .opt")[+e.key-1];if(b&&!b.disabled)b.click()}
