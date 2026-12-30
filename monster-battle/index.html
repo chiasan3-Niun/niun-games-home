@@ -799,9 +799,9 @@ function duoChargePhase(side,onDone){
   const name=(s==="p"?G.pName:G.aName).split("・")[0];
   const key=s==="p"?"A":"L";
   return `<div class="chargeSide ${isAtk?"active":"idle"}" id="cs-${s}">
-   <div class="sideTag ${s==="p"?"p1":"p2"}">${s==="p"?"👈 玩家1":"玩家2 👉"}・${name}</div>
+   <div class="sideTag ${s==="p"?"p1":"p2"}">${isAtk?"⚔️":"🔒"} ${s==="p"?"👈 玩家1":"玩家2 👉"}${name===("玩家"+(s==="p"?"1":"2"))?"":"・"+name}${isAtk?" 攻擊":" 等待"}</div>
    <div class="cbar"><div class="cfill" id="cf-${s}"></div><div class="cref"></div></div>
-   <button class="throwSide" id="tb-${s}" ${isAtk?"":"disabled"}>${isAtk?`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」（按住 ${key}）`:"等對方攻擊…"}</button>
+   <button class="throwSide" id="tb-${s}" ${isAtk?"":"disabled"}>${isAtk?`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」（按住 ${key}）`:"🔒 等對方攻擊…（這邊不能按）"}</button>
    <div class="sideSkills" id="sk-${s}"></div></div>`};
  $("duoCharge").innerHTML=panel("p")+panel("a");
  $("duoCharge").style.display="grid";
