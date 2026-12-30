@@ -88,6 +88,11 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 .statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
 .statBox{background:#fffdf4;border:2px solid #d9c39a;border-radius:14px;padding:8px;text-align:center;font-weight:800}
 .statBox .v{font-size:26px;font-weight:900}
+.lbrow{display:flex;gap:10px;align-items:center;background:#fffdf4;border:2px solid #d9c39a;border-radius:14px;padding:7px 12px;margin:6px 0;font-weight:800}
+.lbrow.me{border-color:#e56b1f;background:#fff0d6}
+.lbrow .rk{flex:0 0 44px;font-size:22px;text-align:center}
+.lbrow .nm{flex:1}.lbrow .nm small{display:block;color:#6b5a45;font-weight:700}
+.lbrow .sc{font-size:21px;font-weight:900;color:#b3540e}
 .small{font-size:13px;color:#6b5a45;text-align:center;line-height:1.6}
 #review{text-align:left;font-size:17px;line-height:1.9}
 #review button{font-size:15px;border-radius:8px;border:2px solid #8a6b45;background:#fff;padding:2px 10px}
@@ -125,7 +130,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 </div>
 <div class="row" id="diffRow"></div>
 <div class="row" id="hpRow"></div>
-<div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
+<div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="boardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
 <div class="small">試玩版：巒群布農語（Takbanuaz）先行，之後擴充 26 種方言別。<br>
 單字來源：2022 學習詞表巒群布農語／族語 E 樂園（klokah），內容由財團法人原住民族語言研究發展基金會製作，以創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
 </div></section>
@@ -148,7 +153,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <section class="screen" id="scrEnd"><div class="card">
 <div id="endTitle" style="text-align:center;font-size:clamp(26px,5vw,40px);font-weight:900"></div>
 <div id="endStats" style="text-align:center;font-weight:800;font-size:18px;line-height:1.8"></div>
-<div class="row"><button class="big" id="againBtn">🔁 再戰一局</button><button class="big" id="endRecordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="backBtn">🏠 回首頁</button></div>
+<div class="row"><button class="big" id="againBtn">🔁 再戰一局</button><button class="big" id="endRecordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="endBoardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button><button class="big" id="backBtn">🏠 回首頁</button></div>
 <h3>📖 本局單字複習（點 🔊 再聽一次）</h3><div id="review"></div>
 </div></section>
 
@@ -159,6 +164,17 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <h3>🎯 最常答錯的單字（會優先再出現複習）</h3><div id="recordWrong" style="font-size:17px;line-height:1.9"></div>
 <h3>✅ 已經學會的單字</h3><div id="recordMastered" style="font-size:17px;line-height:1.9"></div>
 <h3>⚔️ 最近對戰</h3><div id="recordBattles" style="font-size:17px;line-height:1.9"></div>
+</div></section>
+
+<section class="screen" id="scrBoard"><div class="card">
+<div style="text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900">🏆 排行榜</div>
+<div class="row"><input class="txt" id="lbNick" maxlength="12" placeholder="你的暱稱">
+<label style="font-weight:800"><input type="checkbox" id="lbOptIn"> 同意上傳全網域排行</label>
+<button class="chip" id="lbSaveNick">儲存暱稱</button></div>
+<div class="row"><button class="chip sel" id="lbTabLocal">📱 本機排行</button><button class="chip" id="lbTabGlobal">🌐 全網域排行</button>
+<button class="big" id="boardBackBtn">🏠 回首頁</button></div>
+<div class="small">分數＝勝場×100＋學會單字×10＋已學單字。暱稱填一次就好，之後每場結束自動記錄；勾選同意才會上傳全網域。</div>
+<div id="lbBody" style="font-size:17px;line-height:1.9;margin-top:8px"></div>
 </div></section>
 </div>
 <script src="bg.js"></script><script src="data.js"></script><script src="monsters.js"></script><script src="mqtt.min.js"></script>
@@ -266,12 +282,21 @@ function startBattle(opts){
 }
 function updateHp(){$("pHp").style.width=Math.max(0,G.pHp/hpMax*100)+"%";$("aHp").style.width=Math.max(0,G.aHp/hpMax*100)+"%";
  $("pHpTxt").textContent=Math.max(0,G.pHp)+"/"+hpMax;$("aHpTxt").textContent=Math.max(0,G.aHp)+"/"+hpMax}
+/* 答錯延遲出現：錯題隔 4–6 題才回來，不會下一題馬上重複 */
+function queueWrong(word){
+ if(G.wrongQueue.find(q=>q.word.b===word.b))return;
+ G.wrongQueue.push({word,dueRound:G.round+5+Math.floor(Math.random()*3)}); /* 隔 4–6 題 */
+}
+function delayedSet(){return new Set(G.wrongQueue.map(q=>q.word.b))}
 function pickWord(){
- if(G.wrongQueue.length&&Math.random()<.6)return G.wrongQueue.shift();
- const due=window.LUAN_WORDS.filter(w=>!G.usedZh.has(w.z)&&save.words[w.b]&&wordState(save.words[w.b])==="review");
+ const ready=G.wrongQueue.findIndex(q=>q.dueRound<=G.round);
+ if(ready>=0&&Math.random()<.75)return G.wrongQueue.splice(ready,1)[0].word;
+ const delayed=delayedSet();
+ /* 跨場次複習：需要複習的舊詞也要等本場第 5 回合後才出現，不開場馬上考 */
+ const due=G.round>=5?window.LUAN_WORDS.filter(w=>!G.usedZh.has(w.z)&&!delayed.has(w.b)&&save.words[w.b]&&wordState(save.words[w.b])==="review"):[];
  if(due.length&&Math.random()<.5)return rnd(due);
- const pool=window.LUAN_WORDS.filter(w=>!G.usedZh.has(w.z));
- return rnd(pool.length?pool:window.LUAN_WORDS);
+ const pool=window.LUAN_WORDS.filter(w=>!G.usedZh.has(w.z)&&!delayed.has(w.b));
+ return rnd(pool.length?pool:window.LUAN_WORDS.filter(w=>!delayed.has(w.b)));
 }
 function makeQuestion(word){
  const types=word.a?["listen","zh2bu","bu2zh"]:["zh2bu","bu2zh"];
@@ -316,7 +341,7 @@ function answer(i){
  const aiCorrect=Math.random()<.85,aiT=aiTime/1000;
  if(correct){G.pCorrect++;tone(880,.2,"sine",.15)}else{tone(220,.3,"sawtooth",.08);
    if(!G.wrong.find(w=>w.b===word.b))G.wrong.push(word);
-   if(!G.wrongQueue.find(w=>w.b===word.b))G.wrongQueue.push(word);}
+   queueWrong(word)}
  if(aiCorrect)G.aCorrect++;
  speak(word);
  later(()=>{
@@ -449,7 +474,7 @@ function aiAttack(playerCanDefend){
      })})();
  }
  if(playerCanDefend){
-   const pool=window.LUAN_WORDS.filter(w=>w.a);
+   const pool=window.LUAN_WORDS.filter(w=>w.a&&!(G.wrongQueue||[]).find(q=>q.word.b===w.b));
    const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
    $("qbox").innerHTML=`🛡 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
    speak(word);$("replay2").onclick=()=>speak(word);
@@ -485,7 +510,7 @@ function endBattle(){
  段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
  $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
  document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
- show("scrEnd");tone(win?1046:330,.4);
+ recordLeaderboard();show("scrEnd");tone(win?1046:330,.4);
 }
 $("startBtn").onclick=()=>startBattle();
 $("againBtn").onclick=()=>{
@@ -501,11 +526,78 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
  if(["1","2","3","4"].includes(e.key)){const b=document.querySelector(`#opts .opt[data-side="p"][data-i="${+e.key-1}"]`)||document.querySelectorAll("#opts .opt")[+e.key-1];if(b&&!b.disabled)b.click()}
 });
+
+/* ===== 排行榜：本機 + 全網域（Supabase 同情報空戰專案；未建表顯示設定中，不放假資料） ===== */
+const SB_URL="https://hssizjmyyrvduzqotkhl.supabase.co";
+const SB_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhzc2l6am15eXJ2ZHV6cW90a2hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTA4NDYsImV4cCI6MjExMzM2Njg0Nn0.UiDSDF8GrnmA-R-VK9gEbCRhDi0ZaBrnpYn0_6-KX5U";
+const SB_TABLE="monster_battle_leaderboard";
+if(!save.lbLocal)save.lbLocal=[];if(save.nickname==null)save.nickname="";if(save.lbOptIn==null)save.lbOptIn=false;
+let lbTab="local",lbGlobal={status:"idle",rows:[]};
+const escHtml=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function lbSnapshot(){
+ const rs=recordSummary();
+ return{nickname:save.nickname||"我（這台裝置）",rank:RANKS[Math.min(save.rank,RANKS.length-1)],
+  wins:save.wins,mastered:rs.mastered,learned:rs.seen,rate:rs.rate,
+  score:save.wins*100+rs.mastered*10+rs.seen,date:new Date().toLocaleDateString("zh-TW")};
+}
+function recordLeaderboard(){
+ const snap=lbSnapshot();
+ save.lbLocal.unshift(snap);
+ save.lbLocal.sort((a,b)=>b.score-a.score);
+ save.lbLocal=save.lbLocal.slice(0,50);persist();
+ if(save.lbOptIn&&save.nickname)submitGlobalLb(snap);
+}
+async function submitGlobalLb(snap){
+ try{const r=await fetch(`${SB_URL}/rest/v1/${SB_TABLE}`,{method:"POST",
+  headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json",Prefer:"return=minimal"},
+  body:JSON.stringify({nickname:snap.nickname.slice(0,12),score:snap.score,rank:snap.rank,wins:snap.wins,
+   mastered:snap.mastered,learned:snap.learned,rate:snap.rate})});
+  return r.ok}catch(e){return false}
+}
+async function fetchGlobalLb(){
+ lbGlobal={status:"loading",rows:[]};if(lbTab==="global")renderBoard();
+ try{const r=await fetch(`${SB_URL}/rest/v1/${SB_TABLE}?select=nickname,score,rank,wins,mastered,learned,rate,created_at&order=score.desc&limit=50`,
+   {headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+  if(!r.ok)throw new Error("http "+r.status);
+  const rows=await r.json();
+  lbGlobal={status:"ok",rows:rows.map(x=>({nickname:x.nickname,score:x.score,rank:x.rank,wins:x.wins,
+   mastered:x.mastered,learned:x.learned,rate:x.rate,date:String(x.created_at||"").slice(0,10)}))};
+ }catch(e){lbGlobal={status:"setup",rows:[]}}
+ if(lbTab==="global")renderBoard();
+}
+function lbRowsHtml(rows){
+ const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+ return rows.map((r,i)=>`<div class="lbrow${save.nickname&&r.nickname===save.nickname?" me":""}">
+  <div class="rk">${medal(i)}</div>
+  <div class="nm">${escHtml(r.nickname)}<small>段位 ${escHtml(r.rank||"Z")} 級・勝場 ${r.wins}・學會 ${r.mastered} 字・已學 ${r.learned} 字・答對率 ${r.rate}%${r.date?"・"+escHtml(r.date):""}</small></div>
+  <div class="sc">${r.score} 分</div></div>`).join("");
+}
+function renderBoard(){
+ $("lbNick").value=save.nickname||"";$("lbOptIn").checked=!!save.lbOptIn;
+ $("lbTabLocal").classList.toggle("sel",lbTab==="local");
+ $("lbTabGlobal").classList.toggle("sel",lbTab==="global");
+ const body=$("lbBody");
+ if(lbTab==="local"){
+  const rows=(save.lbLocal||[]).slice().sort((a,b)=>b.score-a.score);
+  body.innerHTML=rows.length?lbRowsHtml(rows)
+   :'<div style="text-align:center;font-weight:800">📱 本機還沒有排行紀錄。<br>打完一場對戰，這裡就會出現你的成績！</div>';
+  return;
+ }
+ if(lbGlobal.status==="loading"){body.innerHTML='<div style="text-align:center;font-weight:800">🌐 正在連上全網域排行榜…</div>';return}
+ if(lbGlobal.status==="ok"){
+  body.innerHTML=lbGlobal.rows.length?lbRowsHtml(lbGlobal.rows)
+   :'<div style="text-align:center;font-weight:800">🌐 全網域排行榜還沒有人上榜，<br>填暱稱、勾選同意，打一場來當第一名！</div>';
+  return;
+ }
+ body.innerHTML='<div style="text-align:center;font-weight:800">🌐 全網域排行設定中<br>排行榜程式已經準備好，等老師在 Supabase 執行一次設定（小妖怪對戰-全網域排行榜設定.sql）就會開放。<br>在此之前不放假名字、假分數；本機排行照常記錄。</div>';
+}
+function openBoard(tab){lbTab=tab||"local";renderBoard();show("scrBoard");if(lbTab==="global")fetchGlobalLb()}
+function saveLbNick(){save.nickname=$("lbNick").value.trim().slice(0,12);save.lbOptIn=$("lbOptIn").checked;persist();renderBoard()}
 function renderRecord(){
  const total=window.LUAN_WORDS.length;
  const audioSet=new Set(window.LUAN_WORDS.filter(w=>w.a).map(w=>w.b));
@@ -570,6 +662,14 @@ function renderRecord(){
  document.querySelectorAll("[data-audio]").forEach(btn=>btn.onclick=()=>speak(window.LUAN_WORDS.find(x=>x.b===btn.dataset.audio)));
 }
 $("recordBtn").onclick=()=>{renderRecord();show("scrRecord")};
+$("boardBtn").onclick=()=>openBoard("local");
+$("endBoardBtn").onclick=()=>openBoard("local");
+$("boardBackBtn").onclick=()=>{renderHome();show("scrHome")};
+$("lbTabLocal").onclick=()=>{saveLbNick();lbTab="local";renderBoard()};
+$("lbTabGlobal").onclick=()=>{saveLbNick();lbTab="global";renderBoard();fetchGlobalLb()};
+$("lbSaveNick").onclick=saveLbNick;
+$("lbNick").addEventListener("change",saveLbNick);
+$("lbOptIn").addEventListener("change",saveLbNick);
 $("endRecordBtn").onclick=()=>{renderRecord();show("scrRecord")};
 $("recordBackBtn").onclick=()=>{renderHome();show("scrHome")};
 $("bgLayer").style.backgroundImage=`linear-gradient(rgba(253,246,227,.10),rgba(230,242,216,.22) 52%,rgba(207,230,189,.38)),url(${window.BG_IMG})`;
@@ -646,7 +746,7 @@ function resolveAnswers2P(){
  else if(pOk){attacker="p";banner=`⚡ ${pN} 答對攻擊！`}
  else if(aOk){attacker="a";banner=`⚡ ${aN} 答對攻擊！`}
  else banner="雙方都沒答對，下一回合！";
- if(!pOk&&G.mode!=="ai"&&!G.wrongQueue.find(w=>w.b===word.b))G.wrongQueue.push(word);
+ if(!pOk&&G.mode!=="ai")queueWrong(word);
  $("banner").textContent=banner;
  if(G.mode==="online")netSend({t:"qresult",banner,pOk:!!pOk,aOk:!!aOk,correctB:word.b});
  if(!attacker){later(nextRound,1500);return}
@@ -765,7 +865,7 @@ function defensePhase2P(attacker,canDefend,power,skillId){
  G.phase="defend";
  const defName=(defender==="p"?G.pName:G.aName).split("・")[0];
  if(G.mode==="online"&&defender==="a"){
-  const pool=window.LUAN_WORDS.filter(w=>w.a);
+  const pool=window.LUAN_WORDS.filter(w=>w.a&&!(G.wrongQueue||[]).find(q=>q.word.b===w.b));
   const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
   G.pendingThrow={attacker,power,skillId};
   $("opts").style.display="none";$("qbox").textContent=`等 ${defName} 防禦救援…`;
@@ -777,7 +877,7 @@ function defensePhase2P(attacker,canDefend,power,skillId){
 }
 function rescueUI2P(defender,onDone){
  const defName=(defender==="p"?G.pName:G.aName).split("・")[0];
- const pool=window.LUAN_WORDS.filter(w=>w.a);
+ const pool=window.LUAN_WORDS.filter(w=>w.a&&!(G.wrongQueue||[]).find(q=>q.word.b===w.b));
  const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
  $("qbox").innerHTML=`🛡 ${defName} 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
  speak(word);$("replay2").onclick=()=>speak(word);
@@ -847,7 +947,7 @@ function endBattle2P(){
  <small>${G.mode==="local"?"同機雙人不計段位，學習紀錄只記玩家1":"線上連線不計段位，學習紀錄各記各的"}</small>`;
  $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
  document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
- show("scrEnd");tone(pWin?1046:330,.4);
+ recordLeaderboard();show("scrEnd");tone(pWin?1046:330,.4);
  if(G.mode==="online"&&net.role==="host")netSend({t:"end",pHp:G.pHp,aHp:G.aHp,pCorrect:G.pCorrect,aCorrect:G.aCorrect,seen:G.seen.map(wordRef),round:G.round});
 }
 document.addEventListener("keydown",e=>{
