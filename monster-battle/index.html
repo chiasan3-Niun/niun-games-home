@@ -47,6 +47,17 @@ button{font-family:inherit;cursor:pointer}
 #refMark{position:absolute;left:62%;top:0;bottom:0;width:4px;background:#2b6cb0}
 #throwBtn{margin-top:8px;font-size:clamp(20px,3.6vw,28px);font-weight:900;padding:16px 30px;border-radius:18px;border:3px solid #8a4b12;background:linear-gradient(#ffd166,#ff9f43);touch-action:none;user-select:none}
 #skills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#duoCharge{display:none;grid-template-columns:1fr 1fr;gap:12px;max-width:1100px;width:100%;margin:6px auto}
+.chargeSide{border:3px solid #d9c39a;border-radius:18px;padding:8px;background:#fffdf488;text-align:center}
+.chargeSide.active{border-color:#e56b1f;background:#fff6df;box-shadow:0 0 0 3px #ffd16688}
+.chargeSide.idle{opacity:.55}
+.chargeSide .cbar{position:relative;height:26px;background:#fffdf4;border:3px solid #8a6b45;border-radius:99px;overflow:hidden;margin:6px 0}
+.chargeSide .cfill{height:100%;width:0;background:linear-gradient(90deg,#ffd166,#ff8a3d,#d93b2b)}
+.chargeSide .cref{position:absolute;left:62%;top:0;bottom:0;width:4px;background:#2b6cb0}
+.throwSide{width:100%;font-size:clamp(17px,3vw,24px);font-weight:900;padding:14px 8px;border-radius:16px;border:3px solid #8a4b12;background:linear-gradient(#ffd166,#ff9f43);touch-action:none;user-select:none}
+.throwSide:disabled{background:#e8dcc8;border-color:#b8a888;color:#8a7a5f;cursor:default}
+.sideSkills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.sideSkills .skill{font-size:14px;padding:7px 10px}
 .skill{font-size:16px;font-weight:900;padding:9px 14px;border-radius:99px;border:2px solid #6b4e2e;background:#fff3d6}
 .skill:disabled{opacity:.35}
 .card{background:rgba(255,253,244,.88);border:3px solid #8a6b45;border-radius:20px;padding:14px;max-width:980px;margin:auto;width:100%;overflow:auto;backdrop-filter:blur(3px)}
@@ -73,7 +84,15 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 @media(max-width:640px){.mgrid{grid-template-columns:repeat(4,1fr)}.fighter{width:38vw}#scene{flex-basis:46%}.opt{min-height:60px;padding:12px 6px}
 header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;height:36px}
 .mon img{max-height:9vh}.mon{font-size:13px}.chip{font-size:15px;padding:8px 12px}.big{font-size:20px;padding:12px 24px}
-.card{padding:10px}.sideOpts .opt{font-size:15px;min-height:52px}}
+ .card{padding:10px}.sideOpts .opt{font-size:15px;min-height:52px}
+#banner{font-size:16px}#qbox{font-size:20px}
+#scrBattle.duo #scene{flex-basis:34%;min-height:170px}
+#scrBattle.duo .fighter{width:31vw}
+#scrBattle.duo .hpbox{font-size:12px;padding:2px 5px}
+#scrBattle.duo #wind{font-size:13px;padding:3px 10px}
+#duoCharge{gap:8px}.chargeSide{padding:6px}.chargeSide .cbar{height:20px;margin:4px 0}
+.throwSide{font-size:15px;padding:10px 4px}.sideTag{font-size:14px}
+.sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
 </style></head><body><div id="bgLayer"></div><div id="app">
 <header><div class="t">👹 小妖怪單字對戰 <span style="font-size:.65em">巒群布農語試玩版</span></div>
 <button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
@@ -111,7 +130,8 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <div id="opts"></div>
 <div id="chargeWrap"><div id="chargeBar"><div id="chargeFill"></div><div id="refMark"></div></div>
 <div style="font-weight:800">藍線＝無風參考 62%　順風減力、逆風加力</div>
-<button id="throwBtn">按住集氣・放開投擲！</button><div id="skills"></div></div></div>
+<button id="throwBtn">按住集氣・放開投擲！</button><div id="skills"></div></div>
+<div id="duoCharge"></div></div>
 </section>
 
 <section class="screen" id="scrEnd"><div class="card">
@@ -221,6 +241,7 @@ function startBattle(opts){
  $("pImg").src=window.MONSTER_IMGS[pMon];
  $("aImg").src=window.MONSTER_IMGS[aMon];
  $("pName").textContent=pName;$("aName").textContent=aName;
+ $("scrBattle").classList.toggle("duo",battleMode==="local");
  show("scrBattle");bgm(true);updateHp();
  if(battleMode==="online"&&net&&net.role==="guest"){$("banner").textContent="連上了！等房主出題…";$("qbox").textContent="";$("opts").innerHTML=""}
  else nextRound();
@@ -248,7 +269,7 @@ function nextRound(){
  const word=pickWord();G.usedZh.add(word.z);
  if(!G.seen.find(w=>w.b===word.b))G.seen.push(word);
  currentQ=makeQuestion(word);
- $("chargeWrap").style.display="none";$("opts").style.display="grid";
+ $("chargeWrap").style.display="none";$("duoCharge").style.display="none";$("opts").style.display="grid";
  $("banner").textContent=`第 ${G.round} 回合：搶答！最快答對的攻擊`;
  const q=$("qbox");
  if(currentQ.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
@@ -462,10 +483,10 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區選項（玩家1 按鍵 1–4、玩家2 按鍵 7–0），最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
- if(["1","2","3","4"].includes(e.key)){const b=document.querySelectorAll(".opt")[+e.key-1];if(b&&!b.disabled)b.click()}
+ if(["1","2","3","4"].includes(e.key)){const b=document.querySelector(`#opts .opt[data-side="p"][data-i="${+e.key-1}"]`)||document.querySelectorAll("#opts .opt")[+e.key-1];if(b&&!b.disabled)b.click()}
 });
 function renderRecord(){
  const rs=recordSummary();
@@ -566,6 +587,7 @@ function resolveAnswers2P(){
 }
 /* charge UI for whichever side attacks (local: same screen; online: attacker's screen) */
 function chargePhase2P(side,onDone){
+ if(G.mode==="local")return duoChargePhase(side,onDone);
  const monIdx=side==="p"?G.pMon:G.aiMon;
  const skills=side==="p"?G.skills:G.skills2;
  const sideName=(side==="p"?G.pName:G.aName).split("・")[0];
@@ -596,6 +618,57 @@ function chargePhase2P(side,onDone){
  btn.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();if(!holding){holding=true;charge=0}}};
  btn.onkeyup=e=>{if(e.code==="Space"&&holding){holding=false;clearInterval(iv);doThrow(charge)}};
  btn.focus();
+}
+
+/* local 2P: attack controls split left (P1) / right (P2), only attacker side active */
+function duoChargePhase(side,onDone){
+ G.activeSkill=null;
+ $("opts").style.display="none";$("chargeWrap").style.display="none";
+ const atkName=(side==="p"?G.pName:G.aName).split("・")[0];
+ $("qbox").innerHTML=`${atkName} 攻擊！在自己那邊按住集氣、放開投擲`;
+ const panel=s=>{
+  const isAtk=s===side, monIdx=s==="p"?G.pMon:G.aiMon;
+  const name=(s==="p"?G.pName:G.aName).split("・")[0];
+  const key=s==="p"?"A":"L";
+  return `<div class="chargeSide ${isAtk?"active":"idle"}" id="cs-${s}">
+   <div class="sideTag ${s==="p"?"p1":"p2"}">${s==="p"?"👈 玩家1":"玩家2 👉"}・${name}</div>
+   <div class="cbar"><div class="cfill" id="cf-${s}"></div><div class="cref"></div></div>
+   <button class="throwSide" id="tb-${s}" ${isAtk?"":"disabled"}>${isAtk?`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」（按住 ${key}）`:"等對方攻擊…"}</button>
+   <div class="sideSkills" id="sk-${s}"></div></div>`};
+ $("duoCharge").innerHTML=panel("p")+panel("a");
+ $("duoCharge").style.display="grid";
+ const renderSk=()=>{
+  ["p","a"].forEach(s=>{
+   const skills=s==="p"?G.skills:G.skills2, isAtk=s===side;
+   $("sk-"+s).innerHTML=skills.map((sk,i)=>`<button class="skill" data-side="${s}" data-i="${i}" ${sk.used||!isAtk?"disabled":""}>${sk.name}</button>`).join("");
+  });
+  document.querySelectorAll("#duoCharge .skill").forEach(b=>b.onclick=()=>{
+   if(b.dataset.side!==side)return;
+   const skills=side==="p"?G.skills:G.skills2, sk=skills[+b.dataset.i];
+   if(sk.used)return;sk.used=true;
+   if(sk.id==="heal"){applyHeal2P(side);$("banner").textContent=`💚 ${atkName} 回血 +25！繼續集氣`}
+   else G.activeSkill=sk.id;
+   renderSk();tone(990)});
+ };
+ renderSk();
+ let charge=0,holding=false,thrown=false;const t0=performance.now();
+ answered=false;animateTimer(8000);
+ const btn=$("tb-"+side), fill=$("cf-"+side);
+ function cleanup(){document.removeEventListener("keydown",kd);document.removeEventListener("keyup",ku)}
+ function doThrow(power){if(thrown)return;thrown=true;answered=true;cleanup();
+  $("duoCharge").style.display="none";onDone(power,G.activeSkill)}
+ const iv=setInterval(()=>{if(thrown){clearInterval(iv);return}
+  if(holding)charge=Math.min(100,charge+1.5);
+  fill.style.width=charge+"%";
+  if(performance.now()-t0>8000){clearInterval(iv);doThrow(holding?charge:58)}},30);
+ const startHold=e=>{if(e)e.preventDefault();if(!holding){holding=true;charge=0}};
+ const endHold=()=>{if(holding){holding=false;clearInterval(iv);doThrow(charge)}};
+ btn.onpointerdown=startHold;
+ btn.onpointerup=endHold;btn.onpointercancel=endHold;btn.onpointerleave=()=>{if(holding)endHold()};
+ const keyCode=side==="p"?"KeyA":"KeyL";
+ function kd(e){if(e.code===keyCode&&!e.repeat){e.preventDefault();startHold()}}
+ function ku(e){if(e.code===keyCode){e.preventDefault();endHold()}}
+ document.addEventListener("keydown",kd);document.addEventListener("keyup",ku);
 }
 function applyHeal2P(side){
  if(G.mode==="online"&&net.role==="guest"){netSend({t:"heal"});return}
@@ -640,11 +713,21 @@ function rescueUI2P(defender,onDone){
  const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
  $("qbox").innerHTML=`🛡 ${defName} 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
  speak(word);$("replay2").onclick=()=>speak(word);
- $("opts").className="";$("opts").style.display="grid";
- $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+ if(G.mode==="local"){
+  $("opts").className="duoOpts";$("opts").style.display="grid";
+  const rside=s=>{const isDef=s===defender;
+   const nm=(s==="p"?G.pName:G.aName).split("・")[0];
+   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（按鍵 ${s==="p"?"1–4":"7–0"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
+   opts.map((o,i)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${o.b}</button>`).join("")+"</div>"};
+  $("opts").innerHTML=rside("p")+rside("a");
+ }else{
+  $("opts").className="";$("opts").style.display="grid";
+  $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+ }
  const t0=performance.now();let done=false;answered=false;animateTimer(6000);
- document.querySelectorAll("#opts .opt").forEach((b,i)=>b.onclick=()=>{
+ document.querySelectorAll("#opts .opt:not(:disabled)").forEach(b=>b.onclick=()=>{
   if(done)return;done=true;answered=true;
+  const i=+b.dataset.i;
   const ok=opts[i]===word,dt=(performance.now()-t0)/1000;
   if(G.mode==="local"&&defender==="p")recordWord(word,ok);
   if(G.mode==="online")recordWord(word,ok);
@@ -700,7 +783,7 @@ function endBattle2P(){
  if(G.mode==="online"&&net.role==="host")netSend({t:"end",pHp:G.pHp,aHp:G.aHp,pCorrect:G.pCorrect,aCorrect:G.aCorrect,seen:G.seen.map(wordRef),round:G.round});
 }
 document.addEventListener("keydown",e=>{
- if(!G||G.mode!=="local"||G.phase!=="q")return;
+ if(!G||G.mode!=="local"||(G.phase!=="q"&&G.phase!=="defend"))return;
  const map={"7":0,"8":1,"9":2,"0":3};
  if(e.key in map){const b=document.querySelector(`#opts .opt[data-side="a"][data-i="${map[e.key]}"]`);
   if(b&&!b.disabled)b.click()}
@@ -861,11 +944,21 @@ function guestDefense(msg){
  const word=wordFromRef(msg.word),opts=msg.opts.map(wordFromRef);
  $("qbox").innerHTML=`🛡 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
  speak(word);$("replay2").onclick=()=>speak(word);
- $("opts").className="";$("opts").style.display="grid";
- $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+ if(G.mode==="local"){
+  $("opts").className="duoOpts";$("opts").style.display="grid";
+  const rside=s=>{const isDef=s===defender;
+   const nm=(s==="p"?G.pName:G.aName).split("・")[0];
+   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（按鍵 ${s==="p"?"1–4":"7–0"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
+   opts.map((o,i)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${o.b}</button>`).join("")+"</div>"};
+  $("opts").innerHTML=rside("p")+rside("a");
+ }else{
+  $("opts").className="";$("opts").style.display="grid";
+  $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+ }
  const t0=performance.now();let done=false;answered=false;animateTimer(6000);
- document.querySelectorAll("#opts .opt").forEach((b,i)=>b.onclick=()=>{
+ document.querySelectorAll("#opts .opt:not(:disabled)").forEach(b=>b.onclick=()=>{
   if(done)return;done=true;answered=true;
+  const i=+b.dataset.i;
   const ok=opts[i]===word,dt=(performance.now()-t0)/1000;recordWord(word,ok);
   b.classList.add(ok?"right":"wrong");
   const defense=ok?(dt<=3?1:.5):0;
