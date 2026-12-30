@@ -3,9 +3,9 @@
 <title>小妖怪單字對戰｜巒群布農語試玩版</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#33261a;overflow:hidden}
-body{background:linear-gradient(#fdf6e3,#e6f2d8 55%,#cfe6bd);background-size:cover;background-position:center 62%;background-repeat:no-repeat}
-#app{height:100dvh;display:flex;flex-direction:column}
+html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#33261a;overflow:hidden;background:#cfe6bd}
+#bgLayer{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+#app{position:relative;z-index:1;height:100dvh;display:flex;flex-direction:column}
 header{display:flex;gap:6px;align-items:center;padding:6px 10px}
 header .t{flex:1;font-weight:900;font-size:clamp(16px,2.6vw,24px)}
 button{font-family:inherit;cursor:pointer}
@@ -49,7 +49,16 @@ button{font-family:inherit;cursor:pointer}
 #skills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 .skill{font-size:16px;font-weight:900;padding:9px 14px;border-radius:99px;border:2px solid #6b4e2e;background:#fff3d6}
 .skill:disabled{opacity:.35}
-.card{background:#fffdf4ee;border:3px solid #8a6b45;border-radius:20px;padding:14px;max-width:980px;margin:auto;width:100%;overflow:auto}
+.card{background:rgba(255,253,244,.88);border:3px solid #8a6b45;border-radius:20px;padding:14px;max-width:980px;margin:auto;width:100%;overflow:auto;backdrop-filter:blur(3px)}
+.duoOpts{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1100px;width:100%;margin:8px auto}
+.sideOpts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sideOpts .opt{font-size:clamp(17px,2.8vw,25px);min-height:58px;padding:10px 4px}
+.sideTag{grid-column:1/-1;text-align:center;font-weight:900;font-size:17px}
+.sideTag.p1{color:#b3540e}.sideTag.p2{color:#1d5fa8}
+.opt.picked{outline:4px solid #ff8a3d;outline-offset:-4px}
+input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;border-radius:12px;border:2px solid #8a6b45;background:#fffdf4;width:170px;text-align:center}
+#netStatus{text-align:center;font-weight:900;font-size:19px;min-height:1.5em;color:#7a3b06}
+#roomCode{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center;color:#b3540e}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .mon{border:3px solid #d9c39a;border-radius:16px;background:#fff;padding:6px;text-align:center;font-weight:900;font-size:15px}
 .mon img{width:100%;max-height:15vh;object-fit:contain}
@@ -61,8 +70,11 @@ button{font-family:inherit;cursor:pointer}
 .small{font-size:13px;color:#6b5a45;text-align:center;line-height:1.6}
 #review{text-align:left;font-size:17px;line-height:1.9}
 #review button{font-size:15px;border-radius:8px;border:2px solid #8a6b45;background:#fff;padding:2px 10px}
-@media(max-width:640px){.mgrid{grid-template-columns:repeat(4,1fr)}.fighter{width:38vw}#scene{flex-basis:46%}.opt{min-height:60px;padding:12px 6px}}
-</style></head><body><div id="app">
+@media(max-width:640px){.mgrid{grid-template-columns:repeat(4,1fr)}.fighter{width:38vw}#scene{flex-basis:46%}.opt{min-height:60px;padding:12px 6px}
+header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;height:36px}
+.mon img{max-height:9vh}.mon{font-size:13px}.chip{font-size:15px;padding:8px 12px}.big{font-size:20px;padding:12px 24px}
+.card{padding:10px}.sideOpts .opt{font-size:15px;min-height:52px}}
+</style></head><body><div id="bgLayer"></div><div id="app">
 <header><div class="t">👹 小妖怪單字對戰 <span style="font-size:.65em">巒群布農語試玩版</span></div>
 <button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
 <button class="ib" id="pauseBtn" title="暫停">⏸</button><button class="ib" id="homeBtn" title="首頁">🏠</button><button class="ib" id="helpBtn" title="玩法">？</button></header>
@@ -70,7 +82,17 @@ button{font-family:inherit;cursor:pointer}
 <section class="screen on" id="scrHome"><div class="card">
 <div style="text-align:center;font-size:clamp(22px,4vw,34px);font-weight:900">選你的小妖怪上場！</div>
 <div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div>
+<div class="row" id="modeRow"></div>
 <div class="mgrid" id="mgrid"></div>
+<div id="p2Pick" style="display:none"><div style="text-align:center;font-weight:900;margin:8px 0 4px">玩家 2 選小妖怪（右邊）</div><div class="mgrid" id="mgrid2"></div></div>
+<div id="netPanel" style="display:none">
+<div class="row"><input class="txt" id="nickInput" maxlength="8" placeholder="你的暱稱">
+<button class="chip" id="createRoomBtn">🏠 建立房間</button>
+<input class="txt" id="joinCodeInput" maxlength="4" inputmode="numeric" placeholder="輸入 4 碼房號">
+<button class="chip" id="joinRoomBtn">🚪 加入房間</button></div>
+<div id="roomCode"></div><div id="netStatus"></div>
+<div class="small">線上連線：一位建立房間，把 4 碼房號告訴朋友，朋友輸入房號加入就會自動開始。學習紀錄各記各的。</div>
+</div>
 <div class="row" id="diffRow"></div>
 <div class="row" id="hpRow"></div>
 <div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
@@ -108,7 +130,7 @@ button{font-family:inherit;cursor:pointer}
 <h3>⚔️ 最近對戰</h3><div id="recordBattles" style="font-size:17px;line-height:1.9"></div>
 </div></section>
 </div>
-<script src="bg.js"></script><script src="data.js"></script><script src="monsters.js"></script>
+<script src="bg.js"></script><script src="data.js"></script><script src="monsters.js"></script><script src="mqtt.min.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -140,6 +162,7 @@ function recordSummary(){const ws=Object.values(save.words);const seen=ws.length
  review:ws.filter(r=>wordState(r)==="review").length}}
 function persist(){localStorage.setItem("mvb-save",JSON.stringify(save))}
 let diff=0,hpMax=100,G=null,paused=false,timers=[];
+let mode="ai",p2mon=1,net=null; /* mode: ai|local|online ; net:{client,code,role,myId,peerName,peerMon} */
 function later(fn,ms){const t=setTimeout(()=>{if(!paused)fn();else later(fn,300)},ms);timers.push(t);return t}
 function clearTimers(){timers.forEach(clearTimeout);timers=[]}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -159,7 +182,18 @@ function renderHome(){
  $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
  const rs=recordSummary();$("homeRecord").textContent=rs.seen?`📚 已學 ${rs.seen} 個單字・答對率 ${rs.rate}%・學會 ${rs.mastered} 個・待複習 ${rs.review} 個`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
  $("mgrid").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${projIcon(i)}${m[1]}</small></button>`).join("");
- document.querySelectorAll(".mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
+ document.querySelectorAll("#mgrid .mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
+ $("modeRow").innerHTML=[["ai","🤖 單人打 AI"],["local","👥 同機雙人"],["online","🌐 線上連線"]].map(m=>`<button class="chip ${mode===m[0]?'sel':''}" data-mode="${m[0]}">${m[1]}</button>`).join("");
+ document.querySelectorAll("#modeRow .chip").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderHome();tone(660)});
+ $("p2Pick").style.display=mode==="local"?"block":"none";
+ $("netPanel").style.display=mode==="online"?"block":"none";
+ $("diffRow").style.display=mode==="ai"?"flex":"none";
+ $("startBtn").style.display=mode==="online"?"none":"";
+ $("startBtn").textContent=mode==="local"?"⚔️ 雙人開始對戰":"⚔️ 開始對戰";
+ if(mode==="local"){
+  $("mgrid2").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${p2mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${projIcon(i)}${m[1]}</small></button>`).join("");
+  document.querySelectorAll("#mgrid2 .mon").forEach(b=>b.onclick=()=>{p2mon=+b.dataset.i;renderHome();tone(760)});
+ }
  $("diffRow").innerHTML=DIFFS.map((d,i)=>`<button class="chip ${diff===i?'sel':''}" data-i="${i}">AI：${d[0]}</button>`).join("");
  document.querySelectorAll("#diffRow .chip").forEach(b=>b.onclick=()=>{diff=+b.dataset.i;renderHome()});
  $("hpRow").innerHTML=[100,150].map(h=>`<button class="chip ${hpMax===h?'sel':''}" data-h="${h}">HP ${h}</button>`).join("");
@@ -169,15 +203,27 @@ function renderHome(){
 function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
 /* battle */
 const SKILLS=[["double","💥 雙倍傷害"],["twice","🎯 連丟 2 發"],["power","🌪 強力投擲（無視山風）"],["heal","💚 回血 +25"]];
-function startBattle(){
- clearTimers();paused=false;
- const aiMon=rnd(MONSTERS.map((_,i)=>i).filter(i=>i!==save.mon));
- G={pHp:hpMax,aHp:hpMax,round:0,aiMon,skills:shuffle(SKILLS).slice(0,3).map(s=>({id:s[0],name:s[1],used:false})),
-    activeSkill:null,usedZh:new Set(),wrongQueue:[],seen:[],wrong:[],pCorrect:0,aCorrect:0,times:[],best:0,phase:"q"};
- $("pImg").src=window.MONSTER_IMGS[save.mon];
- $("aImg").src=window.MONSTER_IMGS[aiMon];
- $("pName").textContent=MONSTERS[save.mon][0];$("aName").textContent="AI "+MONSTERS[aiMon][0];
- show("scrBattle");bgm(true);updateHp();nextRound();
+function drawSkills(){return shuffle(SKILLS).slice(0,3).map(s=>({id:s[0],name:s[1],used:false}))}
+function startBattle(opts){
+ opts=opts||{};clearTimers();paused=false;
+ const battleMode=opts.mode||mode;
+ let pMon=save.mon,aMon,pName,aName;
+ if(battleMode==="ai"){aMon=rnd(MONSTERS.map((_,i)=>i).filter(i=>i!==save.mon));
+   pName=MONSTERS[pMon][0];aName="AI "+MONSTERS[aMon][0];}
+ else if(battleMode==="local"){aMon=p2mon;pName="玩家1・"+MONSTERS[pMon][0];aName="玩家2・"+MONSTERS[aMon][0];}
+ else{ /* online: left=host, right=guest on both screens */
+   pMon=opts.hostMon;aMon=opts.guestMon;pName=opts.hostName+"・"+MONSTERS[pMon][0];aName=opts.guestName+"・"+MONSTERS[aMon][0];
+   if(opts.hp)hpMax=opts.hp;}
+ G={mode:battleMode,pHp:hpMax,aHp:hpMax,round:0,pMon,aiMon:aMon,pName,aName,
+    skills:opts.skillsP||drawSkills(),skills2:opts.skillsA||drawSkills(),
+    activeSkill:null,usedZh:new Set(),wrongQueue:[],seen:[],wrong:[],pCorrect:0,aCorrect:0,times:[],best:0,phase:"q",
+    answers:{p:null,a:null},attacker:null,canDefend:false,wind:null,chargePower:null,defense:0};
+ $("pImg").src=window.MONSTER_IMGS[pMon];
+ $("aImg").src=window.MONSTER_IMGS[aMon];
+ $("pName").textContent=pName;$("aName").textContent=aName;
+ show("scrBattle");bgm(true);updateHp();
+ if(battleMode==="online"&&net&&net.role==="guest"){$("banner").textContent="連上了！等房主出題…";$("qbox").textContent="";$("opts").innerHTML=""}
+ else nextRound();
 }
 function updateHp(){$("pHp").style.width=Math.max(0,G.pHp/hpMax*100)+"%";$("aHp").style.width=Math.max(0,G.aHp/hpMax*100)+"%";
  $("pHpTxt").textContent=Math.max(0,G.pHp)+"/"+hpMax;$("aHpTxt").textContent=Math.max(0,G.aHp)+"/"+hpMax}
@@ -209,6 +255,8 @@ function nextRound(){
    $("replay").onclick=()=>speak(word);}
  else if(currentQ.type==="zh2bu")q.textContent=`「${word.z}」的巒群布農語是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
+ if(G.mode!=="ai"){renderQ2P();return}
+ $("opts").className="";
  const label=o=>currentQ.type==="bu2zh"?o.z:o.b;
  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${label(o)}</button>`).join("");
  document.querySelectorAll(".opt").forEach((b,i)=>{later(()=>b.classList.add("show"),250*(i+1));b.onclick=()=>answer(i)});
@@ -248,6 +296,7 @@ function simulateThrow(o){
  const windToward=o.fromPlayer?o.wind.dir:-o.wind.dir;
  const need=62-(o.powerful?0:windToward*o.wind.str*2.2);
  let err=o.power-need; if(o.powerful)err=(o.power-62)*.5;
+ if(o.errOverride!==undefined&&o.errOverride!==null)err=o.errOverride;
  const landX=o.body.cx+sign*err*o.sceneW*.009;
  const landY=o.sceneH*.90, arcH=o.sceneH*.42;
  const r=o.projSize*.38, steps=140, pts=[];
@@ -264,7 +313,7 @@ function simulateThrow(o){
  return {pts,hit,crit,err,need,landX,hitPt};
 }
 window.__simulateThrow=simulateThrow;
-function throwAnim(fromPlayer,power,wind,powerful,cb){
+function throwAnim(fromPlayer,power,wind,powerful,cb,errOverride){
  const sceneEl=$("scene"),scene=sceneEl.getBoundingClientRect(),proj=$("proj");
  const atkImg=$(fromPlayer?"pImg":"aImg").getBoundingClientRect();
  const tgtImg=$(fromPlayer?"aImg":"pImg").getBoundingClientRect();
@@ -273,12 +322,12 @@ function throwAnim(fromPlayer,power,wind,powerful,cb){
  const atk=rel(atkImg),tgt=rel(tgtImg);
  /* body box = opponent image, lightly inset (ears/tail tips excluded) */
  const body={x0:tgt.x0+tgt.w*.07,x1:tgt.x1-tgt.w*.07,y0:tgt.y0+tgt.h*.10,y1:tgt.y1-tgt.h*.02,cx:tgt.cx,cy:tgt.cy};
- const monIdx=fromPlayer?save.mon:G.aiMon;
+ const monIdx=fromPlayer?G.pMon:G.aiMon;
  const size=powerful?58:42;
  proj.innerHTML=PROJ_SVG[MONSTERS[monIdx][2]]||PROJ_SVG.orb;
  proj.classList.remove("impact");
  proj.style.width=proj.style.height=size+"px";
- const sim=simulateThrow({fromPlayer,power,wind,powerful,sceneW:scene.width,sceneH:scene.height,
+ const sim=simulateThrow({fromPlayer,power,wind,powerful,errOverride,sceneW:scene.width,sceneH:scene.height,
    start:{x:atk.cx+(fromPlayer?atk.w*.32:-atk.w*.32),y:atk.cy-atk.h*.08},body,projSize:size});
  proj.style.display="block";
  const t0=performance.now(),dur=780;
@@ -301,8 +350,8 @@ function damageFx(onPlayer,amount,label){
 }
 function playerAttack(){
  G.phase="attack";const wind=rollWind();showWind(wind);
- $("opts").style.display="none";$("qbox").innerHTML=`用「${MONSTERS[save.mon][1]}」攻擊！`;
- $("throwBtn").innerHTML=`${projIcon(save.mon)}按住集氣・放開投擲「${MONSTERS[save.mon][1]}」`;
+ $("opts").style.display="none";$("qbox").innerHTML=`用「${MONSTERS[G.pMon][1]}」攻擊！`;
+ $("throwBtn").innerHTML=`${projIcon(G.pMon)}按住集氣・放開投擲「${MONSTERS[G.pMon][1]}」`;
  $("chargeWrap").style.display="block";renderSkills();
  let charge=0,holding=false,thrown=false;const t0=performance.now();
  $("chargeFill").style.width="0%";animateTimer(6000);
@@ -383,6 +432,7 @@ function aiAttack(playerCanDefend){
  }
 }
 function endBattle(){
+ if(G.mode!=="ai")return endBattle2P();
  G.phase="end";bgm(false);
  const win=G.aHp<=0;
  if(win){save.wins++;save.streak++;if(save.streak>=3&&save.rank<RANKS.length-1){save.rank++;save.streak=0}}
@@ -398,14 +448,21 @@ function endBattle(){
  document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
  show("scrEnd");tone(win?1046:330,.4);
 }
-$("startBtn").onclick=startBattle;
-$("againBtn").onclick=startBattle;
+$("startBtn").onclick=()=>startBattle();
+$("againBtn").onclick=()=>{
+ if(G&&G.mode==="online"&&net){
+   if(net.role==="host")hostStartOnlineBattle();
+   else{netSend({t:"rematch"});$("endTitle").textContent="已要求再戰，等房主開始…"}
+ }else startBattle();
+};
 $("backBtn").onclick=()=>{renderHome();show("scrHome")};
-$("homeBtn").onclick=()=>{clearTimers();bgm(false);renderHome();show("scrHome")};
+$("homeBtn").onclick=()=>{clearTimers();bgm(false);
+ if(net){try{netSend({t:"leave"});net.client.end(true)}catch(e){}net=null;G=null;$("roomCode").textContent="";$("netStatus").textContent=""}
+ renderHome();show("scrHome")};
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區選項（玩家1 按鍵 1–4、玩家2 按鍵 7–0），最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
  if(["1","2","3","4"].includes(e.key)){const b=document.querySelectorAll(".opt")[+e.key-1];if(b&&!b.disabled)b.click()}
@@ -426,6 +483,415 @@ function renderRecord(){
 $("recordBtn").onclick=()=>{renderRecord();show("scrRecord")};
 $("endRecordBtn").onclick=()=>{renderRecord();show("scrRecord")};
 $("recordBackBtn").onclick=()=>{renderHome();show("scrHome")};
-document.body.style.backgroundImage=`linear-gradient(rgba(253,246,227,.18),rgba(230,242,216,.38) 52%,rgba(207,230,189,.62)),url(${window.BG_IMG})`;
+$("bgLayer").style.backgroundImage=`linear-gradient(rgba(253,246,227,.10),rgba(230,242,216,.22) 52%,rgba(207,230,189,.38)),url(${window.BG_IMG})`;
+/* ===== two-player (local + online) ===== */
+function qLabel(o){return currentQ.type==="bu2zh"?o.z:o.b}
+function wordRef(w){return{b:w.b,z:w.z}}
+function wordFromRef(r){return window.LUAN_WORDS.find(w=>w.b===r.b&&w.z===r.z)||window.LUAN_WORDS.find(w=>w.b===r.b)||{b:r.b,z:r.z}}
+let qDeadlineTimer=null;
+function setQDeadline(ms){
+ clearTimeout(qDeadlineTimer);
+ qDeadlineTimer=setTimeout(()=>{if(G&&G.phase==="q"&&G.mode!=="ai")resolveAnswers2P()},ms);
+}
+function renderQ2P(){
+ G.answers={p:null,a:null};answered=false;
+ const label=qLabel;
+ if(G.mode==="local"){
+  $("opts").className="duoOpts";$("opts").style.display="grid";
+  const side=(s,tag,cls)=>`<div class="sideOpts"><div class="sideTag ${cls}">${tag}</div>`+
+   currentQ.opts.map((o,i)=>`<button class="opt" data-side="${s}" data-i="${i}">${label(o)}</button>`).join("")+"</div>";
+  $("opts").innerHTML=side("p","👈 玩家1（按鍵 1–4）","p1")+side("a","玩家2（按鍵 7–0）👉","p2");
+  document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),120*(i%4+1));
+   b.onclick=()=>answerLocal(b.dataset.side,+b.dataset.i)});
+ }else{ /* online host */
+  $("opts").className="";$("opts").style.display="grid";
+  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${label(o)}</button>`).join("");
+  document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),200*(i+1));
+   b.onclick=()=>answerOnlineHost(i)});
+  netSend({t:"q",round:G.round,word:wordRef(currentQ.word),type:currentQ.type,opts:currentQ.opts.map(wordRef)});
+ }
+ qStart=performance.now();animateTimer(25000);setQDeadline(25000);
+}
+function markAnswerUI(side,i,correct){
+ document.querySelectorAll(`#opts .opt[data-side="${side}"]`).forEach((b,j)=>{
+  b.disabled=true;if(j===i)b.classList.add(correct?"right":"wrong","picked")});
+}
+function answerLocal(side,i){
+ if(G.phase!=="q"||G.answers[side])return;
+ const t=(performance.now()-qStart)/1000;
+ const correct=currentQ.opts[i]===currentQ.word;
+ G.answers[side]={i,t,correct};
+ markAnswerUI(side,i,correct);tone(correct?880:220,.18);
+ if(side==="p"){recordWord(currentQ.word,correct);G.times.push(t);
+  if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b))G.wrong.push(currentQ.word);}
+ afterAnswer2P();
+}
+function answerOnlineHost(i){
+ if(G.phase!=="q"||G.answers.p)return;
+ const t=(performance.now()-qStart)/1000;
+ const correct=currentQ.opts[i]===currentQ.word;
+ G.answers.p={i,t,correct};recordWord(currentQ.word,correct);G.times.push(t);
+ if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b))G.wrong.push(currentQ.word);
+ document.querySelectorAll("#opts .opt").forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add(correct?"right":"wrong","picked")});
+ tone(correct?880:220,.18);afterAnswer2P();
+}
+function afterAnswer2P(){
+ const a=G.answers;
+ if(a.p&&a.a){clearTimeout(qDeadlineTimer);later(resolveAnswers2P,600)}
+ else if((a.p&&a.p.correct)||(a.a&&a.a.correct))setQDeadline(8000); /* other side gets 8s to earn defense */
+}
+function resolveAnswers2P(){
+ if(G.phase!=="q")return;G.phase="resolve";answered=true;clearTimeout(qDeadlineTimer);
+ const word=currentQ.word,a=G.answers;
+ const pOk=a.p&&a.p.correct,aOk=a.a&&a.a.correct;
+ if(pOk)G.pCorrect++;if(aOk)G.aCorrect++;
+ /* reveal correct answer */
+ document.querySelectorAll("#opts .opt").forEach(b=>{
+  const i=+b.dataset.i;b.disabled=true;b.classList.add("show");
+  if(currentQ.opts[i]===word)b.classList.add("right")});
+ speak(word);
+ let attacker=null,canDefend=false,banner;
+ const pN=G.pName.split("・")[0],aN=G.aName.split("・")[0];
+ if(pOk&&aOk){attacker=a.p.t<=a.a.t?"p":"a";canDefend=true;
+  banner=`⚡ ${attacker==="p"?pN:aN} 快一點（${Math.min(a.p.t,a.a.t).toFixed(1)} 秒）攻擊，另一邊可以防禦！`}
+ else if(pOk){attacker="p";banner=`⚡ ${pN} 答對攻擊！`}
+ else if(aOk){attacker="a";banner=`⚡ ${aN} 答對攻擊！`}
+ else banner="雙方都沒答對，下一回合！";
+ if(!pOk&&G.mode!=="ai"&&!G.wrongQueue.find(w=>w.b===word.b))G.wrongQueue.push(word);
+ $("banner").textContent=banner;
+ if(G.mode==="online")netSend({t:"qresult",banner,pOk:!!pOk,aOk:!!aOk,correctB:word.b});
+ if(!attacker){later(nextRound,1500);return}
+ G.attacker=attacker;G.canDefend=canDefend;
+ later(()=>attackPhase2P(attacker,canDefend),1400);
+}
+/* charge UI for whichever side attacks (local: same screen; online: attacker's screen) */
+function chargePhase2P(side,onDone){
+ const monIdx=side==="p"?G.pMon:G.aiMon;
+ const skills=side==="p"?G.skills:G.skills2;
+ const sideName=(side==="p"?G.pName:G.aName).split("・")[0];
+ G.activeSkill=null;
+ $("opts").style.display="none";
+ $("qbox").innerHTML=`${sideName} 用「${MONSTERS[monIdx][1]}」攻擊！`;
+ $("throwBtn").innerHTML=`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」`;
+ $("chargeWrap").style.display="block";
+ const renderSk=()=>{
+  $("skills").innerHTML=skills.map((s,i)=>`<button class="skill" data-i="${i}" ${s.used?"disabled":""}>${s.name}</button>`).join("");
+  document.querySelectorAll("#skills .skill").forEach(b=>b.onclick=()=>{
+   const s=skills[+b.dataset.i];if(s.used)return;s.used=true;
+   if(s.id==="heal"){applyHeal2P(side);$("banner").textContent=`💚 ${sideName} 回血 +25！繼續集氣`}
+   else G.activeSkill=s.id;
+   renderSk();tone(990)})};
+ renderSk();
+ let charge=0,holding=false,thrown=false;const t0=performance.now();
+ $("chargeFill").style.width="0%";answered=false;animateTimer(8000);
+ const btn=$("throwBtn");
+ function doThrow(power){if(thrown)return;thrown=true;answered=true;
+  $("chargeWrap").style.display="none";onDone(power,G.activeSkill)}
+ const iv=setInterval(()=>{if(thrown){clearInterval(iv);return}
+  if(holding)charge=Math.min(100,charge+1.5);
+  $("chargeFill").style.width=charge+"%";
+  if(performance.now()-t0>8000){clearInterval(iv);doThrow(holding?charge:58)}},30);
+ btn.onpointerdown=e=>{e.preventDefault();holding=true;charge=0};
+ btn.onpointerup=()=>{if(holding){holding=false;clearInterval(iv);doThrow(charge)}};
+ btn.onkeydown=e=>{if(e.code==="Space"){e.preventDefault();if(!holding){holding=true;charge=0}}};
+ btn.onkeyup=e=>{if(e.code==="Space"&&holding){holding=false;clearInterval(iv);doThrow(charge)}};
+ btn.focus();
+}
+function applyHeal2P(side){
+ if(G.mode==="online"&&net.role==="guest"){netSend({t:"heal"});return}
+ if(side==="p")G.pHp=Math.min(hpMax,G.pHp+25);else G.aHp=Math.min(hpMax,G.aHp+25);
+ updateHp();
+ if(G.mode==="online")netSend({t:"hp",pHp:G.pHp,aHp:G.aHp});
+}
+function attackPhase2P(attacker,canDefend){
+ G.phase="attack";G.wind=rollWind();showWind(G.wind);
+ const atkName=(attacker==="p"?G.pName:G.aName).split("・")[0];
+ if(G.mode==="local"){
+  chargePhase2P(attacker,(power,skillId)=>defensePhase2P(attacker,canDefend,power,skillId));
+ }else{ /* online host */
+  if(attacker==="p"){
+   netSend({t:"wait",banner:`${atkName} 集氣攻擊中…`,wind:G.wind});
+   chargePhase2P("p",(power,skillId)=>defensePhase2P("p",canDefend,power,skillId));
+  }else{
+   $("opts").style.display="none";$("qbox").textContent=`等 ${atkName} 集氣攻擊…`;
+   netSend({t:"attack",wind:G.wind,canDefend});
+  }
+ }
+}
+function defensePhase2P(attacker,canDefend,power,skillId){
+ const defender=attacker==="p"?"a":"p";
+ if(!canDefend)return throwPhase2P(attacker,power,skillId,0);
+ G.phase="defend";
+ const defName=(defender==="p"?G.pName:G.aName).split("・")[0];
+ if(G.mode==="online"&&defender==="a"){
+  const pool=window.LUAN_WORDS.filter(w=>w.a);
+  const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
+  G.pendingThrow={attacker,power,skillId};
+  $("opts").style.display="none";$("qbox").textContent=`等 ${defName} 防禦救援…`;
+  netSend({t:"defense",word:wordRef(word),opts:opts.map(wordRef)});
+  later(()=>{if(G.pendingThrow){const pt=G.pendingThrow;G.pendingThrow=null;throwPhase2P(pt.attacker,pt.power,pt.skillId,0)}},9000);
+  return;
+ }
+ rescueUI2P(defender,defense=>throwPhase2P(attacker,power,skillId,defense));
+}
+function rescueUI2P(defender,onDone){
+ const defName=(defender==="p"?G.pName:G.aName).split("・")[0];
+ const pool=window.LUAN_WORDS.filter(w=>w.a);
+ const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
+ $("qbox").innerHTML=`🛡 ${defName} 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
+ speak(word);$("replay2").onclick=()=>speak(word);
+ $("opts").className="";$("opts").style.display="grid";
+ $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+ const t0=performance.now();let done=false;answered=false;animateTimer(6000);
+ document.querySelectorAll("#opts .opt").forEach((b,i)=>b.onclick=()=>{
+  if(done)return;done=true;answered=true;
+  const ok=opts[i]===word,dt=(performance.now()-t0)/1000;
+  if(G.mode==="local"&&defender==="p")recordWord(word,ok);
+  if(G.mode==="online")recordWord(word,ok);
+  b.classList.add(ok?"right":"wrong");
+  const defense=ok?(dt<=3?1:.5):0;
+  $("banner").textContent=ok?(defense===1?"🛡 反應超快，完全防禦！":"🛡 防禦成功，傷害減半！"):"防禦失敗……";
+  tone(ok?880:220,.2);later(()=>onDone(defense),700);
+ });
+ later(()=>{if(!done){done=true;answered=true;$("banner").textContent="來不及防禦！";onDone(0)}},6000);
+}
+function throwPhase2P(attacker,power,skillId,defense){
+ G.phase="throw";
+ const mult=skillId==="double"?2:skillId==="power"?1.4:1;
+ const shots=skillId==="twice"?2:1;
+ const results=[];let done=0;
+ (function shoot(){
+  throwAnim(attacker==="p",power,G.wind,skillId==="power",(hit,crit,err)=>{
+   let dmg=hit?Math.round((crit?32:24)*mult):0;
+   if(skillId==="double")dmg=Math.min(64,dmg);
+   if(defense===1)dmg=0;else if(defense===.5)dmg=Math.round(dmg/2);
+   if(attacker==="p"){G.aHp-=dmg;G.best=Math.max(G.best,dmg)}else G.pHp-=dmg;
+   updateHp();results.push({err,hit,crit,dmg});
+   damageFx(attacker!=="p",dmg,!hit?"落空！":defense===1?"🛡 完全擋下！":defense===.5?`🛡 擋下一半 -${dmg}`:crit?`💥 暴擊 -${dmg}`:`-${dmg}`);
+   $("banner").textContent=!hit?"可惜，落在旁邊了":defense===1?"被完全擋下了！":crit?"要害暴擊！":"命中！";
+   if(++done<shots)later(shoot,500);
+   else{
+    if(G.mode==="online"){netSend({t:"throw",attacker,power,wind:G.wind,skillId,defense,results,pHp:G.pHp,aHp:G.aHp});later(nextRound,2800)}
+    else later(nextRound,1400);
+   }
+  })})();
+}
+function endBattle2P(){
+ G.phase="end";bgm(false);answered=true;
+ const pWin=G.aHp<=0;
+ const pN=G.pName.split("・")[0],aN=G.aName.split("・")[0];
+ let myWin=null;
+ if(G.mode==="online"){myWin=net.role==="host"?pWin:!pWin;
+  if(myWin)save.wins++;else save.losses++;}
+ save.battles.unshift({d:new Date().toLocaleDateString("zh-TW"),win:G.mode==="online"?myWin:pWin,
+  right:G.mode==="online"&&net.role==="guest"?G.aCorrect:G.pCorrect,rounds:G.round,
+  mode:G.mode==="local"?"同機雙人":"線上連線"});
+ save.battles=save.battles.slice(0,20);persist();
+ $("endTitle").textContent=G.mode==="local"
+  ?`🎉 ${pWin?pN:aN} 勝利！`
+  :(myWin?"🎉 勝利！你贏了":"💪 惜敗，再練一次！");
+ const avg=G.times.length?(G.times.reduce((a,b)=>a+b,0)/G.times.length).toFixed(1):"-";
+ $("endStats").innerHTML=`剩餘 HP：${pN} ${Math.max(0,G.pHp)} vs ${aN} ${Math.max(0,G.aHp)}<br>
+ 答對：${pN} ${G.pCorrect} 題、${aN} ${G.aCorrect} 題　你的平均搶答 ${avg} 秒<br>
+ <small>${G.mode==="local"?"同機雙人不計段位，學習紀錄只記玩家1":"線上連線不計段位，學習紀錄各記各的"}</small>`;
+ $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
+ document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
+ show("scrEnd");tone(pWin?1046:330,.4);
+ if(G.mode==="online"&&net.role==="host")netSend({t:"end",pHp:G.pHp,aHp:G.aHp,pCorrect:G.pCorrect,aCorrect:G.aCorrect,seen:G.seen.map(wordRef),round:G.round});
+}
+document.addEventListener("keydown",e=>{
+ if(!G||G.mode!=="local"||G.phase!=="q")return;
+ const map={"7":0,"8":1,"9":2,"0":3};
+ if(e.key in map){const b=document.querySelector(`#opts .opt[data-side="a"][data-i="${map[e.key]}"]`);
+  if(b&&!b.disabled)b.click()}
+});
+/* ===== online via public MQTT broker (no paid backend) ===== */
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+function netTopic(code){return "niun/monster-battle/"+code}
+function netSend(msg){
+ if(!net||!net.client||!net.client.connected)return;
+ msg.from=net.myId;
+ net.client.publish(netTopic(net.code),JSON.stringify(msg),{qos:1});
+}
+function netConnect(code,role,onReady){
+ let idx=0;
+ const myId="u"+Math.random().toString(36).slice(2,10);
+ function attempt(){
+  if(idx>=BROKERS.length){$("netStatus").textContent="連不上連線伺服器，請檢查網路後再試一次";return}
+  const client=mqtt.connect(BROKERS[idx],{connectTimeout:12000,reconnectPeriod:0,clientId:"mvb-"+myId});
+  let settled=false;
+  client.on("connect",()=>{settled=true;
+   client.subscribe(netTopic(code),{qos:1},()=>{
+    net={client,code,role,myId,peerName:null,peerMon:null,guestJoined:false};
+    onReady()})});
+  client.on("message",(topic,payload)=>{
+   let msg;try{msg=JSON.parse(payload.toString())}catch(e){return}
+   if(!net||msg.from===net.myId)return;
+   onNetMessage(msg)});
+  client.on("error",()=>{if(!settled){idx++;try{client.end(true)}catch(e){}attempt()}
+   else if(net)$("banner").textContent="⚠️ 連線中斷，請回首頁重新連線"});
+  client.on("close",()=>{if(!settled){idx++;attempt()}});
+ }
+ attempt();
+}
+function myNick(){const v=$("nickInput").value.trim().slice(0,8);return v||(net&&net.role==="guest"?"玩家2":"玩家1")}
+$("createRoomBtn").onclick=()=>{
+ let tries=0;
+ (function tryCreate(){
+  const code=String(Math.floor(1000+Math.random()*9000));
+  $("roomCode").textContent="";$("netStatus").textContent="建立房間中…";
+  netConnect(code,"host",()=>{
+   net.probing=true;netSend({t:"probe"});
+   later(()=>{
+    if(!net||net.code!==code)return;
+    if(net.occupied&&tries<5){tries++;try{net.client.end(true)}catch(e){}net=null;tryCreate();return}
+    net.probing=false;
+    $("roomCode").textContent=code;
+    $("netStatus").textContent="把房號告訴朋友，等朋友加入就會自動開始！";
+   },1500);
+  });
+ })();
+};
+$("joinRoomBtn").onclick=()=>{
+ const code=$("joinCodeInput").value.trim();
+ if(!/^\d{4}$/.test(code)){$("netStatus").textContent="請輸入 4 碼房號";return}
+ $("roomCode").textContent="";$("netStatus").textContent="加入房間中…";
+ netConnect(code,"guest",()=>{
+  netSend({t:"hello",name:myNick(),mon:save.mon});
+  net.helloTimer=setInterval(()=>{if(net&&net.role==="guest"&&!G)netSend({t:"hello",name:myNick(),mon:save.mon});
+   else if(net&&net.helloTimer)clearInterval(net.helloTimer)},3000);
+  $("netStatus").textContent="已送出加入要求，等房主開始…";
+  later(()=>{if(net&&net.role==="guest"&&!G)$("netStatus").textContent="等不到房主：確認房號正確、房主還在等待畫面，再試一次"},20000);
+ });
+};
+function hostStartOnlineBattle(){
+ const skillsP=drawSkills(),skillsA=drawSkills();
+ netSend({t:"start",hostMon:save.mon,guestMon:net.peerMon,hostName:myNick(),guestName:net.peerName,
+  hp:hpMax,skillsP,skillsA});
+ startBattle({mode:"online",hostMon:save.mon,guestMon:net.peerMon,hostName:myNick(),guestName:net.peerName,
+  skillsP,skillsA});
+}
+function onNetMessage(msg){
+ if(!net)return;
+ if(net.role==="host"){
+  if(msg.t==="probe"){if(!net.probing)netSend({t:"hostHere"})}
+  else if(msg.t==="hostHere"){if(net.probing)net.occupied=true}
+  else if(msg.t==="hello"){
+   if(net.guestJoined){netSend({t:"full"});return}
+   net.guestJoined=true;net.peerName=msg.name||"玩家2";net.peerMon=msg.mon??1;
+   $("netStatus").textContent=net.peerName+" 加入了，開始對戰！";
+   hostStartOnlineBattle();
+  }
+  else if(msg.t==="ans"&&G&&G.phase==="q"&&!G.answers.a){
+   const correct=currentQ.opts[msg.i]===currentQ.word;
+   G.answers.a={i:msg.i,t:msg.time,correct};afterAnswer2P();
+  }
+  else if(msg.t==="charge"&&G&&G.phase==="attack"&&G.attacker==="a"){
+   const s=G.skills2.find(x=>x.id===msg.skillId);if(s)s.used=true;
+   defensePhase2P("a",G.canDefend,msg.power,msg.skillId);
+  }
+  else if(msg.t==="def"&&G&&G.pendingThrow){
+   const pt=G.pendingThrow;G.pendingThrow=null;
+   throwPhase2P(pt.attacker,pt.power,pt.skillId,msg.defense||0);
+  }
+  else if(msg.t==="heal"&&G){G.aHp=Math.min(hpMax,G.aHp+25);updateHp();
+   netSend({t:"hp",pHp:G.pHp,aHp:G.aHp});$("banner").textContent="💚 對方回血 +25！"}
+  else if(msg.t==="rematch"&&net.guestJoined)hostStartOnlineBattle();
+  else if(msg.t==="leave")$("banner").textContent="⚠️ 對方離開了房間";
+ }else{ /* guest */
+  if(msg.t==="full"){$("netStatus").textContent="這個房間已經有人了，換個房號試試"}
+  else if(msg.t==="start"){
+   if(net.helloTimer)clearInterval(net.helloTimer);
+   startBattle({mode:"online",hostMon:msg.hostMon,guestMon:msg.guestMon,hostName:msg.hostName,
+    guestName:msg.guestName,hp:msg.hp,skillsP:msg.skillsP,skillsA:msg.skillsA});
+  }
+  else if(msg.t==="q")guestRenderQ(msg);
+  else if(msg.t==="qresult")guestQResult(msg);
+  else if(msg.t==="wait"){$("banner").textContent=msg.banner;if(msg.wind)showWind(msg.wind);
+   $("opts").style.display="none";$("qbox").textContent="等對方集氣…"}
+  else if(msg.t==="attack"){
+   G.phase="attack";G.wind=msg.wind;G.canDefend=msg.canDefend;showWind(msg.wind);
+   $("banner").textContent="⚡ 換你攻擊！";
+   chargePhase2P("a",(power,skillId)=>{netSend({t:"charge",power,skillId});
+    $("qbox").textContent="已投擲，等結果…"});
+  }
+  else if(msg.t==="defense")guestDefense(msg);
+  else if(msg.t==="hp"&&G){G.pHp=msg.pHp;G.aHp=msg.aHp;updateHp()}
+  else if(msg.t==="throw")guestThrow(msg);
+  else if(msg.t==="end")guestEnd(msg);
+  else if(msg.t==="leave")$("banner").textContent="⚠️ 房主離開了房間";
+ }
+}
+function guestRenderQ(msg){
+ G.round=msg.round;G.phase="q";G.answers={p:null,a:null};answered=false;
+ const word=wordFromRef(msg.word);
+ currentQ={word,type:msg.type,opts:msg.opts.map(wordFromRef)};
+ if(!G.seen.find(w=>w.b===word.b))G.seen.push(word);
+ $("chargeWrap").style.display="none";$("opts").className="";$("opts").style.display="grid";
+ $("banner").textContent=`第 ${G.round} 回合：搶答！最快答對的攻擊`;
+ const q=$("qbox");
+ if(msg.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
+  $("replay").onclick=()=>speak(word);}
+ else if(msg.type==="zh2bu")q.textContent=`「${word.z}」的巒群布農語是？`;
+ else q.textContent=`${word.b} 是什麼意思？`;
+ $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${qLabel(o)}</button>`).join("");
+ document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),200*(i+1));
+  b.onclick=()=>{
+   if(answered)return;answered=true;
+   const t=(performance.now()-qStart)/1000;
+   const correct=currentQ.opts[i]===word;recordWord(word,correct);G.times.push(t);
+   if(!correct&&!G.wrong.find(w=>w.b===word.b))G.wrong.push(word);
+   document.querySelectorAll("#opts .opt").forEach((bb,j)=>{bb.disabled=true;
+    if(j===i)bb.classList.add(correct?"right":"wrong","picked")});
+   tone(correct?880:220,.18);
+   netSend({t:"ans",i,time:t});
+   $("banner").textContent="已作答，等對方…";
+  }});
+ qStart=performance.now();animateTimer(25000);
+}
+function guestQResult(msg){
+ G.phase="resolve";answered=true;
+ document.querySelectorAll("#opts .opt").forEach((b,i)=>{
+  b.disabled=true;b.classList.add("show");
+  if(currentQ.opts[i].b===msg.correctB)b.classList.add("right")});
+ $("banner").textContent=msg.banner;speak(currentQ.word);
+}
+function guestDefense(msg){
+ G.phase="defend";
+ const word=wordFromRef(msg.word),opts=msg.opts.map(wordFromRef);
+ $("qbox").innerHTML=`🛡 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
+ speak(word);$("replay2").onclick=()=>speak(word);
+ $("opts").className="";$("opts").style.display="grid";
+ $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+ const t0=performance.now();let done=false;answered=false;animateTimer(6000);
+ document.querySelectorAll("#opts .opt").forEach((b,i)=>b.onclick=()=>{
+  if(done)return;done=true;answered=true;
+  const ok=opts[i]===word,dt=(performance.now()-t0)/1000;recordWord(word,ok);
+  b.classList.add(ok?"right":"wrong");
+  const defense=ok?(dt<=3?1:.5):0;
+  $("banner").textContent=ok?(defense===1?"🛡 反應超快，完全防禦！":"🛡 防禦成功，傷害減半！"):"防禦失敗……";
+  tone(ok?880:220,.2);
+  later(()=>netSend({t:"def",defense}),500);
+ });
+ later(()=>{if(!done){done=true;answered=true;$("banner").textContent="來不及防禦！";netSend({t:"def",defense:0})}},6000);
+}
+function guestThrow(msg){
+ G.phase="throw";G.wind=msg.wind;showWind(msg.wind);
+ $("opts").style.display="none";$("chargeWrap").style.display="none";
+ let idx=0;
+ (function shoot(){
+  const r=msg.results[idx];
+  throwAnim(msg.attacker==="p",msg.power,msg.wind,msg.skillId==="power",()=>{
+   damageFx(msg.attacker!=="p",r.dmg,!r.hit?"落空！":msg.defense===1?"🛡 完全擋下！":msg.defense===.5?`🛡 擋下一半 -${r.dmg}`:r.crit?`💥 暴擊 -${r.dmg}`:`-${r.dmg}`);
+   $("banner").textContent=!r.hit?"可惜，落在旁邊了":msg.defense===1?"被完全擋下了！":r.crit?"要害暴擊！":"命中！";
+   if(++idx<msg.results.length)later(shoot,500);
+   else{G.pHp=msg.pHp;G.aHp=msg.aHp;updateHp()}
+  },r.err)})();
+}
+function guestEnd(msg){
+ G.pHp=msg.pHp;G.aHp=msg.aHp;G.pCorrect=msg.pCorrect;G.aCorrect=msg.aCorrect;G.round=msg.round;
+ G.seen=msg.seen.map(wordFromRef);updateHp();endBattle2P();
+}
+window.MVB={get G(){return G},get net(){return net},get save(){return save},get Q(){return currentQ}};
 renderHome();
 </script></body></html>
