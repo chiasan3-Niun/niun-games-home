@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>小妖怪單字對戰｜巒群布農語試玩版</title>
+<title>怪獸搶答大戰｜布農族五群</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;color:#33261a;overflow:hidden;background:#cfe6bd}
@@ -82,6 +82,10 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
 .chip{font-size:17px;font-weight:900;padding:10px 18px;border-radius:99px;border:2px solid #8a6b45;background:#fff}
 .chip.sel{background:#ffd166}
+.chip:disabled{opacity:.45;cursor:not-allowed;background:#e8e0d0}
+.chip small{display:block;font-size:12px;font-weight:800;color:#6b5a45}
+.stepLab{text-align:center;font-weight:900;font-size:clamp(17px,2.6vw,21px);margin:12px 0 2px;color:#7a3b06}
+#rangeInfo{text-align:center;font-weight:800;line-height:1.7}
 .big{font-size:24px;font-weight:900;padding:14px 42px;border-radius:18px;border:3px solid #8a4b12;background:linear-gradient(#ffd166,#ff9f43)}
 .barRow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:16px;font-weight:800}
 .barRow .lab{flex:0 0 150px;text-align:right}
@@ -115,29 +119,36 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 .barRow{font-size:14px;gap:6px}.barRow .lab{flex-basis:118px}.barRow .num{flex-basis:92px}
 .sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
 </style></head><body><div id="bgLayer"></div><div id="app">
-<header><div class="t">👹 小妖怪單字對戰 <span style="font-size:.65em">巒群布農語試玩版</span></div>
+<header><div class="t">👹 怪獸搶答大戰 <span style="font-size:.65em">布農族五群</span></div>
 <button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
 <button class="ib" id="pauseBtn" title="暫停">⏸</button><button class="ib" id="homeBtn" title="首頁">🏠</button><button class="ib" id="helpBtn" title="玩法">？</button></header>
 
 <section class="screen on" id="scrHome"><div class="card">
 <div style="text-align:center;font-size:clamp(22px,4vw,34px);font-weight:900">選你的小妖怪上場！</div>
 <div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div><div id="pointsLine" style="text-align:center;font-weight:900;color:#b87700"></div>
+<div class="stepLab">① 先選玩法</div>
 <div class="row" id="modeRow"></div>
 <div class="mgrid" id="mgrid"></div>
 <div id="p2Pick" style="display:none"><div style="text-align:center;font-weight:900;margin:8px 0 4px">玩家 2 選小妖怪（右邊）</div><div class="mgrid" id="mgrid2"></div></div>
+<div class="stepLab">② 再選題目範圍（布農哪一群＋內容）</div>
+<div class="row" id="groupRow"></div>
+<div class="row" id="typeRow"></div>
+<div id="rangeInfo"></div>
+<div class="row" id="diffRow"></div>
+<div class="row" id="hpRow"></div>
+<div class="stepLab" id="step3Lab">③ 開始對戰</div>
 <div id="netPanel" style="display:none">
 <div class="row"><input class="txt" id="nickInput" maxlength="8" placeholder="你的暱稱">
 <button class="chip" id="createRoomBtn">🏠 建立房間</button>
 <input class="txt" id="joinCodeInput" maxlength="4" inputmode="numeric" placeholder="輸入 4 碼房號">
 <button class="chip" id="joinRoomBtn">🚪 加入房間</button></div>
 <div id="roomCode"></div><div id="netStatus"></div>
-<div class="small">線上連線：一位建立房間，把 4 碼房號告訴朋友，朋友輸入房號加入就會自動開始。學習紀錄各記各的。</div>
+<div class="small">線上連線：房主先在上面選好題目範圍，再建立房間，把 4 碼房號告訴朋友；朋友輸入房號加入後，用房主選的範圍對戰（加入時會顯示）。學習紀錄各記各的。</div>
 </div>
-<div class="row" id="diffRow"></div>
-<div class="row" id="hpRow"></div>
 <div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="shopBtn" style="background:linear-gradient(#ffd6e8,#f28bb4)">🛒 小妖怪商店</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="boardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
-<div class="small">試玩版：巒群布農語（Takbanuaz）先行，之後擴充 26 種方言別。<br>
-單字來源：2022 學習詞表巒群布農語／族語 E 樂園（klokah），內容由財團法人原住民族語言研究發展基金會製作，以創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
+<div class="small">布農族五群分開出題，各用自己群的詞和發音，不混用。<br>
+單詞競賽來源：2022 學習詞表（族語 E 樂園 klokah）五群各 1,094 詞；字母篇來源：族語 E 樂園字母篇。內容由財團法人原住民族語言研究發展基金會製作，以創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。<br>
+12 階教材與族語認證目前只有巒群資料建置完成；其他群尚未建置，先不開放，不會拿巒群的詞代替。</div>
 </div></section>
 
 <section class="screen" id="scrBattle">
@@ -216,6 +227,34 @@ let save=Object.assign({rank:0,streak:0,wins:0,losses:0,mon:0,music:true,sfx:tru
 if(!save.words)save.words={};if(!save.battles)save.battles=[];
 if(!save.qtypes)save.qtypes={};if(!save.days)save.days=[];
 if(save.bestAnsStreak==null)save.bestAnsStreak=0;if(save.curAnsStreak==null)save.curAnsStreak=0;
+/* ===== 布農五群 × 四種內容題庫（嚴格分群，不混用） ===== */
+const GROUPS=[["luan","巒群","Takbanuaz"],["dan","丹群","Takivatan"],["ka","卡群","Takibakha"],["zhuo","卓群","Takitudu"],["jun","郡群","Isbukun"]];
+const TYPES=[["comp","🏆 單詞競賽"],["manual","📖 12階教材"],["cert","🎓 族語認證"],["alpha","🔤 字母篇"]];
+const groupName=g=>(GROUPS.find(x=>x[0]===g)||GROUPS[0])[1];
+const groupFull=g=>{const x=GROUPS.find(x=>x[0]===g)||GROUPS[0];return x[1]+" "+x[2]};
+const typeName=t=>(TYPES.find(x=>x[0]===t)||TYPES[0])[1].replace(/^\S+\s/,"");
+const bankOf=(g,t)=>(window.BANKS[g]||{})[t]||null;
+const rangeLabel=(g,t)=>groupName(g)+"・"+typeName(t);
+const wkey=(g,t,w)=>g+"|"+t+"|"+w.b+"|"+w.z;
+const hasAudio=w=>!!w&&w.a!==undefined&&w.a!==""&&w.a!==null;
+let selGroup=save.selGroup||"luan",selType=save.selType||"comp";
+if(!bankOf(selGroup,selType))selType="comp";
+/* 舊存檔遷移：舊單字都是巒群，字母篇的詞歸字母篇、其餘歸單詞競賽；段位/集點/怪獸/商店/排行榜原樣保留 */
+if(!save.words2){save.words2={};
+ const alphaSet=new Set(window.BANKS.luan.alpha.map(w=>w.b+"|"+w.z));
+ Object.entries(save.words||{}).forEach(([b,r])=>{
+  const t=alphaSet.has(b+"|"+r.z)?"alpha":"comp";
+  save.words2[wkey("luan",t,{b,z:r.z})]={g:"luan",t,b,z:r.z,seen:r.seen||0,right:r.right||0,wrong:r.wrong||0,last:r.last||0};});}
+if(!save.bankStats){save.bankStats={};
+ Object.values(save.words2).forEach(r=>{const k=r.g+"|"+r.t;const q=save.bankStats[k]||(save.bankStats[k]={seen:0,right:0});q.seen+=r.seen;q.right+=r.right});}
+/* 字母篇音檔分群懶載入（alpha-<group>.js），其他題庫以索引引用同群音檔 */
+const alphaLoading={};
+const alphaReady=g=>!!(window.ALPHA_AUDIO&&window.ALPHA_AUDIO[g]);
+function ensureAlpha(g){if(alphaReady(g))return Promise.resolve();
+ if(alphaLoading[g])return alphaLoading[g];
+ alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js";
+  sc.onload=()=>res();sc.onerror=()=>res();document.head.appendChild(sc)});
+ return alphaLoading[g]}
 /* ===== 段位分級怪獸 + 集點商店 =====
    80 隻分 8 級（每級 10 隻）：級別越高越稀有，段位到了才會在對戰出現、才能購買 */
 const TIER_NAMES=["見習","新秀","熟練","高手","精英","大師","傳說","神話"];
@@ -233,20 +272,24 @@ if(save.points==null){ /* 舊存檔遷移：過去的勝場與學習都算集點
 if(!save.owned.includes(save.mon))save.mon=save.owned[0]||0;
 function awardPoints(win,correct,mode){
  let pts=(win?50:15)+Math.min(correct,10)*5+Math.max(0,correct-10)*2;
- const newMastered=G?G.seen.filter(w=>{const r=save.words[w.b];return r&&r.right>=3&&r.right>r.wrong&&!G.masteredBefore.has(w.b)}).length:0;
+ const newMastered=G?G.seen.filter(w=>{const k=wkey(G.group,G.type,w);const r=save.words2[k];return r&&r.right>=3&&r.right>r.wrong&&!G.masteredBefore.has(k)}).length:0;
  pts+=newMastered*20;
  save.points+=pts;persist();
  return{pts,newMastered};
 }
-function recordWord(w,ok,type){const r=save.words[w.b]||(save.words[w.b]={z:w.z,seen:0,right:0,wrong:0,last:0});
- r.z=w.z;r.seen++;if(ok)r.right++;else r.wrong++;r.last=Date.now();
+function recordWord(w,ok,type){const g=G?G.group:selGroup,t=G?G.type:selType;
+ const k=wkey(g,t,w);const r=save.words2[k]||(save.words2[k]={g,t,b:w.b,z:w.z,seen:0,right:0,wrong:0,last:0});
+ r.seen++;if(ok)r.right++;else r.wrong++;r.last=Date.now();
+ const bs=save.bankStats[g+"|"+t]||(save.bankStats[g+"|"+t]={seen:0,right:0});bs.seen++;if(ok)bs.right++;
+ const lr=save.words[w.b]||(save.words[w.b]={z:w.z,seen:0,right:0,wrong:0,last:0});
+ lr.z=w.z;lr.seen++;if(ok)lr.right++;else lr.wrong++;lr.last=Date.now();
  if(type){const q=save.qtypes[type]||(save.qtypes[type]={seen:0,right:0});q.seen++;if(ok)q.right++}
  const today=new Date().toLocaleDateString("sv-SE");
  if(!save.days.includes(today))save.days.push(today);
  if(ok){save.curAnsStreak++;save.bestAnsStreak=Math.max(save.bestAnsStreak,save.curAnsStreak)}else save.curAnsStreak=0;
  persist()}
 function wordState(r){if(r.right>=3&&r.right>r.wrong)return"mastered";if(r.wrong>0&&r.wrong>=r.right)return"review";return"learning"}
-function recordSummary(){const ws=Object.values(save.words);const seen=ws.length;
+function recordSummary(){const ws=Object.values(save.words2||{});const seen=ws.length;
  const right=ws.reduce((a,r)=>a+r.right,0),tot=ws.reduce((a,r)=>a+r.seen,0);
  return{seen,rate:tot?Math.round(right/tot*100):0,mastered:ws.filter(r=>wordState(r)==="mastered").length,
  review:ws.filter(r=>wordState(r)==="review").length}}
@@ -266,12 +309,35 @@ function bgm(on){if(bgmTimer){clearInterval(bgmTimer);bgmTimer=null}if(!on||!sav
  bgmTimer=setInterval(()=>{if(paused)return;try{const c=ac();if(!bgmGain){bgmGain=c.createGain();bgmGain.gain.value=.035;bgmGain.connect(c.destination)}
  const o=c.createOscillator();o.type="triangle";o.frequency.value=notes[i++%notes.length];o.connect(bgmGain);o.start();o.stop(c.currentTime+.45)}catch(e){}},480)}
 function duck(){if(bgmGain)bgmGain.gain.value=.008;setTimeout(()=>{if(bgmGain)bgmGain.gain.value=.035},1600)}
-function speak(w){if(!w||!w.a)return;duck();const a=new Audio("data:audio/mpeg;base64,"+w.a);a.play().catch(()=>{})}
+function speak(w,g){if(!hasAudio(w))return;const grp=g||(G?G.group:selGroup);
+ const play=b64=>{if(!b64)return;duck();const a=new Audio("data:audio/mpeg;base64,"+b64);a.play().catch(()=>{})};
+ if(typeof w.a==="number"){if(alphaReady(grp))play(window.ALPHA_AUDIO[grp][w.a]);
+  else ensureAlpha(grp).then(()=>play(window.ALPHA_AUDIO[grp]&&window.ALPHA_AUDIO[grp][w.a]))}
+ else play(w.a)}
 /* home */
 function renderHome(){
  $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級（${TIER_NAMES[playerTier()]}級怪獸出沒中）　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
  $("pointsLine").textContent=`⭐ 集點 ${save.points} 點　已擁有小妖怪 ${save.owned.length} / ${MONSTERS.length} 隻`;
- const rs=recordSummary();$("homeRecord").textContent=rs.seen?`📚 已學 ${rs.seen} / ${window.LUAN_WORDS.length} 字（${Math.round(rs.seen/window.LUAN_WORDS.length*100)}%）・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
+ if(!bankOf(selGroup,selType))selType="comp";
+ save.selGroup=selGroup;save.selType=selType;
+ const fmt=n=>n.toLocaleString("zh-TW");
+ $("groupRow").innerHTML=GROUPS.map(([g,name,full])=>{
+  const tot=TYPES.reduce((a,[t])=>a+(bankOf(g,t)?bankOf(g,t).length:0),0);
+  return `<button class="chip ${selGroup===g?'sel':''}" data-group="${g}">${name}<small>${full}・共 ${fmt(tot)} 題</small></button>`}).join("");
+ document.querySelectorAll("#groupRow .chip").forEach(b=>b.onclick=()=>{selGroup=b.dataset.group;persist();renderHome();tone(660)});
+ $("typeRow").innerHTML=TYPES.map(([t,name])=>{
+  const bank=bankOf(selGroup,t);
+  if(!bank)return `<button class="chip" disabled title="該群${typeName(t)}資料尚未建置">${name}<small>尚未建置</small></button>`;
+  const na=bank.filter(hasAudio).length;
+  return `<button class="chip ${selType===t?'sel':''}" data-type="${t}">${name}<small>${fmt(bank.length)} 題・🔊${fmt(na)}</small></button>`}).join("");
+ document.querySelectorAll("#typeRow .chip:not(:disabled)").forEach(b=>b.onclick=()=>{selType=b.dataset.type;persist();renderHome();tone(760)});
+ const curBank=bankOf(selGroup,selType),curAudio=curBank.filter(hasAudio).length;
+ $("rangeInfo").innerHTML=`目前範圍：<b>${groupFull(selGroup)}・${typeName(selType)}</b>，共 ${fmt(curBank.length)} 題（🔊 ${fmt(curAudio)} 題有發音${curAudio<curBank.length?"，其餘是文字題":""}）`
+  +(selGroup!=="luan"?`<br><span style="color:#8a6b45">${groupName(selGroup)}的 12 階教材／族語認證資料尚未建置，先不開放，也不會拿巒群的詞來代替。</span>`:"");
+ $("step3Lab").textContent=mode==="online"?"③ 建立／加入房間開始對戰":"③ 開始對戰";
+ const rs=recordSummary();
+ const bankLearned=Object.values(save.words2).filter(r=>r.g===selGroup&&r.t===selType).length;
+ $("homeRecord").textContent=rs.seen?`📚 ${rangeLabel(selGroup,selType)}已學 ${bankLearned} / ${fmt(curBank.length)} 字・全部範圍已學 ${rs.seen} 字・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
  $("mgrid").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}</small></button>`}).join("");
  document.querySelectorAll("#mgrid .mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
  $("modeRow").innerHTML=[["ai","🤖 單人打 AI"],["local","👥 同機雙人"],["online","🌐 線上連線"]].map(m=>`<button class="chip ${mode===m[0]?'sel':''}" data-mode="${m[0]}">${m[1]}</button>`).join("");
@@ -309,57 +375,81 @@ function startBattle(opts){
  else{ /* online: left=host, right=guest on both screens */
    pMon=opts.hostMon;aMon=opts.guestMon;pName=opts.hostName+"・"+MONSTERS[pMon][0];aName=opts.guestName+"・"+MONSTERS[aMon][0];
    if(opts.hp)hpMax=opts.hp;}
- G={mode:battleMode,pHp:hpMax,aHp:hpMax,round:0,pMon,aiMon:aMon,pName,aName,
+ const bGroup=opts.group||selGroup,bType=opts.type||selType;
+ G={mode:battleMode,group:bGroup,type:bType,bank:bankOf(bGroup,bType)||bankOf("luan","comp"),pHp:hpMax,aHp:hpMax,round:0,pMon,aiMon:aMon,pName,aName,
     skills:opts.skillsP||drawSkills(),skills2:opts.skillsA||drawSkills(),
     activeSkill:null,usedZh:new Set(),wrongQueue:[],seen:[],wrong:[],pCorrect:0,aCorrect:0,times:[],best:0,phase:"q",
     answers:{p:null,a:null},attacker:null,canDefend:false,wind:null,chargePower:null,defense:0,
-    masteredBefore:new Set(Object.keys(save.words).filter(b=>wordState(save.words[b])==="mastered"))};
+    masteredBefore:new Set(Object.keys(save.words2).filter(k=>wordState(save.words2[k])==="mastered"))};
  $("pImg").src=window.MONSTER_IMGS[pMon];
  $("aImg").src=window.MONSTER_IMGS[aMon];
  $("pName").textContent=pName;$("aName").textContent=aName;
  $("scrBattle").classList.toggle("duo",battleMode==="local");
  show("scrBattle");bgm(true);updateHp();
- if(battleMode==="online"&&net&&net.role==="guest"){$("banner").textContent="連上了！等房主出題…";$("qbox").textContent="";$("opts").innerHTML=""}
- else nextRound();
+ const myG=G;
+ if(battleMode==="online"&&net&&net.role==="guest"){$("banner").textContent=`連上了！本場範圍：${rangeLabel(G.group,G.type)}，等房主出題…`;$("qbox").textContent="";$("opts").innerHTML="";
+  ensureAlpha(G.group).then(()=>{const q=guestPending.splice(0);q.forEach(m=>onNetMessage(m))})}
+ else{$("banner").textContent="載入題庫中…";ensureAlpha(G.group).then(()=>{if(G===myG&&G.phase==="q"&&G.round===0)nextRound()})}
 }
 function updateHp(){$("pHp").style.width=Math.max(0,G.pHp/hpMax*100)+"%";$("aHp").style.width=Math.max(0,G.aHp/hpMax*100)+"%";
  $("pHpTxt").textContent=Math.max(0,G.pHp)+"/"+hpMax;$("aHpTxt").textContent=Math.max(0,G.aHp)+"/"+hpMax}
 /* 答錯延遲出現：錯題隔 4–6 題才回來，不會下一題馬上重複 */
 function queueWrong(word){
- if(G.wrongQueue.find(q=>q.word.b===word.b))return;
+ if(G.wrongQueue.find(q=>q.word.b===word.b&&q.word.z===word.z))return;
  G.wrongQueue.push({word,dueRound:G.round+5+Math.floor(Math.random()*3)}); /* 隔 4–6 題 */
 }
-function delayedSet(){return new Set(G.wrongQueue.map(q=>q.word.b))}
+function delayedSet(){return new Set(G.wrongQueue.map(q=>q.word.b+"|"+q.word.z))}
 function pickWord(){
  const ready=G.wrongQueue.findIndex(q=>q.dueRound<=G.round);
  if(ready>=0&&Math.random()<.75)return G.wrongQueue.splice(ready,1)[0].word;
  const delayed=delayedSet();
  /* 跨場次複習：需要複習的舊詞也要等本場第 5 回合後才出現，不開場馬上考 */
- const due=G.round>=5?window.LUAN_WORDS.filter(w=>!G.usedZh.has(w.z)&&!delayed.has(w.b)&&save.words[w.b]&&wordState(save.words[w.b])==="review"):[];
+ const due=G.round>=5?G.bank.filter(w=>{const r=save.words2[wkey(G.group,G.type,w)];
+   return !G.usedZh.has(w.z)&&!delayed.has(w.b+"|"+w.z)&&r&&wordState(r)==="review"}):[];
  if(due.length&&Math.random()<.5)return rnd(due);
- const pool=window.LUAN_WORDS.filter(w=>!G.usedZh.has(w.z)&&!delayed.has(w.b));
- return rnd(pool.length?pool:window.LUAN_WORDS.filter(w=>!delayed.has(w.b)));
+ const pool=G.bank.filter(w=>!G.usedZh.has(w.z)&&!delayed.has(w.b+"|"+w.z));
+ return rnd(pool.length?pool:G.bank.filter(w=>!delayed.has(w.b+"|"+w.z)));
+}
+function distractors(word,bank){
+ const seenB=new Set([word.b]),seenZ=new Set([word.z]),out=[];
+ for(const w of shuffle(bank)){if(seenB.has(w.b)||seenZ.has(w.z))continue;
+  seenB.add(w.b);seenZ.add(w.z);out.push(w);if(out.length===3)break}
+ return out;
 }
 function makeQuestion(word){
- const types=word.a?["listen","zh2bu","bu2zh"]:["zh2bu","bu2zh"];
+ const types=hasAudio(word)?["listen","zh2bu","bu2zh"]:["zh2bu","bu2zh"];
  const type=rnd(types);
- const others=shuffle(window.LUAN_WORDS.filter(w=>w.z!==word.z&&w.b!==word.b)).slice(0,3);
- const opts=shuffle([word,...others]);
+ const opts=shuffle([word,...distractors(word,G.bank)]);
  return {word,type,opts};
+}
+/* 防禦救援題：有發音的題庫聽音選詞；沒有發音的範圍改文字題（看中文選單字） */
+function rescueQuestion(){
+ const delayed=delayedSet();
+ const audioPool=G.bank.filter(w=>hasAudio(w)&&!delayed.has(w.b+"|"+w.z));
+ if(audioPool.length>=4){const word=rnd(audioPool);
+  return{word,opts:shuffle([word,...distractors(word,audioPool)]),listen:true}}
+ const pool=G.bank.filter(w=>!delayed.has(w.b+"|"+w.z));
+ const word=rnd(pool.length?pool:G.bank);
+ return{word,opts:shuffle([word,...distractors(word,G.bank)]),listen:false};
+}
+function rescuePrompt(rq,prefix){
+ if(rq.listen){$("qbox").innerHTML=`🛡 ${prefix}防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
+  speak(rq.word);$("replay2").onclick=()=>speak(rq.word)}
+ else $("qbox").textContent=`🛡 ${prefix}防禦救援：「${rq.word.z}」的${groupName(G.group)}布農語是？答對擋下攻擊！`;
 }
 let qStart=0,aiTime=0,answered=false,currentQ=null;
 function nextRound(){
  if(G.pHp<=0||G.aHp<=0)return endBattle();
  G.round++;G.phase="q";G.activeSkill=null;answered=false;
  const word=pickWord();G.usedZh.add(word.z);
- if(!G.seen.find(w=>w.b===word.b))G.seen.push(word);
+ if(!G.seen.find(w=>w.b===word.b&&w.z===word.z))G.seen.push(word);
  currentQ=makeQuestion(word);
  $("chargeWrap").style.display="none";$("duoCharge").style.display="none";$("opts").style.display="grid";
- $("banner").textContent=`第 ${G.round} 回合：搶答！最快答對的攻擊`;
+ $("banner").textContent=`第 ${G.round} 回合（${rangeLabel(G.group,G.type)}）：搶答！最快答對的攻擊`;
  const q=$("qbox");
  if(currentQ.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
    $("replay").onclick=()=>speak(word);}
- else if(currentQ.type==="zh2bu")q.textContent=`「${word.z}」的巒群布農語是？`;
+ else if(currentQ.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}布農語是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
  if(G.mode!=="ai"){renderQ2P();return}
  $("opts").className="";
@@ -382,7 +472,7 @@ function answer(i){
    if(currentQ.opts[j]===word)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
  const aiCorrect=Math.random()<.85,aiT=aiTime/1000;
  if(correct){G.pCorrect++;tone(880,.2,"sine",.15)}else{tone(220,.3,"sawtooth",.08);
-   if(!G.wrong.find(w=>w.b===word.b))G.wrong.push(word);
+   if(!G.wrong.find(w=>w.b===word.b&&w.z===word.z))G.wrong.push(word);
    queueWrong(word)}
  if(aiCorrect)G.aCorrect++;
  speak(word);
@@ -516,10 +606,8 @@ function aiAttack(playerCanDefend){
      })})();
  }
  if(playerCanDefend){
-   const pool=window.LUAN_WORDS.filter(w=>w.a&&!(G.wrongQueue||[]).find(q=>q.word.b===w.b));
-   const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
-   $("qbox").innerHTML=`🛡 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
-   speak(word);$("replay2").onclick=()=>speak(word);
+   const rq=rescueQuestion();const word=rq.word,opts=rq.opts;
+   rescuePrompt(rq,"");
    $("opts").style.display="grid";
    $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
    const t0=performance.now();let done=false;animateTimer(6000);answered=false;
@@ -543,7 +631,7 @@ function endBattle(){
  const win=G.aHp<=0;
  if(win){save.wins++;save.streak++;if(save.streak>=3&&save.rank<RANKS.length-1){save.rank++;save.streak=0}}
  else{save.losses++;save.streak=0}
- save.battles.unshift({d:new Date().toLocaleDateString("zh-TW"),win,right:G.pCorrect,rounds:G.round});
+ save.battles.unshift({d:new Date().toLocaleDateString("zh-TW"),win,right:G.pCorrect,rounds:G.round,range:rangeLabel(G.group,G.type)});
  save.battles=save.battles.slice(0,20);
  const earned=awardPoints(win,G.pCorrect,"ai");persist();
  $("endTitle").textContent=win?"🎉 勝利！小妖怪贏了":"💪 惜敗，再練一次！";
@@ -552,8 +640,8 @@ function endBattle(){
  答對：你 ${G.pCorrect} 題、AI ${G.aCorrect} 題　平均搶答 ${avg} 秒　最高單擊 ${G.best}<br>
  段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗<br>
  ⭐ 本場集點 +${earned.pts} 點${earned.newMastered?`（學會 ${earned.newMastered} 個新單字）`:""}　目前共 ${save.points} 點`;
- $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
- document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
+ $("review").innerHTML=G.seen.map((w,i)=>`<div>${G.wrong.find(x=>x.b===w.b&&x.z===w.z)?"❌":"✅"} <b>${w.b}</b>　${w.z}${w.e?` <small>（${w.e}）</small>`:""} ${hasAudio(w)?`<button data-i="${i}">🔊</button>`:""}</div>`).join("");
+ document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen[+b.dataset.i]));
  recordLeaderboard();show("scrEnd");tone(win?1046:330,.4);
 }
 $("startBtn").onclick=()=>startBattle();
@@ -570,7 +658,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：AI 攻擊前聽發音選單字，3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：先選玩法（單人 AI／同機雙人／線上連線），再選題目範圍（布農哪一群＋單詞競賽／12階教材／族語認證／字母篇），最後開始對戰。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
  if(["1","2","3","4"].includes(e.key)){const b=document.querySelector(`#opts .opt[data-side="p"][data-i="${+e.key-1}"]`)||document.querySelectorAll("#opts .opt")[+e.key-1];if(b&&!b.disabled)b.click()}
@@ -643,9 +731,10 @@ function renderBoard(){
 function openBoard(tab){lbTab=tab||"local";renderBoard();show("scrBoard");if(lbTab==="global")fetchGlobalLb()}
 function saveLbNick(){save.nickname=$("lbNick").value.trim().slice(0,12);save.lbOptIn=$("lbOptIn").checked;persist();renderBoard()}
 function renderRecord(){
- const total=window.LUAN_WORDS.length;
- const audioSet=new Set(window.LUAN_WORDS.filter(w=>w.a).map(w=>w.b));
- const entries=Object.entries(save.words).map(([b,r])=>({b,...r}));
+ let total=0,audioTotal=0;
+ GROUPS.forEach(([g])=>TYPES.forEach(([t])=>{const bank=bankOf(g,t);if(bank){total+=bank.length;audioTotal+=bank.filter(hasAudio).length}}));
+ const entries=Object.values(save.words2||{});
+ const bankWord=(g,t,b,z)=>{const bank=bankOf(g,t);return bank?bank.find(w=>w.b===b&&w.z===z):null};
  const learned=entries.length;
  const mastered=entries.filter(r=>wordState(r)==="mastered");
  const review=entries.filter(r=>wordState(r)==="review").sort((a,b)=>b.wrong-a.wrong||b.last-a.last);
@@ -665,11 +754,21 @@ function renderRecord(){
  const recent=save.battles.filter(b=>b.rounds).slice(0,10);
  const recRight=recent.reduce((a,b)=>a+(b.right||0),0),recRounds=recent.reduce((a,b)=>a+b.rounds,0);
  const recRate=recRounds?Math.round(recRight/recRounds*100):null;
- const typeNames={listen:"🔊 聽發音選單字",zh2bu:"中翻布農語",bu2zh:"布農語翻中文",rescue:"🛡 防禦救援（聽音）"};
+ const typeNames={listen:"🔊 聽發音選單字",zh2bu:"中翻布農語",bu2zh:"布農語翻中文",rescue:"🛡 防禦救援"};
  const typeRows=Object.keys(typeNames).map(t=>{const q=(save.qtypes||{})[t];
    return q&&q.seen?bar(typeNames[t]+" 正確率",q.right,q.seen,"orange")
      :`<div class="barRow"><div class="lab">${typeNames[t]}</div><div class="barTrack"></div><div class="num">尚無紀錄</div></div>`}).join("");
- const audioLearned=entries.filter(r=>audioSet.has(r.b)).length;
+ const audioLearned=entries.filter(r=>hasAudio(bankWord(r.g,r.t,r.b,r.z))).length;
+ /* 分群 × 分類統計 */
+ const breakdown=GROUPS.map(([g])=>`<h3>${groupFull(g)}</h3>`+TYPES.map(([t])=>{
+   const bank=bankOf(g,t);
+   if(!bank)return `<div class="barRow"><div class="lab">${typeName(t)}</div><div class="barTrack"></div><div class="num">尚未建置</div></div>`;
+   const mine=entries.filter(r=>r.g===g&&r.t===t);
+   const mast=mine.filter(r=>wordState(r)==="mastered").length;
+   const bs=(save.bankStats||{})[g+"|"+t];
+   const acc=bs&&bs.seen?`・答對率 ${Math.round(bs.right/bs.seen*100)}%`:"";
+   return bar(`${typeName(t)}（學會 ${mast}）`,mine.length,bank.length)+`<div class="small" style="text-align:right">🔊 ${bank.filter(hasAudio).length} 題有發音${acc}</div>`;
+  }).join("")).join("");
  $("recordStats").innerHTML=learned?`
  <div style="text-align:center">已學 <span class="bigNum">${learned}</span> / 總詞彙 ${total} 字（${pct(learned)}%）</div>
  ${bar("📚 已學",learned,total)}
@@ -681,8 +780,9 @@ function renderRecord(){
  </div>
  <div class="small">學會 ${mastered.length}＋學習中 ${learning}＋需要複習 ${review.length}＝已學 ${learned}；已學 ${learned}＋還沒學 ${notYet}＝總詞彙 ${total}</div>
  <h3>🔊 有發音的單字進度</h3>
- ${bar("有發音（聽力題）",audioLearned,audioSet.size)}
- ${bar("文字單字",learned-audioLearned,total-audioSet.size)}
+ ${bar("有發音（聽力題）",audioLearned,audioTotal)}
+ ${bar("文字單字",learned-audioLearned,total-audioTotal)}
+ <h3>🗂 各群・各類進度</h3>${breakdown}
  <h3>🎯 各題型正確率</h3>${typeRows}
  <div class="small">題型紀錄從這次更新後開始累計，之前的答題沒有分題型。</div>
  <h3>📈 答題總覽</h3>
@@ -694,16 +794,18 @@ function renderRecord(){
   <div class="statBox">玩過天數<div class="v">${daysPlayed}</div>天</div>
   <div class="statBox">對戰戰績<div class="v">${save.wins}勝 ${save.losses}敗</div>共 ${save.wins+save.losses} 場</div>
  </div>`:"還沒有紀錄，打一場對戰就會開始記錄你的學習！";
- const audioBtn=b=>{const w=window.LUAN_WORDS.find(x=>x.b===b);return w&&w.a?`<button class="ib" style="min-width:38px;height:34px" data-audio="${b}">🔊</button>`:""};
- const line=r=>`<div>${wordState(r)==="mastered"?"✅":wordState(r)==="review"?"❌":"🌱"} <b>${r.b}</b>　${r.z}　（看過 ${r.seen} 次・答對 ${r.right}・答錯 ${r.wrong}）${audioBtn(r.b)}</div>`;
+ const audioBtn=r=>{const w=bankWord(r.g,r.t,r.b,r.z);
+  return hasAudio(w)?`<button class="ib" style="min-width:38px;height:34px" data-audio="${r.g}|${r.t}|${r.b}|${r.z}">🔊</button>`:""};
+ const line=r=>`<div>${wordState(r)==="mastered"?"✅":wordState(r)==="review"?"❌":"🌱"} <b>${r.b}</b>　${r.z}　<small>（${rangeLabel(r.g,r.t)}・看過 ${r.seen} 次・答對 ${r.right}・答錯 ${r.wrong}）</small>${audioBtn(r)}</div>`;
  const weak=entries.filter(r=>r.wrong>0).sort((a,b)=>b.wrong-a.wrong||a.right-b.right||b.last-a.last);
  $("recordWrong").innerHTML=weak.length?weak.slice(0,30).map(line).join("")+
    (weak.length>30?`<div class="small">還有 ${weak.length-30} 個答錯過的單字，之後對戰會優先出現複習</div>`:"")
    :"太棒了，目前沒有答錯過的單字！";
  const masteredSorted=mastered.slice().sort((a,b)=>b.last-a.last);
  $("recordMastered").innerHTML=masteredSorted.length?masteredSorted.slice(0,60).map(line).join(""):"答對 3 次以上就會進到這裡，繼續加油！";
- $("recordBattles").innerHTML=save.battles.length?save.battles.map(b=>`<div>${b.d}　${b.win?"🎉 勝利":"💪 惜敗"}　答對 ${b.right} 題／共 ${b.rounds} 回合${b.rounds?`（${Math.round(b.right/b.rounds*100)}%）`:""}${b.mode?"・"+b.mode:""}</div>`).join(""):"還沒有對戰紀錄";
- document.querySelectorAll("[data-audio]").forEach(btn=>btn.onclick=()=>speak(window.LUAN_WORDS.find(x=>x.b===btn.dataset.audio)));
+ $("recordBattles").innerHTML=save.battles.length?save.battles.map(b=>`<div>${b.d}　${b.win?"🎉 勝利":"💪 惜敗"}　答對 ${b.right} 題／共 ${b.rounds} 回合${b.rounds?`（${Math.round(b.right/b.rounds*100)}%）`:""}${b.mode?"・"+b.mode:""}${b.range?"・"+b.range:""}</div>`).join(""):"還沒有對戰紀錄";
+ document.querySelectorAll("[data-audio]").forEach(btn=>btn.onclick=()=>{
+  const [g,t,b,z]=btn.dataset.audio.split("|");speak(bankWord(g,t,b,z),g)});
 }
 $("recordBtn").onclick=()=>{renderRecord();show("scrRecord")};
 $("boardBtn").onclick=()=>openBoard("local");
@@ -720,7 +822,9 @@ $("bgLayer").style.backgroundImage=`linear-gradient(rgba(253,246,227,.10),rgba(2
 /* ===== two-player (local + online) ===== */
 function qLabel(o){return currentQ.type==="bu2zh"?o.z:o.b}
 function wordRef(w){return{b:w.b,z:w.z}}
-function wordFromRef(r){return window.LUAN_WORDS.find(w=>w.b===r.b&&w.z===r.z)||window.LUAN_WORDS.find(w=>w.b===r.b)||{b:r.b,z:r.z}}
+function wordFromRef(r){const bank=G?G.bank:bankOf(selGroup,selType);
+ return bank.find(w=>w.b===r.b&&w.z===r.z)||bank.find(w=>w.b===r.b)||{b:r.b,z:r.z}}
+let guestPending=[];
 let qDeadlineTimer=null;
 function setQDeadline(ms){
  clearTimeout(qDeadlineTimer);
@@ -756,7 +860,7 @@ function answerLocal(side,i){
  G.answers[side]={i,t,correct};
  markAnswerUI(side,i,correct);tone(correct?880:220,.18);
  if(side==="p"){recordWord(currentQ.word,correct,currentQ.type);G.times.push(t);
-  if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b))G.wrong.push(currentQ.word);}
+  if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b&&w.z===currentQ.word.z))G.wrong.push(currentQ.word);}
  afterAnswer2P();
 }
 function answerOnlineHost(i){
@@ -764,7 +868,7 @@ function answerOnlineHost(i){
  const t=(performance.now()-qStart)/1000;
  const correct=currentQ.opts[i]===currentQ.word;
  G.answers.p={i,t,correct};recordWord(currentQ.word,correct,currentQ.type);G.times.push(t);
- if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b))G.wrong.push(currentQ.word);
+ if(!correct&&!G.wrong.find(w=>w.b===currentQ.word.b&&w.z===currentQ.word.z))G.wrong.push(currentQ.word);
  document.querySelectorAll("#opts .opt").forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add(correct?"right":"wrong","picked")});
  tone(correct?880:220,.18);afterAnswer2P();
 }
@@ -909,11 +1013,10 @@ function defensePhase2P(attacker,canDefend,power,skillId){
  G.phase="defend";
  const defName=(defender==="p"?G.pName:G.aName).split("・")[0];
  if(G.mode==="online"&&defender==="a"){
-  const pool=window.LUAN_WORDS.filter(w=>w.a&&!(G.wrongQueue||[]).find(q=>q.word.b===w.b));
-  const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
+  const rq=rescueQuestion();
   G.pendingThrow={attacker,power,skillId};
   $("opts").style.display="none";$("qbox").textContent=`等 ${defName} 防禦救援…`;
-  netSend({t:"defense",word:wordRef(word),opts:opts.map(wordRef)});
+  netSend({t:"defense",word:wordRef(rq.word),opts:rq.opts.map(wordRef),listen:rq.listen});
   later(()=>{if(G.pendingThrow){const pt=G.pendingThrow;G.pendingThrow=null;throwPhase2P(pt.attacker,pt.power,pt.skillId,0)}},9000);
   return;
  }
@@ -921,10 +1024,8 @@ function defensePhase2P(attacker,canDefend,power,skillId){
 }
 function rescueUI2P(defender,onDone){
  const defName=(defender==="p"?G.pName:G.aName).split("・")[0];
- const pool=window.LUAN_WORDS.filter(w=>w.a&&!(G.wrongQueue||[]).find(q=>q.word.b===w.b));
- const word=rnd(pool);const opts=shuffle([word,...shuffle(pool.filter(w=>w.b!==word.b)).slice(0,3)]);
- $("qbox").innerHTML=`🛡 ${defName} 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
- speak(word);$("replay2").onclick=()=>speak(word);
+ const rq=rescueQuestion();const word=rq.word,opts=rq.opts;
+ rescuePrompt(rq,defName+" ");
  if(G.mode==="local"){
   $("opts").className="duoOpts";$("opts").style.display="grid";
   const rside=s=>{const isDef=s===defender;
@@ -980,7 +1081,7 @@ function endBattle2P(){
   if(myWin)save.wins++;else save.losses++;}
  save.battles.unshift({d:new Date().toLocaleDateString("zh-TW"),win:G.mode==="online"?myWin:pWin,
   right:G.mode==="online"&&net.role==="guest"?G.aCorrect:G.pCorrect,rounds:G.round,
-  mode:G.mode==="local"?"同機雙人":"線上連線"});
+  mode:G.mode==="local"?"同機雙人":"線上連線",range:rangeLabel(G.group,G.type)});
  save.battles=save.battles.slice(0,20);
  const myCorrect=G.mode==="online"&&net.role==="guest"?G.aCorrect:G.pCorrect;
  const earned2=awardPoints(G.mode==="online"?myWin:pWin,myCorrect,G.mode);persist();
@@ -992,8 +1093,8 @@ function endBattle2P(){
  答對：${pN} ${G.pCorrect} 題、${aN} ${G.aCorrect} 題　你的平均搶答 ${avg} 秒<br>
  ⭐ 本場集點 +${earned2.pts} 點　目前共 ${save.points} 點<br>
  <small>${G.mode==="local"?"同機雙人不計段位，學習紀錄與集點只記玩家1":"線上連線不計段位，學習紀錄與集點各記各的"}</small>`;
- $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
- document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
+ $("review").innerHTML=G.seen.map((w,i)=>`<div>${G.wrong.find(x=>x.b===w.b&&x.z===w.z)?"❌":"✅"} <b>${w.b}</b>　${w.z}${w.e?` <small>（${w.e}）</small>`:""} ${hasAudio(w)?`<button data-i="${i}">🔊</button>`:""}</div>`).join("");
+ document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen[+b.dataset.i]));
  recordLeaderboard();show("scrEnd");tone(pWin?1046:330,.4);
  if(G.mode==="online"&&net.role==="host")netSend({t:"end",pHp:G.pHp,aHp:G.aHp,pCorrect:G.pCorrect,aCorrect:G.aCorrect,seen:G.seen.map(wordRef),round:G.round});
 }
@@ -1045,7 +1146,7 @@ $("createRoomBtn").onclick=()=>{
     if(net.occupied&&tries<5){tries++;try{net.client.end(true)}catch(e){}net=null;tryCreate();return}
     net.probing=false;
     $("roomCode").textContent=code;
-    $("netStatus").textContent="把房號告訴朋友，等朋友加入就會自動開始！";
+    $("netStatus").textContent=`本場範圍：${rangeLabel(selGroup,selType)}。把房號告訴朋友，等朋友加入就會自動開始！`;
    },1500);
   });
  })();
@@ -1065,9 +1166,9 @@ $("joinRoomBtn").onclick=()=>{
 function hostStartOnlineBattle(){
  const skillsP=drawSkills(),skillsA=drawSkills();
  netSend({t:"start",hostMon:save.mon,guestMon:net.peerMon,hostName:myNick(),guestName:net.peerName,
-  hp:hpMax,skillsP,skillsA});
+  hp:hpMax,skillsP,skillsA,group:selGroup,type:selType});
  startBattle({mode:"online",hostMon:save.mon,guestMon:net.peerMon,hostName:myNick(),guestName:net.peerName,
-  skillsP,skillsA});
+  skillsP,skillsA,group:selGroup,type:selType});
 }
 function onNetMessage(msg){
  if(!net)return;
@@ -1100,10 +1201,11 @@ function onNetMessage(msg){
   if(msg.t==="full"){$("netStatus").textContent="這個房間已經有人了，換個房號試試"}
   else if(msg.t==="start"){
    if(net.helloTimer)clearInterval(net.helloTimer);
+   if(msg.group&&bankOf(msg.group,msg.type)){selGroup=msg.group;selType=msg.type;persist();renderHome()}
    startBattle({mode:"online",hostMon:msg.hostMon,guestMon:msg.guestMon,hostName:msg.hostName,
-    guestName:msg.guestName,hp:msg.hp,skillsP:msg.skillsP,skillsA:msg.skillsA});
+    guestName:msg.guestName,hp:msg.hp,skillsP:msg.skillsP,skillsA:msg.skillsA,group:msg.group,type:msg.type});
   }
-  else if(msg.t==="q")guestRenderQ(msg);
+  else if(msg.t==="q"){if(G&&!alphaReady(G.group))guestPending.push(msg);else guestRenderQ(msg)}
   else if(msg.t==="qresult")guestQResult(msg);
   else if(msg.t==="wait"){$("banner").textContent=msg.banner;if(msg.wind)showWind(msg.wind);
    $("opts").style.display="none";$("qbox").textContent="等對方集氣…"}
@@ -1113,7 +1215,7 @@ function onNetMessage(msg){
    chargePhase2P("a",(power,skillId)=>{netSend({t:"charge",power,skillId});
     $("qbox").textContent="已投擲，等結果…"});
   }
-  else if(msg.t==="defense")guestDefense(msg);
+  else if(msg.t==="defense"){if(G&&!alphaReady(G.group))guestPending.push(msg);else guestDefense(msg)}
   else if(msg.t==="hp"&&G){G.pHp=msg.pHp;G.aHp=msg.aHp;updateHp()}
   else if(msg.t==="throw")guestThrow(msg);
   else if(msg.t==="end")guestEnd(msg);
@@ -1124,13 +1226,13 @@ function guestRenderQ(msg){
  G.round=msg.round;G.phase="q";G.answers={p:null,a:null};answered=false;
  const word=wordFromRef(msg.word);
  currentQ={word,type:msg.type,opts:msg.opts.map(wordFromRef)};
- if(!G.seen.find(w=>w.b===word.b))G.seen.push(word);
+ if(!G.seen.find(w=>w.b===word.b&&w.z===word.z))G.seen.push(word);
  $("chargeWrap").style.display="none";$("opts").className="";$("opts").style.display="grid";
- $("banner").textContent=`第 ${G.round} 回合：搶答！最快答對的攻擊`;
+ $("banner").textContent=`第 ${G.round} 回合（${rangeLabel(G.group,G.type)}）：搶答！最快答對的攻擊`;
  const q=$("qbox");
  if(msg.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
   $("replay").onclick=()=>speak(word);}
- else if(msg.type==="zh2bu")q.textContent=`「${word.z}」的巒群布農語是？`;
+ else if(msg.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}布農語是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${qLabel(o)}</button>`).join("");
  document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),200*(i+1));
@@ -1157,8 +1259,7 @@ function guestQResult(msg){
 function guestDefense(msg){
  G.phase="defend";
  const word=wordFromRef(msg.word),opts=msg.opts.map(wordFromRef);
- $("qbox").innerHTML=`🛡 防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
- speak(word);$("replay2").onclick=()=>speak(word);
+ rescuePrompt({word,opts,listen:msg.listen!==false&&hasAudio(word)},"");
  if(G.mode==="local"){
   $("opts").className="duoOpts";$("opts").style.display="grid";
   const rside=s=>{const isDef=s===defender;
@@ -1200,7 +1301,7 @@ function guestEnd(msg){
  G.pHp=msg.pHp;G.aHp=msg.aHp;G.pCorrect=msg.pCorrect;G.aCorrect=msg.aCorrect;G.round=msg.round;
  G.seen=msg.seen.map(wordFromRef);updateHp();endBattle2P();
 }
-window.MVB={get G(){return G},get net(){return net},get save(){return save},get Q(){return currentQ}};
+window.MVB={get G(){return G},get net(){return net},get save(){return save},get Q(){return currentQ},get sel(){return{group:selGroup,type:selType,mode}},startBattle,renderHome,renderRecord,bankOf,hasAudio,rescueQuestion};
 renderHome();
 
 /* ===== 小妖怪商店 ===== */

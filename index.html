@@ -254,10 +254,10 @@ const BUNUN5 = ["巒群布農語","丹群布農語","卡群布農語","卓群布
 const SIX = ["賽考利克泰雅語", ...BUNUN5];
 const ALL26 = [...BUNUN5,"賽考利克泰雅語","澤敖利泰雅語","汶水泰雅語","萬大泰雅語","四季泰雅語","宜蘭澤敖利泰雅語","德固達雅賽德克語","都達賽德克語","德鹿谷賽德克語","太魯閣語","東排灣語","北排灣語","中排灣語","南排灣語","南勢阿美語","秀姑巒阿美語","海岸阿美語","馬蘭阿美語","恆春阿美語","賽夏語","邵語"];
 const GAMES = [
-  { title:"小妖怪單字對戰", url:"https://chiasan3-niun.github.io/niun-games-home/monster-battle/", img:"screenshots/monster.svg",
-    dialects:["巒群布農語"], practice:["單字","聽力"],
-    how:"選一隻小妖怪上場對戰！搶答最快的人攻擊，看山風集氣投擲；答對但慢一點，還能聽發音防禦救援。可以單人打 AI、同機雙人、線上連線對打，集點買新角色，段位越高出現越稀有的怪獸。",
-    practiceText:"文本來自族語E樂園學習詞表，巒群布農語先行，1,046 個單字，100 詞有發音。可以練單字認讀、聽力辨認和反應速度，答錯的詞延遲再出現複習，學習紀錄和排行榜都幫你記好。" },
+  { title:"怪獸搶答大戰", url:"https://chiasan3-niun.github.io/niun-games-home/monster-battle/", img:"screenshots/monster.svg",
+    dialects:[...BUNUN5], practice:["單字","聽力","單詞競賽"],
+    how:"先選玩法（單人打 AI、同機雙人、線上連線），再選題目範圍（布農哪一群＋單詞競賽／12階教材／族語認證／字母篇），選一隻小妖怪上場對戰！搶答最快的人攻擊，看山風集氣投擲；答對但慢一點，還能防禦救援。集點買新角色，段位越高出現越稀有的怪獸。",
+    practiceText:"布農族五群分開出題，各用自己群的詞和發音。單詞競賽五群各 1,094 詞、字母篇五群共 487 詞；12階教材（2,499 詞）和族語認證（563 詞）目前只有巒群建置完成，其他群尚未建置、不拿巒群代替。共 9,019 題、1,012 題有發音，答錯的詞延遲再出現複習，學習紀錄依群別和內容分開記。" },
   { title:"情報空戰", url:"https://chiasan3-niun.github.io/intel-air-battle/", img:"screenshots/intel.jpg",
     dialects:[...ALL26,"英文"], practice:["聽力","句型","單字"],
     how:"開飛機打敵機，同時接情報！題目先出現，答案補給包一個一個飄下來，飛過去接對的。沒接到還有第二輪，答錯的題目會再出現，練到精熟為止，還能升級飛機、賺金幣。",
@@ -360,17 +360,18 @@ function matches(g, kw, dialect, practice){
   return true;
 }
 
-/* 排序規則：第一排最新遊戲（小妖怪單字對戰、情報空戰）固定置頂；
+/* 排序規則：第一排最新遊戲（怪獸搶答大戰、情報空戰）固定置頂；
    其餘依真實點擊數由多到少（全網域統計優先，尚無資料時用這台裝置的點擊紀錄），
    沒有點擊的遊戲排後面。星星只在有足夠真實點擊資料時才顯示，不造假。 */
-const PINNED = ["小妖怪單字對戰","情報空戰"];
+const PINNED = ["怪獸搶答大戰","情報空戰"];
 let clickCounts = {};
 try { clickCounts = JSON.parse(localStorage.getItem("niun-home-clicks") || "{}"); } catch(e){}
+if(clickCounts["小妖怪單字對戰"]){ clickCounts["怪獸搶答大戰"]=(clickCounts["怪獸搶答大戰"]||0)+clickCounts["小妖怪單字對戰"]; delete clickCounts["小妖怪單字對戰"]; }
 const SB_URL = "https://hssizjmyyrvduzqotkhl.supabase.co";
 const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhzc2l6am15eXJ2ZHV6cW90a2hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3OTA4NDYsImV4cCI6MjExMzM2Njg0Nn0.UiDSDF8GrnmA-R-VK9gEbCRhDi0ZaBrnpYn0_6-KX5U";
 fetch(SB_URL + "/rest/v1/game_clicks?select=game", {headers:{apikey:SB_KEY, Authorization:"Bearer "+SB_KEY}})
   .then(r => r.ok ? r.json() : Promise.reject())
-  .then(rows => { const c={}; rows.forEach(x=>c[x.game]=(c[x.game]||0)+1); clickCounts=c; render(); })
+  .then(rows => { const c={}; rows.forEach(x=>{const k=x.game==="小妖怪單字對戰"?"怪獸搶答大戰":x.game; c[k]=(c[k]||0)+1;}); clickCounts=c; render(); })
   .catch(()=>{});
 function recordClick(title){
   clickCounts[title] = (clickCounts[title]||0) + 1;
