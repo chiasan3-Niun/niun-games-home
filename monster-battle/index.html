@@ -70,7 +70,12 @@ button{font-family:inherit;cursor:pointer}
 input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;border-radius:12px;border:2px solid #8a6b45;background:#fffdf4;width:170px;text-align:center}
 #netStatus{text-align:center;font-weight:900;font-size:19px;min-height:1.5em;color:#7a3b06}
 #roomCode{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center;color:#b3540e}
-.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-height:38vh;overflow-y:auto;padding:4px}
+.shopGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mon.locked{opacity:.75}.mon .price{color:#b87700}.mon .tierTag{display:inline-block;background:#ffe3a3;border-radius:8px;padding:0 6px;font-size:12px}
+#shopDlg{position:fixed;inset:0;background:rgba(60,40,10,.45);display:none;align-items:center;justify-content:center;z-index:50}
+#shopDlgCard{background:#fffdf4;border-radius:20px;padding:22px;text-align:center;max-width:88vw;width:360px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#shopDlgCard img{max-height:22vh}
 .mon{border:3px solid #d9c39a;border-radius:16px;background:#fff;padding:6px;text-align:center;font-weight:900;font-size:15px}
 .mon img{width:100%;max-height:15vh;object-fit:contain}
 .mon.sel{border-color:#e56b1f;background:#fff0d6}
@@ -96,7 +101,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 .small{font-size:13px;color:#6b5a45;text-align:center;line-height:1.6}
 #review{text-align:left;font-size:17px;line-height:1.9}
 #review button{font-size:15px;border-radius:8px;border:2px solid #8a6b45;background:#fff;padding:2px 10px}
-@media(max-width:640px){.mgrid{grid-template-columns:repeat(4,1fr)}.fighter{width:38vw}#scene{flex-basis:46%}.opt{min-height:60px;padding:12px 6px}
+@media(max-width:640px){.mgrid,.shopGrid{grid-template-columns:repeat(3,1fr)}.fighter{width:38vw}#scene{flex-basis:46%}.opt{min-height:60px;padding:12px 6px}
 header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;height:36px}
 .mon img{max-height:9vh}.mon{font-size:13px}.chip{font-size:15px;padding:8px 12px}.big{font-size:20px;padding:12px 24px}
  .card{padding:10px}.sideOpts .opt{font-size:15px;min-height:52px}
@@ -116,7 +121,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 
 <section class="screen on" id="scrHome"><div class="card">
 <div style="text-align:center;font-size:clamp(22px,4vw,34px);font-weight:900">選你的小妖怪上場！</div>
-<div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div>
+<div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div><div id="pointsLine" style="text-align:center;font-weight:900;color:#b87700"></div>
 <div class="row" id="modeRow"></div>
 <div class="mgrid" id="mgrid"></div>
 <div id="p2Pick" style="display:none"><div style="text-align:center;font-weight:900;margin:8px 0 4px">玩家 2 選小妖怪（右邊）</div><div class="mgrid" id="mgrid2"></div></div>
@@ -130,7 +135,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 </div>
 <div class="row" id="diffRow"></div>
 <div class="row" id="hpRow"></div>
-<div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="boardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
+<div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="shopBtn" style="background:linear-gradient(#ffd6e8,#f28bb4)">🛒 小妖怪商店</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="boardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
 <div class="small">試玩版：巒群布農語（Takbanuaz）先行，之後擴充 26 種方言別。<br>
 單字來源：2022 學習詞表巒群布農語／族語 E 樂園（klokah），內容由財團法人原住民族語言研究發展基金會製作，以創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
 </div></section>
@@ -176,12 +181,21 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <div class="small">分數＝勝場×100＋學會單字×10＋已學單字。暱稱填一次就好，之後每場結束自動記錄；勾選同意才會上傳全網域。</div>
 <div id="lbBody" style="font-size:17px;line-height:1.9;margin-top:8px"></div>
 </div></section>
+<section class="screen" id="scrShop"><div class="card">
+<div style="text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900">🛒 小妖怪商店</div>
+<div id="shopPoints" style="text-align:center;font-weight:900;color:#b87700;font-size:19px"></div>
+<div class="small" style="text-align:center">集點：勝利 +50、惜敗 +15、答對每題 +5（第 11 題起 +2）、學會新單字每字 +20。段位越高，越稀有的小妖怪會出現，也能買更高級的角色！</div>
+<div class="row" id="shopFilter"></div>
+<div class="shopGrid" id="shopGrid"></div>
+<div class="row"><button class="big" id="shopBackBtn">🏠 回首頁</button></div>
+</div></section>
 </div>
+<div id="shopDlg"><div id="shopDlgCard"></div></div>
 <script src="bg.js"></script><script src="data.js"></script><script src="monsters.js"></script><script src="mqtt.min.js"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
-const MONSTERS=[["小角怪","角角彈","horn"],["恐龍怪","恐龍蛋","egg"],["觸角怪","泡泡彈","bubble"],["三眼怪","眼球彈","eye"],["小飛龍","龍息火球","flame"],["捲角羊","羊毛彈","wool"],["獨角怪","星星彈","star"],["綠芽怪","葉子彈","leaf"],["小妖怪9","彈彈球","orb"],["小妖怪10","彈彈球","acorn"],["小妖怪11","彈彈球","drop"],["小妖怪12","彈彈球","berry"]];
+const MONSTERS=window.MONSTER_META;
 const PROJ_SVG={
 horn:'<svg viewBox="0 0 100 100"><path d="M78 8 Q40 30 22 78 Q18 92 32 88 Q66 72 84 22 Q88 8 78 8Z" fill="#f2d492" stroke="#b98a3e" stroke-width="4"/><path d="M66 30 Q44 48 34 72" fill="none" stroke="#d9ae5f" stroke-width="6" stroke-linecap="round"/></svg>',
 egg:'<svg viewBox="0 0 100 100"><ellipse cx="50" cy="54" rx="34" ry="42" fill="#fdf3d8" stroke="#c9a35c" stroke-width="4"/><circle cx="38" cy="42" r="8" fill="#f0a35e" opacity=".8"/><circle cx="62" cy="64" r="10" fill="#e58e8e" opacity=".8"/><circle cx="58" cy="34" r="6" fill="#8fc1a0" opacity=".8"/></svg>',
@@ -202,6 +216,28 @@ let save=Object.assign({rank:0,streak:0,wins:0,losses:0,mon:0,music:true,sfx:tru
 if(!save.words)save.words={};if(!save.battles)save.battles=[];
 if(!save.qtypes)save.qtypes={};if(!save.days)save.days=[];
 if(save.bestAnsStreak==null)save.bestAnsStreak=0;if(save.curAnsStreak==null)save.curAnsStreak=0;
+/* ===== 段位分級怪獸 + 集點商店 =====
+   80 隻分 8 級（每級 10 隻）：級別越高越稀有，段位到了才會在對戰出現、才能購買 */
+const TIER_NAMES=["見習","新秀","熟練","高手","精英","大師","傳說","神話"];
+const TIER_RANK=[0,3,6,9,12,15,18,21]; /* 需要的段位 index：Z,W,T,Q,N,K,H,E */
+const TIER_PRICE=[60,120,220,360,550,800,1150,1600];
+const monTier=i=>Math.min(7,Math.floor(i/10));
+const monPrice=i=>i<8?0:TIER_PRICE[monTier(i)]+(i%10)*10;
+const tierLabel=i=>TIER_NAMES[monTier(i)]+"級";
+const playerTier=()=>{let t=0;TIER_RANK.forEach((r,i)=>{if(save.rank>=r)t=i});return t};
+if(!Array.isArray(save.owned))save.owned=[0,1,2,3,4,5,6,7];
+if(save.points==null){ /* 舊存檔遷移：過去的勝場與學習都算集點 */
+ const rs0=Object.values(save.words);
+ save.points=save.wins*50+save.losses*15+rs0.filter(r=>r.right>=3&&r.right>r.wrong).length*20+rs0.length*2;
+ save.pointsMigrated=true;persist()}
+if(!save.owned.includes(save.mon))save.mon=save.owned[0]||0;
+function awardPoints(win,correct,mode){
+ let pts=(win?50:15)+Math.min(correct,10)*5+Math.max(0,correct-10)*2;
+ const newMastered=G?G.seen.filter(w=>{const r=save.words[w.b];return r&&r.right>=3&&r.right>r.wrong&&!G.masteredBefore.has(w.b)}).length:0;
+ pts+=newMastered*20;
+ save.points+=pts;persist();
+ return{pts,newMastered};
+}
 function recordWord(w,ok,type){const r=save.words[w.b]||(save.words[w.b]={z:w.z,seen:0,right:0,wrong:0,last:0});
  r.z=w.z;r.seen++;if(ok)r.right++;else r.wrong++;r.last=Date.now();
  if(type){const q=save.qtypes[type]||(save.qtypes[type]={seen:0,right:0});q.seen++;if(ok)q.right++}
@@ -233,9 +269,10 @@ function duck(){if(bgmGain)bgmGain.gain.value=.008;setTimeout(()=>{if(bgmGain)bg
 function speak(w){if(!w||!w.a)return;duck();const a=new Audio("data:audio/mpeg;base64,"+w.a);a.play().catch(()=>{})}
 /* home */
 function renderHome(){
- $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
+ $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級（${TIER_NAMES[playerTier()]}級怪獸出沒中）　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
+ $("pointsLine").textContent=`⭐ 集點 ${save.points} 點　已擁有小妖怪 ${save.owned.length} / ${MONSTERS.length} 隻`;
  const rs=recordSummary();$("homeRecord").textContent=rs.seen?`📚 已學 ${rs.seen} / ${window.LUAN_WORDS.length} 字（${Math.round(rs.seen/window.LUAN_WORDS.length*100)}%）・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
- $("mgrid").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${projIcon(i)}${m[1]}</small></button>`).join("");
+ $("mgrid").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}</small></button>`}).join("");
  document.querySelectorAll("#mgrid .mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
  $("modeRow").innerHTML=[["ai","🤖 單人打 AI"],["local","👥 同機雙人"],["online","🌐 線上連線"]].map(m=>`<button class="chip ${mode===m[0]?'sel':''}" data-mode="${m[0]}">${m[1]}</button>`).join("");
  document.querySelectorAll("#modeRow .chip").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderHome();tone(660)});
@@ -245,7 +282,8 @@ function renderHome(){
  $("startBtn").style.display=mode==="online"?"none":"";
  $("startBtn").textContent=mode==="local"?"⚔️ 雙人開始對戰":"⚔️ 開始對戰";
  if(mode==="local"){
-  $("mgrid2").innerHTML=MONSTERS.slice(0,8).map((m,i)=>`<button class="mon ${p2mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><small>${projIcon(i)}${m[1]}</small></button>`).join("");
+  if(!save.owned.includes(p2mon))p2mon=save.owned.find(i=>i!==save.mon)??save.owned[0];
+  $("mgrid2").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${p2mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}</small></button>`}).join("");
   document.querySelectorAll("#mgrid2 .mon").forEach(b=>b.onclick=()=>{p2mon=+b.dataset.i;renderHome();tone(760)});
  }
  $("diffRow").innerHTML=DIFFS.map((d,i)=>`<button class="chip ${diff===i?'sel':''}" data-i="${i}">AI：${d[0]}</button>`).join("");
@@ -262,8 +300,11 @@ function startBattle(opts){
  opts=opts||{};clearTimers();paused=false;
  const battleMode=opts.mode||mode;
  let pMon=save.mon,aMon,pName,aName;
- if(battleMode==="ai"){aMon=rnd(MONSTERS.map((_,i)=>i).filter(i=>i!==save.mon));
-   pName=MONSTERS[pMon][0];aName="AI "+MONSTERS[aMon][0];}
+ if(battleMode==="ai"){const maxTier=Math.min(7,playerTier()+1);
+   const pool=MONSTERS.map((_,i)=>i).filter(i=>i!==save.mon&&monTier(i)<=maxTier);
+   const weighted=pool.flatMap(i=>Array(monTier(i)===maxTier?3:1).fill(i));
+   aMon=rnd(weighted);
+   pName=MONSTERS[pMon][0];aName="AI "+MONSTERS[aMon][0]+"・"+tierLabel(aMon);}
  else if(battleMode==="local"){aMon=p2mon;pName="玩家1・"+MONSTERS[pMon][0];aName="玩家2・"+MONSTERS[aMon][0];}
  else{ /* online: left=host, right=guest on both screens */
    pMon=opts.hostMon;aMon=opts.guestMon;pName=opts.hostName+"・"+MONSTERS[pMon][0];aName=opts.guestName+"・"+MONSTERS[aMon][0];
@@ -271,7 +312,8 @@ function startBattle(opts){
  G={mode:battleMode,pHp:hpMax,aHp:hpMax,round:0,pMon,aiMon:aMon,pName,aName,
     skills:opts.skillsP||drawSkills(),skills2:opts.skillsA||drawSkills(),
     activeSkill:null,usedZh:new Set(),wrongQueue:[],seen:[],wrong:[],pCorrect:0,aCorrect:0,times:[],best:0,phase:"q",
-    answers:{p:null,a:null},attacker:null,canDefend:false,wind:null,chargePower:null,defense:0};
+    answers:{p:null,a:null},attacker:null,canDefend:false,wind:null,chargePower:null,defense:0,
+    masteredBefore:new Set(Object.keys(save.words).filter(b=>wordState(save.words[b])==="mastered"))};
  $("pImg").src=window.MONSTER_IMGS[pMon];
  $("aImg").src=window.MONSTER_IMGS[aMon];
  $("pName").textContent=pName;$("aName").textContent=aName;
@@ -502,12 +544,14 @@ function endBattle(){
  if(win){save.wins++;save.streak++;if(save.streak>=3&&save.rank<RANKS.length-1){save.rank++;save.streak=0}}
  else{save.losses++;save.streak=0}
  save.battles.unshift({d:new Date().toLocaleDateString("zh-TW"),win,right:G.pCorrect,rounds:G.round});
- save.battles=save.battles.slice(0,20);persist();
+ save.battles=save.battles.slice(0,20);
+ const earned=awardPoints(win,G.pCorrect,"ai");persist();
  $("endTitle").textContent=win?"🎉 勝利！小妖怪贏了":"💪 惜敗，再練一次！";
  const avg=G.times.length?(G.times.reduce((a,b)=>a+b,0)/G.times.length).toFixed(1):"-";
  $("endStats").innerHTML=`剩餘 HP：你 ${Math.max(0,G.pHp)} vs AI ${Math.max(0,G.aHp)}<br>
  答對：你 ${G.pCorrect} 題、AI ${G.aCorrect} 題　平均搶答 ${avg} 秒　最高單擊 ${G.best}<br>
- 段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
+ 段位 ${RANKS[save.rank]} 級　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗<br>
+ ⭐ 本場集點 +${earned.pts} 點${earned.newMastered?`（學會 ${earned.newMastered} 個新單字）`:""}　目前共 ${save.points} 點`;
  $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
  document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
  recordLeaderboard();show("scrEnd");tone(win?1046:330,.4);
@@ -542,7 +586,7 @@ const escHtml=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 function lbSnapshot(){
  const rs=recordSummary();
  return{nickname:save.nickname||"我（這台裝置）",rank:RANKS[Math.min(save.rank,RANKS.length-1)],
-  wins:save.wins,mastered:rs.mastered,learned:rs.seen,rate:rs.rate,
+  wins:save.wins,mastered:rs.mastered,learned:rs.seen,rate:rs.rate,points:save.points,owned:save.owned.length,
   score:save.wins*100+rs.mastered*10+rs.seen,date:new Date().toLocaleDateString("zh-TW")};
 }
 function recordLeaderboard(){
@@ -574,7 +618,7 @@ function lbRowsHtml(rows){
  const medal=i=>i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
  return rows.map((r,i)=>`<div class="lbrow${save.nickname&&r.nickname===save.nickname?" me":""}">
   <div class="rk">${medal(i)}</div>
-  <div class="nm">${escHtml(r.nickname)}<small>段位 ${escHtml(r.rank||"Z")} 級・勝場 ${r.wins}・學會 ${r.mastered} 字・已學 ${r.learned} 字・答對率 ${r.rate}%${r.date?"・"+escHtml(r.date):""}</small></div>
+  <div class="nm">${escHtml(r.nickname)}<small>段位 ${escHtml(r.rank||"Z")} 級・勝場 ${r.wins}・學會 ${r.mastered} 字・已學 ${r.learned} 字・答對率 ${r.rate}%${r.points!=null?"・⭐"+r.points+" 點・妖怪 "+(r.owned||8)+" 隻":""}${r.date?"・"+escHtml(r.date):""}</small></div>
   <div class="sc">${r.score} 分</div></div>`).join("");
 }
 function renderBoard(){
@@ -799,9 +843,9 @@ function duoChargePhase(side,onDone){
   const name=(s==="p"?G.pName:G.aName).split("・")[0];
   const key=s==="p"?"A":"L";
   return `<div class="chargeSide ${isAtk?"active":"idle"}" id="cs-${s}">
-   <div class="sideTag ${s==="p"?"p1":"p2"}">${isAtk?"⚔️":"🔒"} ${s==="p"?"👈 玩家1":"玩家2 👉"}${name===("玩家"+(s==="p"?"1":"2"))?"":"・"+name}${isAtk?" 攻擊":" 等待"}</div>
+   <div class="sideTag ${s==="p"?"p1":"p2"}">${s==="p"?"👈 玩家1":"玩家2 👉"}・${name}</div>
    <div class="cbar"><div class="cfill" id="cf-${s}"></div><div class="cref"></div></div>
-   <button class="throwSide" id="tb-${s}" ${isAtk?"":"disabled"}>${isAtk?`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」（按住 ${key}）`:"🔒 等對方攻擊…（這邊不能按）"}</button>
+   <button class="throwSide" id="tb-${s}" ${isAtk?"":"disabled"}>${isAtk?`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」（按住 ${key}）`:"等對方攻擊…"}</button>
    <div class="sideSkills" id="sk-${s}"></div></div>`};
  $("duoCharge").innerHTML=panel("p")+panel("a");
  $("duoCharge").style.display="grid";
@@ -937,14 +981,17 @@ function endBattle2P(){
  save.battles.unshift({d:new Date().toLocaleDateString("zh-TW"),win:G.mode==="online"?myWin:pWin,
   right:G.mode==="online"&&net.role==="guest"?G.aCorrect:G.pCorrect,rounds:G.round,
   mode:G.mode==="local"?"同機雙人":"線上連線"});
- save.battles=save.battles.slice(0,20);persist();
+ save.battles=save.battles.slice(0,20);
+ const myCorrect=G.mode==="online"&&net.role==="guest"?G.aCorrect:G.pCorrect;
+ const earned2=awardPoints(G.mode==="online"?myWin:pWin,myCorrect,G.mode);persist();
  $("endTitle").textContent=G.mode==="local"
   ?`🎉 ${pWin?pN:aN} 勝利！`
   :(myWin?"🎉 勝利！你贏了":"💪 惜敗，再練一次！");
  const avg=G.times.length?(G.times.reduce((a,b)=>a+b,0)/G.times.length).toFixed(1):"-";
  $("endStats").innerHTML=`剩餘 HP：${pN} ${Math.max(0,G.pHp)} vs ${aN} ${Math.max(0,G.aHp)}<br>
  答對：${pN} ${G.pCorrect} 題、${aN} ${G.aCorrect} 題　你的平均搶答 ${avg} 秒<br>
- <small>${G.mode==="local"?"同機雙人不計段位，學習紀錄只記玩家1":"線上連線不計段位，學習紀錄各記各的"}</small>`;
+ ⭐ 本場集點 +${earned2.pts} 點　目前共 ${save.points} 點<br>
+ <small>${G.mode==="local"?"同機雙人不計段位，學習紀錄與集點只記玩家1":"線上連線不計段位，學習紀錄與集點各記各的"}</small>`;
  $("review").innerHTML=G.seen.map(w=>`<div>${G.wrong.find(x=>x.b===w.b)?"❌":"✅"} <b>${w.b}</b>　${w.z} ${w.a?`<button data-b="${w.b}">🔊</button>`:""}</div>`).join("");
  document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen.find(w=>w.b===b.dataset.b)));
  recordLeaderboard();show("scrEnd");tone(pWin?1046:330,.4);
@@ -1155,4 +1202,49 @@ function guestEnd(msg){
 }
 window.MVB={get G(){return G},get net(){return net},get save(){return save},get Q(){return currentQ}};
 renderHome();
+
+/* ===== 小妖怪商店 ===== */
+let shopFilter="全部";
+function renderShop(){
+ $("shopPoints").textContent=`⭐ 集點 ${save.points} 點　段位 ${RANKS[save.rank]} 級　已擁有 ${save.owned.length} / ${MONSTERS.length} 隻`;
+ const series=["全部",...new Set(MONSTERS.map(m=>m[3]))];
+ $("shopFilter").innerHTML=series.map(s=>`<button class="chip ${shopFilter===s?'sel':''}" data-s="${s}">${s}</button>`).join("");
+ document.querySelectorAll("#shopFilter .chip").forEach(b=>b.onclick=()=>{shopFilter=b.dataset.s;renderShop()});
+ $("shopGrid").innerHTML=MONSTERS.map((m,i)=>({m,i})).filter(x=>shopFilter==="全部"||x.m[3]===shopFilter).map(({m,i})=>{
+  const owned=save.owned.includes(i),rankOk=save.rank>=TIER_RANK[monTier(i)],price=monPrice(i);
+  const state=owned?(save.mon===i?"✅ 出場中":"已擁有，點我出場")
+    :!rankOk?`🔒 段位 ${RANKS[TIER_RANK[monTier(i)]]} 級解鎖`
+    :`⭐ ${price} 點購買`;
+  return `<button class="mon ${save.mon===i?'sel':''} ${owned?'':'locked'}" data-i="${i}">
+   <img src="${window.MONSTER_IMGS[i]}" loading="lazy">${m[0]}<br>
+   <span class="tierTag">${tierLabel(i)}・${m[3]}系</span><br>
+   <small>${projIcon(i)}${m[1]}</small><br>
+   <small class="price">${state}</small></button>`}).join("");
+ document.querySelectorAll("#shopGrid .mon").forEach(b=>b.onclick=()=>shopTap(+b.dataset.i));
+}
+function shopTap(i){
+ const m=MONSTERS[i];
+ if(save.owned.includes(i)){save.mon=i;persist();renderShop();tone(880);return}
+ const price=monPrice(i),needRank=TIER_RANK[monTier(i)];
+ const dlg=$("shopDlg"),card=$("shopDlgCard");
+ let msg,canBuy=false;
+ if(save.rank<needRank)msg=`🔒 ${m[0]} 是${tierLabel(i)}小妖怪，<br>段位到 ${RANKS[needRank]} 級才能購買。<br>（你現在 ${RANKS[save.rank]} 級，連勝 3 場晉一段）`;
+ else if(save.points<price)msg=`⭐ 集點不夠：${m[0]} 要 ${price} 點，<br>你現在有 ${save.points} 點，還差 ${price-save.points} 點。<br>多打幾場、學會新單字就能集點！`;
+ else{msg=`要用 ⭐ ${price} 點買下${tierLabel(i)}的「${m[0]}」嗎？<br>買了馬上出場！（目前 ${save.points} 點）`;canBuy=true}
+ card.innerHTML=`<img src="${window.MONSTER_IMGS[i]}">
+  <div style="font-size:24px;font-weight:900">${m[0]} <span class="tierTag">${tierLabel(i)}・${m[3]}系</span></div>
+  <div style="font-weight:800;margin:6px 0">${projIcon(i)}投擲招式：${m[1]}</div>
+  <div style="font-weight:800;line-height:1.7">${msg}</div>
+  <div class="row">${canBuy?`<button class="big" id="shopBuyYes">⭐ 買下來！</button>`:""}
+  <button class="big" id="shopBuyNo" style="background:linear-gradient(#e8e0d0,#cbbfa5)">${canBuy?"再想想":"知道了"}</button></div>`;
+ dlg.style.display="flex";
+ $("shopBuyNo").onclick=()=>{dlg.style.display="none"};
+ if(canBuy)$("shopBuyYes").onclick=()=>{
+   if(save.owned.includes(i)||save.points<price){dlg.style.display="none";renderShop();return}
+   save.points-=price;save.owned.push(i);save.mon=i;persist();
+   dlg.style.display="none";renderShop();tone(1046,.3);setTimeout(()=>tone(1318,.3),150);
+ };
+}
+$("shopBtn").onclick=()=>{renderShop();show("scrShop")};
+$("shopBackBtn").onclick=()=>{renderHome();show("scrHome")};
 </script></body></html>
