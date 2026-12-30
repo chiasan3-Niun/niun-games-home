@@ -148,7 +148,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 <div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button><button class="big" id="shopBtn" style="background:linear-gradient(#ffd6e8,#f28bb4)">🛒 小妖怪商店</button><button class="big" id="recordBtn" style="background:linear-gradient(#bfe3c0,#7fbf8a)">📚 學習紀錄</button><button class="big" id="boardBtn" style="background:linear-gradient(#ffe3a3,#ffb84d)">🏆 排行榜</button></div><div id="homeRecord" style="text-align:center;font-weight:800"></div>
 <div class="small">布農族五群分開出題，各用自己群的詞和發音，不混用。<br>
 單詞競賽來源：2022 學習詞表（族語 E 樂園 klokah）五群各 1,094 詞；字母篇來源：族語 E 樂園字母篇。內容由財團法人原住民族語言研究發展基金會製作，以創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。<br>
-12 階教材與族語認證目前只有巒群資料建置完成；其他群尚未建置，先不開放，不會拿巒群的詞代替。</div>
+12 階教材生詞與族語認證（句型篇國中／高中版）五群皆已建置，各用自己群的資料，不混用。資料來源：原住民族語E樂園（klokah.iformosa.com.tw/resource）由財團法人原住民族語言研究發展基金會製作，以創用CC 姓名標示-非商業性-相同方式分享 4.0國際授權釋出。</div>
 </div></section>
 
 <section class="screen" id="scrBattle">
@@ -202,7 +202,7 @@ header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;h
 </div></section>
 </div>
 <div id="shopDlg"><div id="shopDlgCard"></div></div>
-<script src="bg.js?v=20261231b"></script><script src="data.js?v=20261231b"></script><script src="monsters.js?v=20261231b"></script><script src="mqtt.min.js?v=20261231b"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
+<script src="bg.js?v=20261231c"></script><script src="data.js?v=20261231c"></script><script src="monsters.js?v=20261231c"></script><script src="mqtt.min.js?v=20261231c"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -252,7 +252,7 @@ const alphaLoading={};
 const alphaReady=g=>!!(window.ALPHA_AUDIO&&window.ALPHA_AUDIO[g]);
 function ensureAlpha(g){if(alphaReady(g))return Promise.resolve();
  if(alphaLoading[g])return alphaLoading[g];
- alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js?v=20261231b";
+ alphaLoading[g]=new Promise(res=>{const sc=document.createElement("script");sc.src="alpha-"+g+".js?v=20261231c";
   sc.onload=()=>res();sc.onerror=()=>res();document.head.appendChild(sc)});
  return alphaLoading[g]}
 /* ===== 段位分級怪獸 + 集點商店 =====
@@ -333,7 +333,7 @@ function renderHome(){
  document.querySelectorAll("#typeRow .chip:not(:disabled)").forEach(b=>b.onclick=()=>{selType=b.dataset.type;persist();renderHome();tone(760)});
  const curBank=bankOf(selGroup,selType),curAudio=curBank.filter(hasAudio).length;
  $("rangeInfo").innerHTML=`目前範圍：<b>${groupFull(selGroup)}・${typeName(selType)}</b>，共 ${fmt(curBank.length)} 題（🔊 ${fmt(curAudio)} 題有發音${curAudio<curBank.length?"，其餘是文字題":""}）`
-  +(selGroup!=="luan"?`<br><span style="color:#8a6b45">${groupName(selGroup)}的 12 階教材／族語認證資料尚未建置，先不開放，也不會拿巒群的詞來代替。</span>`:"");
+  ;
  $("step3Lab").textContent=mode==="online"?"③ 建立／加入房間開始對戰":"③ 開始對戰";
  const rs=recordSummary();
  const bankLearned=Object.values(save.words2).filter(r=>r.g===selGroup&&r.t===selType).length;
