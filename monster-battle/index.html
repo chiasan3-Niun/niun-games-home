@@ -138,12 +138,12 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 .sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
 
 /* 同機雙人快捷鍵提示：只佔答題區左右空位，不擋選項、不吃點擊 */
-.keyHint{display:none;position:absolute;top:50%;transform:translateY(-50%);width:78px;z-index:4;pointer-events:none;text-align:center;font-size:12px;font-weight:900;line-height:1.9;color:#6b4a1f;background:rgba(255,253,244,.72);border:2px dashed #d9c39a;border-radius:14px;padding:8px 2px}
+.keyHint{display:none;position:absolute;top:50%;transform:translateY(-50%);width:94px;z-index:4;pointer-events:none;text-align:center;font-size:12px;font-weight:900;line-height:1.9;color:#6b4a1f;background:rgba(255,253,244,.72);border:2px dashed #d9c39a;border-radius:14px;padding:8px 2px}
 .keyHint .who{font-size:13px}
 .keyHint.p1{left:4px;color:#b3540e}.keyHint.p2{right:4px;color:#1d5fa8}
 .keyHint kbd{display:inline-block;min-width:20px;padding:0 3px;margin:0 1px;background:#fffdf4;border:2px solid #8a6b45;border-bottom-width:4px;border-radius:6px;font-family:inherit;font-size:12px;line-height:1.5;color:#33261a}
 #scrBattle.duo .keyHint{display:block}
-#scrBattle.duo #opts,#scrBattle.duo #duoCharge{max-width:min(1100px,calc(100% - 176px))}
+#scrBattle.duo #opts,#scrBattle.duo #duoCharge{max-width:min(1100px,calc(100% - 208px))}
 @media(max-width:640px){#scrBattle.duo .keyHint{display:none}#scrBattle.duo #opts,#scrBattle.duo #duoCharge{max-width:1100px}}
 </style></head><body><div id="bgLayer"></div><div id="app">
 <header><div class="t">👹 怪獸搶答大戰 <span style="font-size:.65em">26 種方言別</span></div>
@@ -211,8 +211,8 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div class="fighter" id="aF"><div class="hpbox"><span id="aName"></span> <span id="aHpTxt"></span><div class="hpbar"><div class="hpfill" id="aHp"></div></div></div><img id="aImg"></div>
 </div>
 <div id="answerZone">
-<div class="keyHint p1" aria-hidden="true"><div class="who">👈 玩家1</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></div><div>答題／防禦</div><div>按住 <kbd>A</kbd></div><div>集氣攻擊</div></div>
-<div class="keyHint p2" aria-hidden="true"><div class="who">玩家2 👉</div><div><kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd></div><div>答題／防禦</div><div>按住 <kbd>L</kbd></div><div>集氣攻擊</div></div>
+<div class="keyHint p1" aria-hidden="true"><div class="who">👈 玩家1</div><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div>答題／防禦</div><div>按住 <kbd>空白</kbd>/<kbd>F</kbd></div><div>集氣攻擊</div></div>
+<div class="keyHint p2" aria-hidden="true"><div class="who">玩家2 👉</div><div>小鍵盤 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></div><div>答題／防禦</div><div>按住 <kbd>0</kbd>/<kbd>Enter</kbd></div><div>集氣攻擊</div></div>
 <div id="banner"></div><div id="qbox"></div>
 <div id="timerWrap"><div id="timer"></div></div>
 <div id="opts"></div>
@@ -897,10 +897,25 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 1–4、按住 A 集氣；玩家2 答題 7–0、按住 L 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
+ if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
- if(["1","2","3","4"].includes(e.key)){const b=document.querySelector(`#opts .opt[data-side="p"][data-i="${+e.key-1}"]`)||document.querySelectorAll("#opts .opt")[+e.key-1];if(b&&!b.disabled)b.click()}
+ if(!G||(G.phase!=="q"&&G.phase!=="defend"))return;
+ const left={KeyW:0,KeyA:1,KeyS:2,KeyD:3},right={Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3};
+ let side=null,i=null;
+ if(G.mode==="local"){
+  if(e.code in left){side="p";i=left[e.code]}
+  else if(e.code in right){side="a";i=right[e.code]}
+ }else{
+  if(e.code in left)i=left[e.code];
+  else if(e.code in right)i=right[e.code];
+  else if(["Digit1","Digit2","Digit3","Digit4"].includes(e.code))i=+e.code.slice(-1)-1;
+ }
+ if(i==null)return;
+ e.preventDefault();
+ const b=side?document.querySelector(`#opts .opt[data-side="${side}"][data-i="${i}"]`):document.querySelectorAll("#opts .opt")[i];
+ if(b&&!b.disabled)b.click();
 });
 
 /* ===== 排行榜：本機 + 全網域（Supabase 同情報空戰專案；未建表顯示設定中，不放假資料） ===== */
@@ -1081,7 +1096,7 @@ function renderQ2P(){
   $("opts").className="duoOpts";$("opts").style.display="grid";
   const side=(s,tag,cls)=>`<div class="sideOpts"><div class="sideTag ${cls}">${tag}</div>`+
    currentQ.opts.map((o,i)=>`<button class="opt" data-side="${s}" data-i="${i}">${label(o)}</button>`).join("")+"</div>";
-  $("opts").innerHTML=side("p","👈 玩家1（按鍵 1–4）","p1")+side("a","玩家2（按鍵 7–0）👉","p2");
+  $("opts").innerHTML=side("p","👈 玩家1（W A S D）","p1")+side("a","玩家2（小鍵盤 1–4）👉","p2");
   document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),120*(i%4+1));
    b.onclick=()=>answerLocal(b.dataset.side,+b.dataset.i)});
  }else{ /* online host */
@@ -1189,7 +1204,7 @@ function duoChargePhase(side,onDone){
  const panel=s=>{
   const isAtk=s===side, monIdx=s==="p"?G.pMon:G.aiMon;
   const name=(s==="p"?G.pName:G.aName).split("・")[0];
-  const key=s==="p"?"A":"L";
+  const key=s==="p"?"空白鍵／F":"小鍵盤 0／Enter";
   return `<div class="chargeSide ${isAtk?"active":"idle"}" id="cs-${s}">
    <div class="sideTag ${s==="p"?"p1":"p2"}">${s==="p"?"👈 玩家1":"玩家2 👉"}・${name}</div>
    <div class="cbar"><div class="cfill" id="cf-${s}"></div><div class="cref"></div></div>
@@ -1225,9 +1240,9 @@ function duoChargePhase(side,onDone){
  const endHold=()=>{if(holding){holding=false;clearInterval(iv);doThrow(charge)}};
  btn.onpointerdown=startHold;
  btn.onpointerup=endHold;btn.onpointercancel=endHold;btn.onpointerleave=()=>{if(holding)endHold()};
- const keyCode=side==="p"?"KeyA":"KeyL";
- function kd(e){if(e.code===keyCode&&!e.repeat){e.preventDefault();startHold()}}
- function ku(e){if(e.code===keyCode){e.preventDefault();endHold()}}
+ const keyCodes=side==="p"?["Space","KeyF"]:["Numpad0","Enter","NumpadEnter"];
+ function kd(e){if(keyCodes.includes(e.code)&&!e.repeat){e.preventDefault();startHold()}}
+ function ku(e){if(keyCodes.includes(e.code)){e.preventDefault();endHold()}}
  document.addEventListener("keydown",kd);document.addEventListener("keyup",ku);
 }
 function applyHeal2P(side){
@@ -1274,7 +1289,7 @@ function rescueUI2P(defender,onDone){
   $("opts").className="duoOpts";$("opts").style.display="grid";
   const rside=s=>{const isDef=s===defender;
    const nm=(s==="p"?G.pName:G.aName).split("・")[0];
-   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（按鍵 ${s==="p"?"1–4":"7–0"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
+   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
    opts.map((o,i)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${o.b}</button>`).join("")+"</div>"};
   $("opts").innerHTML=rside("p")+rside("a");
  }else{
@@ -1342,12 +1357,6 @@ function endBattle2P(){
  recordLeaderboard();show("scrEnd");tone(pWin?1046:330,.4);
  if(G.mode==="online"&&net.role==="host")netSend({t:"end",pHp:G.pHp,aHp:G.aHp,pCorrect:G.pCorrect,aCorrect:G.aCorrect,seen:G.seen.map(wordRef),round:G.round});
 }
-document.addEventListener("keydown",e=>{
- if(!G||G.mode!=="local"||(G.phase!=="q"&&G.phase!=="defend"))return;
- const map={"7":0,"8":1,"9":2,"0":3};
- if(e.key in map){const b=document.querySelector(`#opts .opt[data-side="a"][data-i="${map[e.key]}"]`);
-  if(b&&!b.disabled)b.click()}
-});
 /* ===== online via public MQTT broker (no paid backend) ===== */
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
 function netTopic(code){return "niun/monster-battle/"+code}
@@ -1509,7 +1518,7 @@ function guestDefense(msg){
   $("opts").className="duoOpts";$("opts").style.display="grid";
   const rside=s=>{const isDef=s===defender;
    const nm=(s==="p"?G.pName:G.aName).split("・")[0];
-   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（按鍵 ${s==="p"?"1–4":"7–0"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
+   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
    opts.map((o,i)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${o.b}</button>`).join("")+"</div>"};
   $("opts").innerHTML=rside("p")+rside("a");
  }else{
