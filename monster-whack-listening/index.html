@@ -67,16 +67,17 @@ button{font-family:inherit;cursor:pointer;border:none}
 @media(max-width:899px){.sidePanel{display:none}}
 #field{flex:1;min-width:0;display:grid;gap:6px 10px;cursor:pointer}
 .hole{position:relative;overflow:hidden;min-width:0;min-height:0}
-.hole .dirtBack{position:absolute;left:50%;transform:translateX(-50%);bottom:3%;width:68%;aspect-ratio:3.8/1;background:radial-gradient(ellipse at 50% 42%,#4a2c12 0 52%,#7a4a21 72%,#9c6a36 100%);border-radius:50%}
-.hole .moleWrap{position:absolute;left:50%;bottom:6%;width:96%;height:94%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transform:translate(-50%,112%);transition:transform .34s cubic-bezier(.34,1.45,.5,1);text-align:center;pointer-events:none;z-index:2}
+.hole .dirtBack{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:78%;aspect-ratio:3.4/1;background:radial-gradient(ellipse at 50% 42%,#4a2c12 0 52%,#7a4a21 72%,#9c6a36 100%);border-radius:50%}
+.hole .moleWrap{position:absolute;left:50%;bottom:6%;width:96%;height:94%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transform:translate(-50%,118%);transition:transform .9s cubic-bezier(.25,.75,.3,1);text-align:center;pointer-events:none;z-index:2}
 .hole.up .moleWrap{transform:translate(-50%,0)}
 .hole .moleWrap.hopping{z-index:8;transition:none}
-.hole .moleWrap img.mole{height:46%;max-width:90%;object-fit:contain;display:block;margin:0 auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
-.hole .card{background:#fffdf4;border:3px solid #7a4a21;border-radius:15px;padding:3px 9px;margin:0 auto;width:fit-content;max-width:98%;box-shadow:0 3px 0 rgba(90,50,10,.4)}
-.hole .card .wtext{font-size:clamp(17px,2.5vw,27px);font-weight:900;color:#5b3413;line-height:1.18;white-space:nowrap}
-.hole .card .wtext.long{font-size:clamp(14px,1.9vw,21px)}
-.hole .card .ztext{font-size:clamp(14px,1.9vw,20px);font-weight:800;color:#2e7d32;line-height:1.2;white-space:nowrap}
-.hole .dirtFront{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:76%;aspect-ratio:5.6/1;background:radial-gradient(ellipse at 50% 0%,#8a5a2b 0 55%,#6e441e 100%);border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;z-index:3}
+.hole .moleWrap img.mole{height:60%;max-height:60%;min-height:0;flex:0 1 auto;max-width:94%;object-fit:contain;object-position:50% 100%;display:block;margin:0 auto;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.hole .card{flex:0 0 auto;background:#fffdf4;border:3.5px solid #7a4a21;border-radius:16px;padding:4px 12px;margin:0 auto;width:fit-content;max-width:98%;box-shadow:0 3px 0 rgba(90,50,10,.4)}
+.hole .card .wtext{font-size:clamp(25px,3.6vw,40px);font-weight:900;color:#5b3413;line-height:1.18;white-space:nowrap}
+.hole .card .wtext.long{font-size:clamp(20px,2.9vw,32px)}
+.hole .card .wtext.xlong{font-size:clamp(19px,2.7vw,30px);white-space:normal;line-height:1.12}
+.hole .card .ztext{font-size:clamp(19px,2.7vw,29px);font-weight:800;color:#2e7d32;line-height:1.2;white-space:nowrap}
+.hole .dirtFront{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:90%;aspect-ratio:3.1/1;background:radial-gradient(ellipse at 50% 0%,#8a5a2b 0 55%,#6e441e 100%);border-radius:50% 50% 0 0/100% 100% 0 0;pointer-events:none;z-index:3}
 .hole .num{position:absolute;left:3%;bottom:6%;z-index:4;background:rgba(255,251,235,.9);color:#7a4a21;border:2px solid #b08954;border-radius:50%;width:24px;height:24px;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .hole.shake .moleWrap{animation:shake .45s}
 .hole.dizzy img.mole{animation:dizzySpin .7s ease-in-out}
@@ -435,9 +436,19 @@ function updateSidePanels(){
     '<div class="row" style="margin-top:8px">'+esc(v.people)+"・"+esc(v.name)+"<br>初級認證 "+v.words.length+" 詞</div>";
 }
 function cardHTML(w,mode){
-  if(mode==="listen")return '<div class="wtext'+(w[0].length>13?" long":"")+'">'+esc(w[0])+'</div><div class="ztext">'+esc(w[1])+"</div>";
-  if(mode==="zh2w")return '<div class="wtext'+(w[0].length>13?" long":"")+'">'+esc(w[0])+"</div>";
-  return '<div class="ztext" style="font-size:clamp(17px,2.5vw,26px)">'+esc(w[1])+"</div>";
+  const lc=w[0].length>13?" xlong":(w[0].length>9?" long":"");
+  if(mode==="listen")return '<div class="wtext'+lc+'">'+esc(w[0])+'</div><div class="ztext">'+esc(w[1])+"</div>";
+  if(mode==="zh2w")return '<div class="wtext'+lc+'">'+esc(w[0])+"</div>";
+  return '<div class="ztext" style="font-size:clamp(24px,3.4vw,38px)">'+esc(w[1])+"</div>";
+}
+/* 長詞自動縮到格子寬度內，短詞維持大字 */
+function fitCard(wrap,hole){
+  const card=wrap.querySelector(".card");if(!card)return;
+  const maxW=hole.clientWidth*0.98;
+  card.querySelectorAll(".wtext:not(.xlong),.ztext").forEach(el=>{
+    let size=parseFloat(getComputedStyle(el).fontSize);
+    while(el.scrollWidth>maxW-28&&size>13){size-=1;el.style.fontSize=size+"px";}
+  });
 }
 function nextRound(){
   clearTimers();duckAll();
@@ -468,7 +479,7 @@ function nextRound(){
     const hi=holeIdxs[k],hole=holes[hi],mon=nextMonster();
     const wrap=document.createElement("div");wrap.className="moleWrap";
     wrap.innerHTML='<div class="card">'+cardHTML(w,G.mode)+'</div><img class="mole" src="'+mon.img+'" alt="'+esc(mon.name)+'">';
-    hole.insertBefore(wrap,hole.querySelector(".dirtFront"));
+    hole.insertBefore(wrap,hole.querySelector(".dirtFront"));fitCard(wrap,hole);
     const ent={word:w,monster:mon,hole:hi,wrap,up:false};
     G.entities[hi]=ent;
     if(!S.seen[mon.n]){S.seen[mon.n]=1;save();}
