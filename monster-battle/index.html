@@ -36,7 +36,10 @@ button{font-family:inherit;cursor:pointer}
 .projIcon svg{width:100%;height:100%}
 #dmg{position:absolute;font-size:40px;font-weight:900;color:#d93b2b;text-shadow:2px 2px #fff;display:none;z-index:6}
 #banner{text-align:center;font-weight:900;font-size:clamp(18px,3vw,27px);padding:6px 4px 0;min-height:1.4em}
-#qbox{text-align:center;font-size:clamp(22px,4vw,36px);font-weight:900;padding:0 2px 4px}
+#banner:empty{display:none}
+#qRow{position:relative}
+#qbox{text-align:center;font-size:clamp(30px,5.2vw,50px);line-height:1.25;font-weight:900;padding:2px 56px 6px}
+#qHelpBtn{position:absolute;right:2px;top:50%;transform:translateY(-50%)}
 #opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:900px;width:100%;margin:8px auto}
 .opt{font-size:clamp(20px,3.4vw,29px);font-weight:800;padding:16px 8px;min-height:66px;border-radius:16px;border:3px solid #8a6b45;background:#fffdf4;opacity:0;transform:translateY(14px);transition:.25s}
 .opt.show{opacity:1;transform:none}
@@ -134,7 +137,7 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;height:34px;font-size:15px}
 .mon img{max-height:9vh}.mon{font-size:13px}.chip{font-size:15px;padding:8px 12px}.big{font-size:20px;padding:12px 24px}
  .card{padding:10px}.sideOpts .opt{font-size:15px;min-height:52px}
-#banner{font-size:16px}#qbox{font-size:20px}
+#banner{font-size:16px}#qbox{font-size:27px;padding:2px 44px 4px}
 #scrBattle.duo #scene{flex-basis:32%;min-height:185px}
 #scrBattle.duo .fighter{width:23vw}
 #scrBattle.duo .hpbox{font-size:11px;padding:2px 5px;width:36vw}
@@ -215,7 +218,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div class="fighter" id="aF"><div class="hpbox"><span id="aName"></span> <span id="aHpTxt"></span><div class="hpbar"><div class="hpfill" id="aHp"></div></div></div><img id="aImg"></div>
 </div>
 <div id="answerZone">
-<div id="banner"></div><div id="qbox"></div>
+<div id="banner"></div><div id="qRow"><div id="qbox"></div><button class="ib" id="qHelpBtn" title="玩法說明">？</button></div>
 <div id="timerWrap"><div id="timer"></div></div>
 <div id="opts"></div>
 <div id="chargeWrap"><div id="chargeBar"><div id="chargeFill"></div><div id="refMark"></div></div>
@@ -685,7 +688,7 @@ function nextRound(){
  if(!G.seen.find(w=>w.b===word.b&&w.z===word.z))G.seen.push(word);
  currentQ=makeQuestion(word);
  $("chargeWrap").style.display="none";$("duoCharge").style.display="none";$("opts").style.display="grid";
- $("banner").textContent=`第 ${G.round} 回合（${rangeLabel(G.group,G.type,G.subs)}）：搶答！最快答對的攻擊`;
+ $("banner").textContent="";
  const q=$("qbox");
  if(currentQ.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
    $("replay").onclick=()=>speak(word);}
@@ -899,7 +902,8 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
+const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
+$("helpBtn").onclick=showHelp;$("qHelpBtn").onclick=showHelp;
 document.addEventListener("keydown",e=>{
  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
@@ -1498,7 +1502,7 @@ function guestRenderQ(msg){
  currentQ={word,type:msg.type,opts:msg.opts.map(wordFromRef),blank:msg.blank,ans:msg.ans,correctIdx:msg.correctIdx!==undefined?msg.correctIdx:msg.opts.findIndex(o=>o.b===word.b&&o.z===word.z)};
  if(!G.seen.find(w=>w.b===word.b&&w.z===word.z))G.seen.push(word);
  $("chargeWrap").style.display="none";$("opts").className="";$("opts").style.display="grid";
- $("banner").textContent=`第 ${G.round} 回合（${rangeLabel(G.group,G.type,G.subs)}）：搶答！最快答對的攻擊`;
+ $("banner").textContent="";
  const q=$("qbox");
  if(msg.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
   $("replay").onclick=()=>speak(word);}
