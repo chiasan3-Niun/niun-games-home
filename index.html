@@ -555,22 +555,22 @@ document.getElementById("r-send").onclick = function(){
   const totalSize=[...document.getElementById("r-file").files].reduce((a,f)=>a+f.size,0);
   if(totalSize > 2*1024*1024){ alert("附件合計超過 2 MB，請換小一點的檔案再送出喔！"); return; }
   const btn=this; btn.disabled=true; btn.textContent="送出中…";
-  const fd=new FormData();
-  fd.append("_subject","族語遊戲樂園錯誤回報：" + document.getElementById("r-game").value + " " + document.getElementById("r-lang").value);
-  fd.append("message",reportText());
-  const files=document.getElementById("r-file").files;
-  for(const f of files){ fd.append("attachment",f); }
-  fetch("https://formsubmit.co/ajax/niun33@gapp.nthu.edu.tw",{method:"POST",
-    headers:{"Accept":"application/json"},
-    body:fd})
-  .then(r=>r.json()).then(()=>{
+  const files=[...document.getElementById("r-file").files];
+  const body=document.getElementById("r-text").value.trim()+(files.length?"\n（附件："+files.map(f=>f.name).join("、")+"，附件檔案請另用複製內容傳給設計者）":"");
+  fetch(SB_URL+"/rest/v1/rpc/lobby_report",{method:"POST",
+    headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({p_kind:"error",p_game:document.getElementById("r-game").value,
+      p_lang:document.getElementById("r-lang").value,p_rtype:document.getElementById("r-type").value,
+      p_body:body,p_contact:document.getElementById("r-contact").value.trim()})})
+  .then(r=>r.ok?r.json():Promise.reject(r.status)).then(res=>{
+    if(!res.ok) throw 0;
     btn.textContent="✅ 已送出，謝謝回報！";
-    document.getElementById("r-msg").textContent="收到你的回報了，我們會檢查並修正！";
+    document.getElementById("r-msg").textContent="收到你的回報了，會存進後台，我們會檢查並修正！";
     textEl.value=""; document.getElementById("r-file").value=""; document.getElementById("r-filemsg").textContent="";
     setTimeout(()=>{btn.disabled=false;btn.textContent="送出回報（不用帳號）";},3000);
   })
   .catch(()=>{ btn.disabled=false; btn.textContent="送出回報（不用帳號）";
-    alert("送出失敗，請按「複製回報內容」貼給設計者。"); });
+    alert("送出失敗（後台還沒啟用），請按「複製回報內容」貼給設計者。"); });
 };
 document.getElementById("r-file").onchange = function(){
   const names=[...this.files].map(f=>f.name+"（"+(f.size/1024/1024).toFixed(2)+" MB）");
@@ -657,6 +657,7 @@ document.getElementById("r-copy").onclick = function(){
  <div id="adm-msg" style="font-weight:900;color:#2e7d32"></div>
  <h3>已發放密碼</h3><div id="adm-passes"></div>
  <h3>申請名單</h3><div id="adm-apps"></div>
+ <h3>錯誤回報／通知</h3><div id="adm-reports"></div>
  <h3>使用歷程（停留時間／回饋／開過的遊戲，不含學習成績）</h3><div id="adm-usage"></div>
  <h3>最近活動</h3><div id="adm-recent"></div>
  <button id="adm-close" style="background:linear-gradient(180deg,#ef5350,#c62828);box-shadow:0 4px 0 #7f0000">關閉</button>
@@ -711,10 +712,8 @@ document.getElementById("r-copy").onclick = function(){
      const tries=(+localStorage.getItem("niun-lobby-apply-tries")||0)+1;
      localStorage.setItem("niun-lobby-apply-tries",tries);
      msg.textContent="這個載具已經申請過了，同一個載具只能申請一次，換名字或換 Email 也一樣。Niun 回覆後會寄密碼到你申請的信箱。";
-     const fd=new FormData();
-     fd.append("_subject","族語系統空間重複申請嘗試（第"+tries+"次）："+email);
-     fd.append("message","同一載具重複申請\n裝置："+dev+"\n嘗試次數："+tries+"\n姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email);
-     fetch("https://formsubmit.co/ajax/niun33@gapp.nthu.edu.tw",{method:"POST",headers:{Accept:"application/json"},body:fd}).catch(()=>{});
+     rpc("lobby_report",{p_kind:"repeat_apply",p_game:"",p_lang:"",p_rtype:"重複申請第"+tries+"次",
+       p_body:"同一載具重複申請\n裝置："+dev+"\n嘗試次數："+tries+"\n姓名/單位："+document.getElementById("apply-name").value,p_contact:email}).catch(()=>{});
      return;
    }
    if(!email){msg.textContent="請填 Email，密碼才能寄給你。";return;}
@@ -739,11 +738,9 @@ document.getElementById("r-copy").onclick = function(){
          ?"申請通過！你的密碼是「"+res.password+"」（"+purpose+"，到期 "+String(res.expires_at||"").slice(0,10)+"）。請先記下來，密碼也會寄到你的信箱，上面輸入密碼就能進大廳。"
          :"申請送出了！Niun 會寄密碼到你的信箱。");
      if(res.auto_issued) document.getElementById("gate-pw").value=res.password;
-     if(!res.already){ /* 同步寄一份到清大信箱 */
-       const fd=new FormData();
-       fd.append("_subject","族語系統空間密碼申請（已自動發放）："+email);
-       fd.append("message","裝置："+dev+"\n姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email+"\n用途："+purpose+"\n自動發放密碼："+(res.password||"未發放")+"\n到期："+(res.expires_at||"")+"\n說明："+document.getElementById("apply-note").value);
-       fetch("https://formsubmit.co/ajax/niun33@gapp.nthu.edu.tw",{method:"POST",headers:{Accept:"application/json"},body:fd}).catch(()=>{});
+     if(!res.already){ /* 存後台，Niun 每日彙報看得到 */
+       rpc("lobby_report",{p_kind:"apply",p_game:"",p_lang:"",p_rtype:purpose,
+         p_body:"裝置："+dev+"\n姓名/單位："+document.getElementById("apply-name").value+"\n到期："+(res.expires_at||"")+"\n說明："+document.getElementById("apply-note").value,p_contact:email}).catch(()=>{});
      }
    }).catch(()=>{msg.textContent="申請系統還沒啟用，請直接寫信到 niun33@gapp.nthu.edu.tw。";});
  };
@@ -787,6 +784,13 @@ document.getElementById("r-copy").onclick = function(){
        '<button data-fill="'+i+'">帶入發放</button>'+
        (a.status==="answered"?"":'<button data-answered="'+esc(a.email)+'">標記已回覆</button>')+"</td></tr>").join("")+"</table>"
        :"還沒有申請。";
+     document.getElementById("adm-reports").innerHTML=(res.reports&&res.reports.length)?
+       "<table><tr><th>時間</th><th>種類</th><th>遊戲／方言別</th><th>內容</th><th>聯絡</th><th>狀態</th><th></th></tr>"+
+       res.reports.map(r=>"<tr><td>"+new Date(r.created_at).toLocaleString()+"</td><td>"+esc(r.kind)+"<br>"+esc(r.rtype)+"</td><td>"+
+       esc(r.game)+"<br>"+esc(r.lang)+"</td><td>"+esc(r.body)+"</td><td>"+esc(r.contact)+"</td><td>"+
+       (r.status==="done"?"已處理":"待處理")+"</td><td>"+
+       (r.status==="done"?"":'<button data-report-done="'+r.id+'">標記已處理</button>')+"</td></tr>").join("")+"</table>"
+       :"還沒有回報。";
      document.getElementById("adm-usage").innerHTML="<table><tr><th>誰</th><th>登入</th><th>停留</th><th>回饋</th><th>開遊戲</th><th>最近</th></tr>"+
        res.usage.map(u=>"<tr><td>"+esc(u.label)+" "+esc(u.recipient)+"</td><td>"+u.logins+"</td><td>"+
        Math.round(u.seconds_on_site/60)+" 分鐘</td><td>"+u.feedbacks+"</td><td>"+u.games_opened+"</td><td>"+
@@ -795,6 +799,7 @@ document.getElementById("r-copy").onclick = function(){
        res.recent.slice(0,30).map(u=>"<tr><td>"+new Date(u.created_at).toLocaleString()+"</td><td>"+
        esc(u.label)+"</td><td>"+esc(u.event)+"</td><td>"+esc(u.game)+"</td></tr>").join("")+"</table>";
      panel.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>admin("revoke",{id:+b.dataset.revoke}).then(refresh));
+     panel.querySelectorAll("[data-report-done]").forEach(b=>b.onclick=()=>admin("mark_report_done",{id:+b.dataset.reportDone}).then(refresh));
      panel.querySelectorAll("[data-answered]").forEach(b=>b.onclick=()=>admin("mark_answered",{email:b.dataset.answered}).then(refresh));
      panel.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{
        const a=(window.__lobbyApps||[])[+b.dataset.fill]; if(!a) return;
