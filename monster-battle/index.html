@@ -348,7 +348,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div id="itemUlt" style="font-weight:900;color:#92400e"></div>
 <span id="itemBadge"></span>
 </div></div>
-<script src="bg.js?v=20261231f"></script><script src="data.js?v=20261231g"></script><script src="data2.js?v=20261231g"></script><script src="monsters.js?v=20261231f"></script><script src="zh-pics.js?v=20261231a"></script><script src="proj-pikmin.js?v=20261231c"></script><script src="mqtt.min.js?v=20261231f"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
+<script src="bg.js?v=20261231f"></script><script src="data.js?v=20261231g"></script><script src="data2.js?v=20261231g"></script><script src="monsters.js?v=20261231f"></script><script src="zh-pics.js?v=20261231a"></script><script src="proj-pikmin.js?v=20261231d"></script><script src="mqtt.min.js?v=20261231f"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
 <script>
 "use strict";
 document.addEventListener("contextmenu",e=>{if(!e.target.closest("input,textarea"))e.preventDefault()});
@@ -402,7 +402,7 @@ if(save.bestAnsStreak==null)save.bestAnsStreak=0;if(save.curAnsStreak==null)save
 /* ===== 26 種方言別 × 四種內容題庫（嚴格分語別，不混用；非布農題庫懶載入 banks/<key>.js） ===== */
 const GROUPS=[["luan", "巒群布農語", "Takbanuaz", "布農族"], ["dan", "丹群布農語", "Takivatan", "布農族"], ["ka", "卡群布農語", "Takibakha", "布農族"], ["zhuo", "卓群布農語", "Takitudu", "布農族"], ["jun", "郡群布農語", "Isbukun", "布農族"], ["squliq", "賽考利克泰雅語", "Squliq", "泰雅族"], ["tsole", "澤敖利泰雅語", "C'uli'", "泰雅族"], ["matuuwal", "汶水泰雅語", "Matu'uwal", "泰雅族"], ["plngawan", "萬大泰雅語", "Plngawan", "泰雅族"], ["skikun", "四季泰雅語", "Skikun", "泰雅族"], ["yilan-culi", "宜蘭澤敖利泰雅語", "宜蘭 C'uli'", "泰雅族"], ["tgdaya", "德固達雅賽德克語", "Tgdaya", "賽德克族"], ["toda", "都達賽德克語", "Toda", "賽德克族"], ["delugu", "德鹿谷賽德克語", "Truku", "賽德克族"], ["truku", "太魯閣語", "Truku", "太魯閣族"], ["paiwan-east", "東排灣語", "", "排灣族"], ["paiwan-north", "北排灣語", "", "排灣族"], ["paiwan-central", "中排灣語", "", "排灣族"], ["paiwan-south", "南排灣語", "", "排灣族"], ["amis-nanshi", "南勢阿美語", "", "阿美族"], ["amis-xiuguluan", "秀姑巒阿美語", "", "阿美族"], ["amis-coastal", "海岸阿美語", "", "阿美族"], ["amis-malan", "馬蘭阿美語", "", "阿美族"], ["amis-hengchun", "恆春阿美語", "", "阿美族"], ["saisiyat", "賽夏語", "", "賽夏族"], ["thao", "邵語", "", "邵族"]];
 const BANK_COUNTS={"luan":{"comp":[1094,69],"manual":[5089,5089],"cert":[563,86],"alpha":[100,100]},"dan":{"comp":[1094,65],"alpha":[90,90],"cert":[567,69],"manual":[5576,5573]},"ka":{"comp":[1094,58],"alpha":[103,103],"cert":[567,51],"manual":[5166,5163]},"zhuo":{"comp":[1094,62],"alpha":[104,104],"cert":[559,63],"manual":[4700,4700]},"jun":{"comp":[1094,77],"alpha":[90,90],"cert":[567,73],"manual":[5804,5799]},"squliq":{"comp":[1094,63],"manual":[6501,6453],"cert":[332,31],"alpha":[120,120]},"tsole":{"comp":[1094,72],"manual":[6587,6576],"cert":[371,26],"alpha":[115,115]},"matuuwal":{"comp":[1094,45],"manual":[6334,6331],"cert":[312,30],"alpha":[108,108]},"plngawan":{"comp":[1094,92],"manual":[5422,5421],"cert":[331,47],"alpha":[115,115]},"skikun":{"comp":[1094,84],"manual":[6630,6610],"cert":[307,37],"alpha":[115,115]},"yilan-culi":{"comp":[1094,85],"manual":[6556,6556],"cert":[329,35],"alpha":[115,115]},"tgdaya":{"comp":[1094,109],"manual":[6421,6421],"cert":[338,52],"alpha":[115,115]},"toda":{"comp":[1094,91],"manual":[7990,7985],"cert":[341,42],"alpha":[118,118]},"delugu":{"comp":[1094,94],"manual":[6871,6863],"cert":[349,38],"alpha":[123,123]},"truku":{"comp":[1094,104],"manual":[5868,5846],"cert":[316,51],"alpha":[120,120]},"paiwan-east":{"comp":[1094,85],"manual":[5087,5080],"cert":[293,50],"alpha":[140,140]},"paiwan-north":{"comp":[1094,53],"manual":[5651,5651],"cert":[333,24],"alpha":[140,140]},"paiwan-central":{"comp":[1094,82],"manual":[5484,5484],"cert":[333,30],"alpha":[137,137]},"paiwan-south":{"comp":[1094,57],"manual":[6029,6029],"cert":[322,23],"alpha":[140,140]},"amis-nanshi":{"comp":[1094,83],"manual":[5429,5429],"cert":[386,59],"alpha":[105,105]},"amis-xiuguluan":{"comp":[1094,53],"manual":[5242,5241],"cert":[337,21],"alpha":[115,115]},"amis-coastal":{"comp":[1094,61],"manual":[5621,5621],"cert":[325,32],"alpha":[115,115]},"amis-malan":{"comp":[1094,53],"manual":[5993,5993],"cert":[346,28],"alpha":[115,115]},"amis-hengchun":{"comp":[1094,59],"manual":[5678,5678],"cert":[359,34],"alpha":[115,115]},"saisiyat":{"comp":[1094,101],"manual":[5886,5886],"cert":[317,64],"alpha":[115,115]},"thao":{"comp":[1094,96],"manual":[5346,5345],"cert":[307,35],"alpha":[120,120]}};
-const TYPES=[["comp","🏆 單詞競賽"],["manual","📖 12階教材"],["cert","🎓 族語認證"],["alpha","🔤 字母篇"]];
+const TYPES=[["comp","🏆 單詞競賽"],["manual","📖 課本單字"],["cert","🎓 族語認證"],["alpha","🔤 字母篇"]];
 const groupName=g=>(GROUPS.find(x=>x[0]===g)||GROUPS[0])[1];
 const groupFull=g=>{const x=GROUPS.find(x=>x[0]===g)||GROUPS[0];return x[3]+"・"+x[1]+(x[2]?" "+x[2]:"")};
 const typeName=t=>(TYPES.find(x=>x[0]===t)||TYPES[0])[1].replace(/^\S+\s/,"");
@@ -587,7 +587,7 @@ function renderHome(){
  const subs=window.BANKS[selGroup]?subcats(selGroup,selType):[],curKeys=selSubKeys(selGroup,selType);
  if(selType==="manual"){
   /* 12階逐課複選：選階（可多選）→ 選課（可多選）→ 生詞/課文克漏字 */
-  $("subLab").textContent="⑤ 12階教材：選階、選課都可以複選，再選生詞或課文";
+  $("subLab").textContent="⑤ 課本單字：選階、選課都可以複選，再選課本單字或課文";
   const bank=bankOf(selGroup,"manual")||[];
   const ms=manualSel(selGroup);
   const cnt=prefix=>bank.filter(w=>{const k=subKey(w,"manual");return !prefix||k===prefix||k.startsWith(prefix+".")}).length;
@@ -606,9 +606,9 @@ function renderHome(){
    const scopeN=filteredBank(selGroup,"manual").length;
    html+='<div class="stepLab" style="font-size:15px">選內容（套用到選的課）</div><div class="row">'+
     chip("content","","全部",scopeN,!ms.content)+
-    chip("content","生詞","📝 生詞",bank.filter(w=>{const k=subKey(w,"manual");return k.endsWith(".生詞")&&(selSubKeys(selGroup,"manual")||[]).some(sel=>k===sel||k.startsWith(sel.replace(/\.(生詞|課文)$/,"")+"."))}).length,ms.content==="生詞")+
+    chip("content","生詞","📝 課本單字",bank.filter(w=>{const k=subKey(w,"manual");return k.endsWith(".生詞")&&(selSubKeys(selGroup,"manual")||[]).some(sel=>k===sel||k.startsWith(sel.replace(/\.(生詞|課文)$/,"")+"."))}).length,ms.content==="生詞")+
     chip("content","課文","✏️ 課文克漏字",bank.filter(w=>{const k=subKey(w,"manual");return k.endsWith(".課文")&&(selSubKeys(selGroup,"manual")||[]).some(sel=>k===sel||k.startsWith(sel.replace(/\.(生詞|課文)$/,"")+"."))}).length,ms.content==="課文")+"</div>"+
-    '<div class="small">教材本身沒有標「核心單字／補充單字」，生詞是課文裡的單字（去重）；課文用原句挖空出克漏字。課選越多題目越多。</div>';
+    '<div class="small">教材本身沒有標「核心單字／補充單字」，課本單字是課文裡的單字（去重）；課文用原句挖空出克漏字。課選越多題目越多。</div>';
   }
   $("subRow").innerHTML=html+"</div>"+(window.BANKS[selGroup]?"":'<span class="small">載入題庫中…</span>');
   document.querySelectorAll("#subRow .chip").forEach(b=>b.onclick=()=>{
@@ -1032,7 +1032,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣，都有自己的招式名稱！必殺技要段位升級後才能召喚，升級後每次攻擊有機率觸發（沒觸發機率會累積、保底必出），傷害 1.6 倍、特效依怪獸階級和道具不同。\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。對戰最長10分鐘、最好8–10分鐘結束：AI答題速度會自動調控（打太快AI變快拉長、打太慢AI變慢加速），8分鐘後傷害提升最後衝刺，10分鐘比血量定勝負。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
+const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／課本單字／族語認證／字母篇）→⑤範圍細分類（主題／課本單字選階→選課→課本單字或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣，都有自己的招式名稱！必殺技要段位升級後才能召喚，升級後每次攻擊有機率觸發（沒觸發機率會累積、保底必出），傷害 1.6 倍、特效依怪獸階級和道具不同。\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。對戰最長10分鐘、最好8–10分鐘結束：AI答題速度會自動調控（打太快AI變快拉長、打太慢AI變慢加速），8分鐘後傷害提升最後衝刺，10分鐘比血量定勝負。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
 $("helpBtn").onclick=showHelp;$("qHelpBtn").onclick=showHelp;
 document.addEventListener("keydown",e=>{
  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;

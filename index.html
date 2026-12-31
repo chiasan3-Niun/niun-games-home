@@ -318,8 +318,8 @@ const GAMES = [
     practiceText:"文本來自族語E樂園句型篇國中版基本詞彙（初級認證），26 種方言別共 5,601 個詞、17 個分類，各用自己語別的詞。有發音檔的 798 個詞出聽音題，沒有發音的詞用看中文／看族語題訓練；答錯重複出現，隔天複習到精通。" },
   { title:"怪獸搶答大戰", url:"https://chiasan3-niun.github.io/niun-games-home/monster-battle/", img:"screenshots/monster.svg",
     dialects:[...ALL26], practice:["單字","聽力","單詞競賽"],
-    how:"先選玩法（單人打 AI、同機雙人、線上連線），再選題目範圍（26 種方言別＋單詞競賽／12階教材／族語認證／字母篇），選一隻小妖怪上場對戰！搶答最快的人攻擊，看山風集氣投擲；答對但慢一點，還能防禦救援。集點買新角色，段位越高出現越稀有的怪獸。",
-    practiceText:"26 種方言別分開出題，各用自己語別的詞和發音。單詞競賽每語別 1,094 詞、字母篇、12階教材、族語認證四類齊全，共 127,127 題，答錯的詞延遲再出現複習，學習紀錄依語別、內容和細分類分開記。" },
+    how:"先選玩法（單人打 AI、同機雙人、線上連線），再選題目範圍（26 種方言別＋單詞競賽／課本單字／族語認證／字母篇），選一隻小妖怪上場對戰！搶答最快的人攻擊，看山風集氣投擲；答對但慢一點，還能防禦救援。集點買新角色，段位越高出現越稀有的怪獸。",
+    practiceText:"26 種方言別分開出題，各用自己語別的詞和發音。單詞競賽每語別 1,094 詞、字母篇、課本單字、族語認證四類齊全，共 127,127 題，答錯的詞延遲再出現複習，學習紀錄依語別、內容和細分類分開記。" },
   { title:"情報空戰", url:"https://chiasan3-niun.github.io/intel-air-battle/", img:"screenshots/intel.jpg",
     dialects:[...ALL26,"英文"], practice:["聽力","句型","單字"],
     how:"開飛機打敵機，同時接情報！題目先出現，答案補給包一個一個飄下來，飛過去接對的。沒接到還有第二輪，答錯的題目會再出現，練到精熟為止，還能升級飛機、賺金幣。",
@@ -422,20 +422,22 @@ function matches(g, kw, dialect, practice){
   return true;
 }
 
-/* 排序規則：本週主打置頂（見下方每週輪替）；接著最新遊戲（打小妖怪・初級認證、怪獸搶答大戰、情報空戰）；
+/* 排序規則：本週主打置頂（見下方每週隨機）；接著最新遊戲（打小妖怪・初級認證、怪獸搶答大戰、情報空戰）；
    其餘依真實點擊數由多到少（全網域統計優先，尚無資料時用這台裝置的點擊紀錄），
    沒有點擊的遊戲排後面。星星只在有足夠真實點擊資料時才顯示，不造假。 */
 const PINNED = ["打小妖怪・初級認證","怪獸搶答大戰","情報空戰"];
 const LATEST = "打小妖怪・初級認證"; /* 最新遊戲：金框＋「最新」徽章；有更新的遊戲時改這裡 */
-/* 每週主打：以 2026-12-28（週一）那週為第 0 週，本週主打怪獸搶答大戰；
-   之後每週一依 GAMES 順序（最新在前）輪替一個，13 個遊戲輪完一圈。
-   輪替只決定主打是誰，不編任何人氣數字；其餘名次仍照最新＋真實點擊排。 */
-const FEATURED_ANCHOR = Date.UTC(2026, 11, 28);
+/* 每週主打：每週隨機抽一個（以週一日期為種子，同一週大家看到同一個，
+   不是照順序輪替）。隨機只決定主打是誰，不編任何人氣數字；
+   其餘名次仍照最新＋真實點擊排。 */
 function weeklyFeatured(){
   const now = new Date();
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  const week = Math.floor((today - FEATURED_ANCHOR) / (7 * 24 * 60 * 60 * 1000));
-  const i = ((week % GAMES.length) + GAMES.length) % GAMES.length;
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  let seed = monday.getFullYear() * 10000 + (monday.getMonth() + 1) * 100 + monday.getDate();
+  seed = (seed ^ 0x9e3779b9) >>> 0;
+  seed = Math.imul(seed ^ (seed >>> 16), 0x21f0aaad) >>> 0;
+  seed = Math.imul(seed ^ (seed >>> 15), 0x735a2d97) >>> 0;
+  const i = ((seed ^ (seed >>> 15)) >>> 0) % GAMES.length;
   return GAMES[i];
 }
 let clickCounts = {};
