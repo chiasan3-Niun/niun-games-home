@@ -85,7 +85,12 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 #roomCode{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center;color:#b3540e}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-height:38vh;overflow-y:auto;padding:4px}
 .shopGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.mon.locked{opacity:.75}.mon .price{color:#b87700}.mon .tierTag{display:inline-block;background:#ffe3a3;border-radius:8px;padding:0 6px;font-size:12px}
+.mon.locked{opacity:.55;filter:grayscale(.45)}
+/* 商店：現在買得起的怪獸綠框金底＋光暈，一眼看得出來；買不起/段位未到灰暗 */
+.mon.canBuy{opacity:1;filter:none;border:4px solid #2e9e4f;background:linear-gradient(180deg,#fff6c9,#ffe28a);box-shadow:0 0 0 3px #ffd166,0 6px 16px rgba(46,158,79,.45)}
+.mon.canBuy .price{color:#1d7a3a;font-size:16px}
+.mon .buyTag{display:inline-block;background:#2e9e4f;color:#fff;border-radius:99px;padding:1px 10px;font-size:13px;margin-bottom:2px}
+.mon .price{color:#b87700}.mon .tierTag{display:inline-block;background:#ffe3a3;border-radius:8px;padding:0 6px;font-size:12px}
 #shopDlg{position:fixed;inset:0;background:rgba(60,40,10,.45);display:none;align-items:center;justify-content:center;z-index:50}
 #shopDlgCard{background:#fffdf4;border-radius:20px;padding:22px;text-align:center;max-width:88vw;width:360px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 #shopDlgCard img{max-height:22vh}
@@ -256,7 +261,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <section class="screen" id="scrShop"><div class="card">
 <div style="text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900">🛒 小妖怪商店</div>
 <div id="shopPoints" style="text-align:center;font-weight:900;color:#b87700;font-size:19px"></div>
-<div class="small" style="text-align:center">集點：勝利 +50、惜敗 +15、答對每題 +5（第 11 題起 +2）、學會新單字每字 +20。段位越高，越稀有的小妖怪會出現，也能買更高級的角色！</div>
+<div class="small" style="text-align:center">集點：勝利 +50、惜敗 +15、答對每題 +5（第 11 題起 +2）、學會新單字每字 +20。段位越高，越稀有的小妖怪會出現，也能買更高級的角色！<br><b style="color:#1d7a3a">🟩 綠框金底＝現在買得起</b>，灰暗的還買不起或段位還沒到。</div>
 <div class="row" id="shopFilter"></div>
 <div class="shopGrid" id="shopGrid"></div>
 <div class="row"><button class="big" id="shopBackBtn">🏠 回首頁</button></div>
@@ -1590,11 +1595,13 @@ function renderShop(){
  document.querySelectorAll("#shopFilter .chip").forEach(b=>b.onclick=()=>{shopFilter=b.dataset.s;renderShop()});
  $("shopGrid").innerHTML=MONSTERS.map((m,i)=>({m,i})).filter(x=>shopFilter==="全部"||x.m[3]===shopFilter).map(({m,i})=>{
   const owned=save.owned.includes(i),rankOk=save.rank>=TIER_RANK[monTier(i)],price=monPrice(i);
+  const canBuy=!owned&&rankOk&&save.points>=price;
   const state=owned?(save.mon===i?"✅ 出場中":"已擁有，點我出場")
     :!rankOk?`🔒 段位 ${RANKS[TIER_RANK[monTier(i)]]} 級解鎖`
-    :`⭐ ${price} 點購買`;
-  return `<button class="mon ${save.mon===i?'sel':''} ${owned?'':'locked'}" data-i="${i}">
-   <img src="${window.MONSTER_IMGS[i]}" loading="lazy">${m[0]}<br>
+    :canBuy?`⭐ ${price} 點購買`
+    :`⭐ ${price} 點（還差 ${price-save.points}）`;
+  return `<button class="mon ${save.mon===i?'sel':''} ${owned?'':canBuy?'canBuy':'locked'}" data-i="${i}">
+   ${canBuy?'<span class="buyTag">🛒 買得起！</span><br>':''}<img src="${window.MONSTER_IMGS[i]}" loading="lazy">${m[0]}<br>
    <span class="tierTag">${tierLabel(i)}・${m[3]}系</span><br>
    <small>${projIcon(i)}${m[1]}</small><br>
    <small class="price">${state}</small></button>`}).join("");
