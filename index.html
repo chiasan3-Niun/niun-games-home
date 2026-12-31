@@ -604,6 +604,10 @@ document.getElementById("r-copy").onclick = function(){
  box-shadow:0 6px 0 #2e7d32;margin-bottom:8px}
 #gate .apply{border-top:3px dashed #b3e5fc;margin-top:16px;padding-top:16px;text-align:left}
 #gate .apply h3{color:#00695c;font-weight:900;margin-bottom:8px;text-align:center}
+#gate .purpose{display:flex;gap:10px;margin-bottom:10px}
+#gate .purpose label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900;color:#37474f;
+ border:3px solid #4fc3f7;border-radius:20px;background:#f1fbff;padding:12px}
+#gate .purpose input{width:auto;margin:0;accent-color:#43a047}
 #gate-msg,#apply-msg{font-weight:900;min-height:24px;color:#c62828}
 #apply-msg{color:#2e7d32}
 #adminBtn{position:fixed;right:14px;bottom:14px;z-index:9998;display:none;border:none;cursor:pointer;
@@ -631,6 +635,10 @@ document.getElementById("r-copy").onclick = function(){
   <h3>沒有密碼？申請／回饋</h3>
   <input id="apply-name" type="text" placeholder="你的名字／單位">
   <input id="apply-email" type="email" placeholder="Email（密碼寄到這裡）">
+  <div class="purpose" role="radiogroup" aria-label="申請用途">
+   <label><input type="radio" name="apply-purpose" value="trial">🎮 試玩（1 天）</label>
+   <label><input type="radio" name="apply-purpose" value="proof">✏️ 加入校正行列（1 個月）</label>
+  </div>
   <textarea id="apply-note" placeholder="你想幫忙校正哪個方言別？或想回饋什麼？"></textarea>
   <button id="apply-go">送出申請</button>
   <div id="apply-msg"></div>
@@ -688,8 +696,12 @@ document.getElementById("r-copy").onclick = function(){
    const email=document.getElementById("apply-email").value.trim();
    const msg=document.getElementById("apply-msg");
    if(!email){msg.textContent="請填 Email，密碼才能寄給你。";return;}
+   const purposeEl=document.querySelector('input[name="apply-purpose"]:checked');
+   if(!purposeEl){msg.textContent="請勾選用途：試玩（1 天）或加入校正行列（1 個月）。";return;}
+   const purpose=purposeEl.value==="proof"?"加入校正行列（1 個月）":"試玩（1 天）";
+   const note="【用途："+purpose+"】"+document.getElementById("apply-note").value.trim();
    rpc("lobby_apply",{p_email:email,p_name:document.getElementById("apply-name").value.trim(),
-     p_note:document.getElementById("apply-note").value.trim()})
+     p_note:note})
    .then(res=>{
      if(!res.ok){msg.textContent="Email 好像寫錯了，再檢查一下。";return;}
      msg.textContent=res.already
@@ -698,7 +710,7 @@ document.getElementById("r-copy").onclick = function(){
      if(!res.already){ /* 同步寄一份到清大信箱 */
        const fd=new FormData();
        fd.append("_subject","族語系統空間密碼申請："+email);
-       fd.append("message","姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email+"\n說明："+document.getElementById("apply-note").value);
+       fd.append("message","姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email+"\n用途："+purpose+"\n說明："+document.getElementById("apply-note").value);
        fetch("https://formsubmit.co/ajax/niun33@gapp.nthu.edu.tw",{method:"POST",headers:{Accept:"application/json"},body:fd}).catch(()=>{});
      }
    }).catch(()=>{msg.textContent="申請系統還沒啟用，請直接寫信到 niun33@gapp.nthu.edu.tw。";});
@@ -710,6 +722,21 @@ document.getElementById("r-copy").onclick = function(){
  const panel=document.getElementById("adminPanel");
  const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function admin(action,payload){ return rpc("lobby_admin",{pw:myPw,action,payload:payload||{}}); }
+ function purposeOf(a){ const m=String(a.note||"").match(/^【用途：([^】]+)】/); return m?m[1]:"未勾選（舊申請）"; }
+ function isProof(a){ return purposeOf(a).indexOf("校正")>=0; }
+ function suggestPw(email){
+   const parts=String(email||"").toLowerCase().split("@");
+   let pool=((parts[0]||"")+(parts[1]||"")).replace(/[^a-z0-9]/g,"");
+   if(!pool) pool="niun";
+   while(pool.length<6) pool+=pool;
+   return pool.slice(0,6);
+ }
+ function suggestExpiry(a){
+   const d=new Date();
+   if(isProof(a)) d.setMonth(d.getMonth()+1); else d.setDate(d.getDate()+1);
+   const pad=n=>String(n).padStart(2,"0");
+   return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+ }
  function refresh(){
    admin("overview").then(res=>{
      if(!res.ok) return;
@@ -718,10 +745,13 @@ document.getElementById("r-copy").onclick = function(){
        (p.expires_at?new Date(p.expires_at).toLocaleDateString():"不過期")+"</td><td>"+
        (p.revoked?"已作廢":p.expired?"已到期":"有效")+"</td><td>"+
        (p.is_admin||p.revoked?"":'<button data-revoke="'+p.id+'">作廢</button>')+"</td></tr>").join("")+"</table>";
+     window.__lobbyApps=res.applications;
      document.getElementById("adm-apps").innerHTML=res.applications.length?
-       "<table><tr><th>申請人</th><th>Email</th><th>說明</th><th>狀態</th><th></th></tr>"+
-       res.applications.map(a=>"<tr><td>"+esc(a.name)+"</td><td>"+esc(a.email)+"</td><td>"+esc(a.note)+"</td><td>"+
+       "<table><tr><th>申請人</th><th>Email</th><th>用途</th><th>說明</th><th>建議密碼／到期</th><th>狀態</th><th></th></tr>"+
+       res.applications.map((a,i)=>"<tr><td>"+esc(a.name)+"</td><td>"+esc(a.email)+"</td><td>"+esc(purposeOf(a))+"</td><td>"+
+       esc(String(a.note||"").replace(/^【用途：[^】]+】/,""))+"</td><td>"+esc(suggestPw(a.email))+"／"+suggestExpiry(a)+"</td><td>"+
        (a.status==="answered"?"已回覆":"待處理")+"</td><td>"+
+       '<button data-fill="'+i+'">帶入發放</button>'+
        (a.status==="answered"?"":'<button data-answered="'+esc(a.email)+'">標記已回覆</button>')+"</td></tr>").join("")+"</table>"
        :"還沒有申請。";
      document.getElementById("adm-usage").innerHTML="<table><tr><th>誰</th><th>登入</th><th>停留</th><th>回饋</th><th>開遊戲</th><th>最近</th></tr>"+
@@ -733,6 +763,15 @@ document.getElementById("r-copy").onclick = function(){
        esc(u.label)+"</td><td>"+esc(u.event)+"</td><td>"+esc(u.game)+"</td></tr>").join("")+"</table>";
      panel.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>admin("revoke",{id:+b.dataset.revoke}).then(refresh));
      panel.querySelectorAll("[data-answered]").forEach(b=>b.onclick=()=>admin("mark_answered",{email:b.dataset.answered}).then(refresh));
+     panel.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{
+       const a=(window.__lobbyApps||[])[+b.dataset.fill]; if(!a) return;
+       document.getElementById("adm-label").value=(isProof(a)?"校正-":"試玩-")+(a.name||a.email);
+       document.getElementById("adm-recipient").value=a.name||a.email;
+       document.getElementById("adm-pw").value=suggestPw(a.email);
+       document.getElementById("adm-expiry").value=suggestExpiry(a);
+       document.getElementById("adm-msg").textContent="已帶入：密碼 "+suggestPw(a.email)+"，到期 "+suggestExpiry(a)+"（"+purposeOf(a)+"），確認後按發放。";
+       panel.scrollTop=0;
+     });
    }).catch(()=>{});
  }
  document.getElementById("adminBtn").onclick=()=>{panel.style.display="block";refresh();};
