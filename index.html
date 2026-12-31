@@ -728,12 +728,15 @@ document.getElementById("r-copy").onclick = function(){
      if(!res.ok){msg.textContent="Email 好像寫錯了，再檢查一下。";return;}
      localStorage.setItem("niun-lobby-applied",email);
      msg.textContent=res.already
-       ?"你已經申請過了，不用再填；Niun 回覆後會寄密碼到這個信箱。"
-       :"申請送出了！Niun 審核後會寄密碼到你的信箱。";
+       ?"你已經申請過了，不用再填；密碼已寄到你申請的信箱，找不到請寫信給 Niun。"
+       :(res.auto_issued
+         ?"申請通過！你的密碼是「"+res.password+"」（"+purpose+"，到期 "+String(res.expires_at||"").slice(0,10)+"）。請先記下來，密碼也會寄到你的信箱，上面輸入密碼就能進大廳。"
+         :"申請送出了！Niun 會寄密碼到你的信箱。");
+     if(res.auto_issued) document.getElementById("gate-pw").value=res.password;
      if(!res.already){ /* 同步寄一份到清大信箱 */
        const fd=new FormData();
-       fd.append("_subject","族語系統空間密碼申請："+email);
-       fd.append("message","裝置："+dev+"\n姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email+"\n用途："+purpose+"\n說明："+document.getElementById("apply-note").value);
+       fd.append("_subject","族語系統空間密碼申請（已自動發放）："+email);
+       fd.append("message","裝置："+dev+"\n姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email+"\n用途："+purpose+"\n自動發放密碼："+(res.password||"未發放")+"\n到期："+(res.expires_at||"")+"\n說明："+document.getElementById("apply-note").value);
        fetch("https://formsubmit.co/ajax/niun33@gapp.nthu.edu.tw",{method:"POST",headers:{Accept:"application/json"},body:fd}).catch(()=>{});
      }
    }).catch(()=>{msg.textContent="申請系統還沒啟用，請直接寫信到 niun33@gapp.nthu.edu.tw。";});
