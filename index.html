@@ -691,7 +691,7 @@ document.getElementById("r-copy").onclick = function(){
      if(res.ok){ myPw=pw; localStorage.setItem("niun-lobby-pw",pw); enter(res); return true; }
      localStorage.removeItem("niun-lobby-pw"); myPw="";
      gate.style.display="block";
-     if(!quiet) document.getElementById("gate-msg").textContent="密碼不對，或已經到期／被作廢了。";
+     if(!quiet) document.getElementById("gate-msg").textContent=res.expired?(res.purpose==="trial"?"試玩時間到了，謝謝你來玩！想繼續玩的話，歡迎加入校正行列，或額外申請喔。":"密碼到期了。如果你有幫忙校正，系統會自動續約；完全沒有開啟使用的話就會失效，謝謝你的理解。"):"密碼不對，或已經被作廢了。";
      return false;
    }).catch(()=>{ /* 後端錯誤：顯示密碼門並說明，不再默默放行 */
      gate.style.display="block";
@@ -727,7 +727,13 @@ document.getElementById("r-copy").onclick = function(){
    .then(res=>{
      if(!res.ok){msg.textContent="Email 好像寫錯了，再檢查一下。";return;}
      localStorage.setItem("niun-lobby-applied",email);
-     msg.textContent=res.already
+     msg.textContent=res.gentle_block
+       ?"謝謝你想加入校正行列。因為校正名額是留給真的會進來使用、幫忙看內容的老師，你上次申請後還沒有開啟使用，這次先不發放喔。等你確定有時間一起校正，再寫信給 Niun，我們很歡迎你。"
+       :res.renewed
+       ?"謝謝你幫忙校正！你的密碼已自動續約到 "+String(res.expires_at||"").slice(0,10)+"，用原來的密碼就能繼續進大廳。"
+       :res.trial_expired
+       ?"試玩時間到了，謝謝你來玩！想繼續玩的話，歡迎加入校正行列，或額外申請喔。"
+       :res.already
        ?"你已經申請過了，不用再填；密碼已寄到你申請的信箱，找不到請寫信給 Niun。"
        :(res.auto_issued
          ?"申請通過！你的密碼是「"+res.password+"」（"+purpose+"，到期 "+String(res.expires_at||"").slice(0,10)+"）。請先記下來，密碼也會寄到你的信箱，上面輸入密碼就能進大廳。"
