@@ -145,7 +145,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 .sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
 
 /* 同機雙人快捷鍵：標在每個答案格最前面，左玩家 W A S D、右玩家小鍵盤 1 2 3 4 */
-.sideOpts .opt{display:flex;align-items:center;justify-content:center;gap:8px}
+.sideOpts .opt,#opts:not(.duoOpts) .opt{display:flex;align-items:center;justify-content:center;gap:8px}
 .keyCap{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 4px;background:#fffdf4;border:2px solid #8a6b45;border-bottom-width:4px;border-radius:8px;font-size:16px;font-weight:900;line-height:1;color:#33261a}
 .keyCap.p1{border-color:#b3540e;color:#b3540e}.keyCap.p2{border-color:#1d5fa8;color:#1d5fa8}
 @media(max-width:640px){.keyCap{display:none}}
@@ -695,7 +695,7 @@ function nextRound(){
  if(G.mode!=="ai"){renderQ2P();return}
  $("opts").className="";
  const label=o=>currentQ.type==="bu2zh"?o.z:o.b;
- $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${label(o)}</button>`).join("");
+ $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${soloKeyCap(i)}<span>${label(o)}</span></button>`).join("");
  document.querySelectorAll(".opt").forEach((b,i)=>{later(()=>b.classList.add("show"),250*(i+1));b.onclick=()=>answer(i)});
  qStart=performance.now();
  const[_,lo,hi]=DIFFS[diff];aiTime=lo+Math.random()*(hi-lo)+(currentQ.type==="cloze"?5000:0);
@@ -850,7 +850,7 @@ function aiAttack(playerCanDefend){
    const rq=rescueQuestion();const word=rq.word,opts=rq.opts;
    rescuePrompt(rq,"");
    $("opts").style.display="grid";
-   $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+   $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${soloKeyCap(i)}<span>${o.b}</span></button>`).join("");
    const t0=performance.now();let done=false;animateTimer(6000);answered=false;
    document.querySelectorAll(".opt").forEach((b,i)=>b.onclick=()=>{
      if(done)return;done=true;answered=true;
@@ -899,7 +899,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-$("helpBtn").onclick=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：空白鍵集氣投擲。");
+$("helpBtn").onclick=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
 document.addEventListener("keydown",e=>{
  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(e.code==="Space"&&G&&G.phase==="q"){e.preventDefault()}
@@ -1094,6 +1094,8 @@ function setQDeadline(ms){
 /* 同機雙人按鍵標籤：依該邊顯示位置對應，玩家1 W A S D、玩家2 小鍵盤 1 2 3 4 */
 const DUO_KEYS={p:["W","A","S","D"],a:["1","2","3","4"]};
 const keyCap=(side,pos)=>`<span class="keyCap ${side==="p"?"p1":"p2"}" aria-hidden="true">${DUO_KEYS[side][pos]||""}</span>`;
+/* 單人（及線上各一台）按鍵標籤：選項前面標 1 2 3 4，對應主鍵盤數字鍵 */
+const soloKeyCap=pos=>`<span class="keyCap" aria-hidden="true">${pos+1}</span>`;
 /* 同機雙人：兩邊選項各自打亂，且保證順序不同，不能照抄對方位置 */
 function duoOrders(n){
  const idx=()=>shuffle([...Array(n).keys()]);
@@ -1115,7 +1117,7 @@ function renderQ2P(){
    b.onclick=()=>answerLocal(b.dataset.side,+b.dataset.i)});
  }else{ /* online host */
   $("opts").className="";$("opts").style.display="grid";
-  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${label(o)}</button>`).join("");
+  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${soloKeyCap(i)}<span>${label(o)}</span></button>`).join("");
   document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),200*(i+1));
    b.onclick=()=>answerOnlineHost(i)});
   netSend({t:"q",round:G.round,word:wordRef(currentQ.word),type:currentQ.type,opts:currentQ.opts.map(wordRef),blank:currentQ.blank,ans:currentQ.ans,correctIdx:currentQ.correctIdx});
@@ -1309,7 +1311,7 @@ function rescueUI2P(defender,onDone){
   $("opts").innerHTML=rside("p",orders[0])+rside("a",orders[1]);
  }else{
   $("opts").className="";$("opts").style.display="grid";
-  $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+  $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${soloKeyCap(i)}<span>${o.b}</span></button>`).join("");
  }
  const t0=performance.now();let done=false;answered=false;animateTimer(6000);
  document.querySelectorAll("#opts .opt:not(:disabled)").forEach(b=>b.onclick=()=>{
@@ -1503,7 +1505,7 @@ function guestRenderQ(msg){
  else if(msg.type==="cloze"){q.innerHTML=`✏️ 克漏字：${msg.blank}<br><small>（中文：${word.z}）選正確的單字填進去</small>`}
  else if(msg.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
- $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${qLabel(o)}</button>`).join("");
+ $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${soloKeyCap(i)}<span>${qLabel(o)}</span></button>`).join("");
  document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),200*(i+1));
   b.onclick=()=>{
    if(answered)return;answered=true;
@@ -1539,7 +1541,7 @@ function guestDefense(msg){
   $("opts").innerHTML=rside("p",orders[0])+rside("a",orders[1]);
  }else{
   $("opts").className="";$("opts").style.display="grid";
-  $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
+  $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${soloKeyCap(i)}<span>${o.b}</span></button>`).join("");
  }
  const t0=performance.now();let done=false;answered=false;animateTimer(6000);
  document.querySelectorAll("#opts .opt:not(:disabled)").forEach(b=>b.onclick=()=>{
