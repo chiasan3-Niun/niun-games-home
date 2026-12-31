@@ -114,15 +114,24 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 .small{font-size:13px;color:#6b5a45;text-align:center;line-height:1.6}
 #review{text-align:left;font-size:17px;line-height:1.9}
 #review button{font-size:15px;border-radius:8px;border:2px solid #8a6b45;background:#fff;padding:2px 10px}
-@media(max-width:640px){.mgrid,.shopGrid{grid-template-columns:repeat(3,1fr)}.fighter{width:38vw}#scene{flex-basis:46%}.opt{min-height:60px;padding:12px 6px}
-header .t{font-size:15px;white-space:nowrap;overflow:hidden}.ib{min-width:36px;height:36px}
+@media(max-width:640px){.mgrid,.shopGrid{grid-template-columns:repeat(3,1fr)}
+/* 手機對戰：怪獸縮小、拉開距離，投擲弧線看得清；血條在怪獸上方、山風在最上排不重疊 */
+#scene{flex-basis:36%;min-height:205px}
+.fighter{width:25vw;bottom:3%}#pF{left:2%}#aF{right:2%}
+.hpbox{position:absolute;bottom:calc(100% + 4px);width:37vw;font-size:12px;padding:2px 6px;line-height:1.25}
+#pF .hpbox{left:-2vw}#aF .hpbox{right:-2vw}
+.hpbar{height:9px}
+#wind{top:6px;font-size:13px;padding:3px 10px;z-index:3}
+#proj{width:34px;height:34px}
+.opt{min-height:56px;padding:10px 6px}
+header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;height:34px;font-size:15px}
 .mon img{max-height:9vh}.mon{font-size:13px}.chip{font-size:15px;padding:8px 12px}.big{font-size:20px;padding:12px 24px}
  .card{padding:10px}.sideOpts .opt{font-size:15px;min-height:52px}
 #banner{font-size:16px}#qbox{font-size:20px}
-#scrBattle.duo #scene{flex-basis:34%;min-height:170px}
-#scrBattle.duo .fighter{width:31vw}
-#scrBattle.duo .hpbox{font-size:12px;padding:2px 5px}
-#scrBattle.duo #wind{font-size:13px;padding:3px 10px}
+#scrBattle.duo #scene{flex-basis:32%;min-height:185px}
+#scrBattle.duo .fighter{width:23vw}
+#scrBattle.duo .hpbox{font-size:11px;padding:2px 5px;width:36vw}
+#scrBattle.duo #wind{font-size:12px;padding:2px 8px}
 #duoCharge{gap:8px}.chargeSide{padding:6px}.chargeSide .cbar{height:20px;margin:4px 0}
 .throwSide{font-size:15px;padding:10px 4px}.sideTag{font-size:14px}
 .barRow{font-size:14px;gap:6px}.barRow .lab{flex-basis:118px}.barRow .num{flex-basis:92px}
@@ -303,6 +312,16 @@ function filteredBank(g,t,subs){const bank=bankOf(g,t)||[];const ks=subs===undef
 const rangeLabel=(g,t,subs)=>{const ks=subs===undefined?selSubKeys(g,t):subs;
  const base=groupName(g)+"・"+typeName(t);
  if(!ks||!ks.length)return base+"・全部";
+ if(t==="manual"){
+  const stages=[...new Set(ks.map(k=>k.split(".")[0]))].sort((a,b)=>a-b);
+  const content=(ks.find(k=>k.split(".")[2])||"").split(".")[2]||"";
+  const parts=stages.map(st=>{
+   const ls=[...new Set(ks.filter(k=>k.split(".")[0]===st&&k.split(".")[1]).map(k=>+k.split(".")[1]))].sort((a,b)=>a-b);
+   const whole=ks.some(k=>k===st)||ls.length>=10;
+   return "第"+st+"階"+(whole?"全部課":"第"+ls.join("、")+"課");
+  });
+  return base+"・"+parts.join("＋")+(content?"・"+(content==="課文"?"課文克漏字":content):"");
+ }
  const labs=ks.map(k=>subLabel(t,k));
  return base+"・"+(labs.length>3?labs.slice(0,3).join("、")+"等"+labs.length+"類":labs.join("、"))};
 const wkey=(g,t,w)=>g+"|"+t+"|"+w.b+"|"+w.z;
@@ -389,6 +408,28 @@ function speak(w,g){if(!hasAudio(w))return;const grp=g||(G?G.group:selGroup);
   else ensureAlpha(grp).then(()=>play(window.ALPHA_AUDIO[grp]&&window.ALPHA_AUDIO[grp][w.a]))}
  else if(typeof w.a==="string"&&(w.a.startsWith("sound/")||w.a.startsWith("http"))){duck();new Audio(w.a.startsWith("http")?w.a:"https://d2y1wf6g5bpaph.cloudfront.net/"+w.a).play().catch(()=>{})}
  else play(w.a)}
+/* 12階複選狀態：階可多選、課可多選（跨階），內容（生詞/課文）套用到所有選的課 */
+function manualSel(g){
+ if(!save.manualSel)save.manualSel={};
+ if(save.manualSel[g])return save.manualSel[g];
+ const ks=selSubKeys(g,"manual")||[],stages=[],lessons=[];let content="";
+ ks.forEach(k=>{const a=k.split(".");if(!stages.includes(a[0]))stages.push(a[0]);
+  if(a[1]&&!lessons.includes(a[0]+"."+a[1]))lessons.push(a[0]+"."+a[1]);
+  if(a[2])content=a[2]});
+ return save.manualSel[g]={stages,lessons,content};
+}
+function applyManualSel(g){
+ const ms=manualSel(g),key=g+"|manual";
+ if(!ms.stages.length){delete save.selSubs[key];persist();return}
+ const keys=[];
+ ms.stages.slice().sort((a,b)=>a-b).forEach(st=>{
+  const ls=ms.lessons.filter(l=>l.split(".")[0]===st).sort((a,b)=>a.split(".")[1]-b.split(".")[1]);
+  if(!ls.length&&!ms.content)keys.push(st);
+  else if(!ls.length){for(let i=1;i<=10;i++)keys.push(st+"."+i+"."+ms.content)}
+  else ls.forEach(l=>keys.push(ms.content?l+"."+ms.content:l));
+ });
+ save.selSubs[key]=keys;persist();
+}
 /* home */
 function renderHome(){
  $("rankLine").textContent=`段位 ${RANKS[save.rank]} 級（${TIER_NAMES[playerTier()]}級怪獸出沒中）　連勝 ${save.streak}/3　戰績 ${save.wins} 勝 ${save.losses} 敗`;
@@ -419,32 +460,44 @@ function renderHome(){
  document.querySelectorAll("#typeRow .chip:not(:disabled)").forEach(b=>b.onclick=()=>{selType=b.dataset.type;persist();homeStep=4;renderHome();tone(760)});
  const subs=window.BANKS[selGroup]?subcats(selGroup,selType):[],curKeys=selSubKeys(selGroup,selType);
  if(selType==="manual"){
-  /* 12階逐課：選階 → 選課 → 選生詞/課文克漏字（教材未標核心/補充單字，生詞為課文生詞去重） */
-  $("subLab").textContent="⑤ 12階教材：先選階、再選課、再選生詞或課文";
+  /* 12階逐課複選：選階（可多選）→ 選課（可多選）→ 生詞/課文克漏字 */
+  $("subLab").textContent="⑤ 12階教材：選階、選課都可以複選，再選生詞或課文";
   const bank=bankOf(selGroup,"manual")||[];
-  const cur=(curKeys&&curKeys[0])||"";const cp=cur.split(".");
+  const ms=manualSel(selGroup);
   const cnt=prefix=>bank.filter(w=>{const k=subKey(w,"manual");return !prefix||k===prefix||k.startsWith(prefix+".")}).length;
-  const chip=(key,label,n,sel)=>`<button class="chip ${sel?'sel':''}" data-sub="${key}">${label}<small>${fmt(n)} 題</small></button>`;
-  let html='<div style="width:100%"><div class="stepLab" style="font-size:15px">選階</div><div class="row">'+
-   chip("","全部階",cnt(""),!cp[0])+
-   Array.from({length:12},(_,i)=>chip(String(i+1),"第"+(i+1)+"階",cnt(String(i+1)),cp[0]===String(i+1))).join("")+"</div>";
-  if(cp[0]){
-   const titles={};bank.forEach(w=>{const m=(w.e||"").match(new RegExp("第"+cp[0]+"階・第(\\d+)課〈([^〉]*)〉"));if(m)titles[m[1]]=m[2]});
-   html+='<div class="stepLab" style="font-size:15px">選課（第'+cp[0]+'階）</div><div class="row">'+
-    chip(cp[0],"全部課",cnt(cp[0]),!cp[1])+
-    Array.from({length:10},(_,i)=>{const L=String(i+1);return chip(cp[0]+"."+L,"第"+L+"課"+(titles[L]?" "+titles[L]:""),cnt(cp[0]+"."+L),cp[1]===L)}).join("")+"</div>";
-   if(cp[1]){
-    html+='<div class="stepLab" style="font-size:15px">選內容（第'+cp[0]+'階第'+cp[1]+'課）</div><div class="row">'+
-     chip(cp[0]+"."+cp[1],"全部",cnt(cp[0]+"."+cp[1]),!cp[2])+
-     chip(cp[0]+"."+cp[1]+".生詞","📝 生詞",cnt(cp[0]+"."+cp[1]+".生詞"),cp[2]==="生詞")+
-     chip(cp[0]+"."+cp[1]+".課文","✏️ 課文克漏字",cnt(cp[0]+"."+cp[1]+".課文"),cp[2]==="課文")+"</div>"+
-     '<div class="small">教材本身沒有標「核心單字／補充單字」，生詞是這一課課文裡的單字（去重）；課文用原句挖空出克漏字。</div>';
-   }
+  const chip=(act,key,label,n,sel)=>`<button class="chip ${sel?'sel':''}" data-act="${act}" data-sub="${key}">${label}<small>${fmt(n)} 題</small></button>`;
+  let html='<div style="width:100%"><div class="stepLab" style="font-size:15px">選階（可複選）</div><div class="row">'+
+   chip("allstage","","全部階",cnt(""),!ms.stages.length)+
+   Array.from({length:12},(_,i)=>{const st=String(i+1);return chip("stage",st,"第"+st+"階",cnt(st),ms.stages.includes(st))}).join("")+"</div>";
+  ms.stages.slice().sort((a,b)=>a-b).forEach(st=>{
+   const titles={};bank.forEach(w=>{const m=(w.e||"").match(new RegExp("第"+st+"階・第(\\d+)課〈([^〉]*)〉"));if(m)titles[m[1]]=m[2]});
+   const lsInStage=ms.lessons.filter(l=>l.split(".")[0]===st);
+   html+='<div class="stepLab" style="font-size:15px">選課（第'+st+'階，可複選）</div><div class="row">'+
+    chip("alllesson",st,"全部課",cnt(st),!lsInStage.length)+
+    Array.from({length:10},(_,i)=>{const L=String(i+1),lk=st+"."+L;return chip("lesson",lk,"第"+L+"課"+(titles[L]?" "+titles[L]:""),cnt(lk),ms.lessons.includes(lk))}).join("")+"</div>";
+  });
+  if(ms.stages.length){
+   const scopeN=filteredBank(selGroup,"manual").length;
+   html+='<div class="stepLab" style="font-size:15px">選內容（套用到選的課）</div><div class="row">'+
+    chip("content","","全部",scopeN,!ms.content)+
+    chip("content","生詞","📝 生詞",bank.filter(w=>{const k=subKey(w,"manual");return k.endsWith(".生詞")&&(selSubKeys(selGroup,"manual")||[]).some(sel=>k===sel||k.startsWith(sel.replace(/\.(生詞|課文)$/,"")+"."))}).length,ms.content==="生詞")+
+    chip("content","課文","✏️ 課文克漏字",bank.filter(w=>{const k=subKey(w,"manual");return k.endsWith(".課文")&&(selSubKeys(selGroup,"manual")||[]).some(sel=>k===sel||k.startsWith(sel.replace(/\.(生詞|課文)$/,"")+"."))}).length,ms.content==="課文")+"</div>"+
+    '<div class="small">教材本身沒有標「核心單字／補充單字」，生詞是課文裡的單字（去重）；課文用原句挖空出克漏字。課選越多題目越多。</div>';
   }
   $("subRow").innerHTML=html+"</div>"+(window.BANKS[selGroup]?"":'<span class="small">載入題庫中…</span>');
-  document.querySelectorAll("#subRow .chip").forEach(b=>b.onclick=()=>{const key=selGroup+"|manual";
-   if(!b.dataset.sub)delete save.selSubs[key];else save.selSubs[key]=[b.dataset.sub];
-   persist();renderHome();tone(720)});
+  document.querySelectorAll("#subRow .chip").forEach(b=>b.onclick=()=>{
+   const act=b.dataset.act,v=b.dataset.sub,ms2=manualSel(selGroup);
+   if(act==="allstage"){ms2.stages=[];ms2.lessons=[];ms2.content=""}
+   else if(act==="stage"){
+    if(ms2.stages.includes(v)){ms2.stages=ms2.stages.filter(x=>x!==v);ms2.lessons=ms2.lessons.filter(l=>l.split(".")[0]!==v)}
+    else ms2.stages.push(v);
+   }
+   else if(act==="alllesson"){ms2.lessons=ms2.lessons.filter(l=>l.split(".")[0]!==v)}
+   else if(act==="lesson"){
+    ms2.lessons=ms2.lessons.includes(v)?ms2.lessons.filter(x=>x!==v):[...ms2.lessons,v];
+   }
+   else if(act==="content"){ms2.content=v}
+   applyManualSel(selGroup);renderHome();tone(720)});
  }else{
   $("subLab").textContent="⑤ 選範圍（"+({comp:"學習詞表主題",cert:"認證級別",alpha:"字母"}[selType])+"，可多選，不選＝全部）";
   $("subRow").innerHTML=`<button class="chip ${!curKeys?'sel':''}" data-sub="__all">全部<small>${fmt(((BANK_COUNTS[selGroup]||{})[selType]||[0])[0])} 題</small></button>`+
