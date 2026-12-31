@@ -132,7 +132,15 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 #itemPrev{left:16px}#itemNext{right:16px}
 #itemPos{position:absolute;top:58px;left:18px;z-index:3;background:rgba(255,248,234,.92);border-radius:999px;padding:7px 16px;font-weight:900;color:#5d3a08}
 @media(max-width:560px){#itemStage{bottom:37dvh;height:52dvh}#itemPanel{max-height:36dvh;padding:12px 16px;bottom:12px}#itemPrev,#itemNext{width:50px;height:50px;font-size:24px;top:38%}#itemPrev{left:8px}#itemNext{right:8px}}
-@media(prefers-reduced-motion:reduce){.itemCard:hover .itemImg,#itemGlow,#itemBig,#itemMonBig{animation:none}}
+/* 點開詳細頁：道具微微跳進來＋小星星輕輕閃，之後就慢慢漂浮（微微動就好） */
+#itemStage.pop #itemBig{animation:itemPop .55s cubic-bezier(.34,1.56,.64,1),itemFloat 2.6s ease-in-out .55s infinite}
+#itemStage.pop #itemMonBig{animation:itemPop .55s cubic-bezier(.34,1.56,.64,1) .08s backwards,itemWaddle 2.6s ease-in-out .63s infinite}
+@keyframes itemPop{0%{transform:translateX(-50%) translateY(26px) scale(.82) rotate(-3deg);opacity:0}60%{transform:translateX(-50%) translateY(-8px) scale(1.04) rotate(1.5deg);opacity:1}100%{transform:translateX(-50%) translateY(0) scale(1) rotate(-1.4deg);opacity:1}}
+#itemStage.pop #itemMonBig{animation-name:itemPopMon,itemWaddle}
+@keyframes itemPopMon{0%{transform:translateY(18px) scale(.85);opacity:0}60%{transform:translateY(-5px) scale(1.03);opacity:1}100%{transform:translateY(0) scale(1) rotate(-1.4deg);opacity:1}}
+.itemSpark{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#fffbe8,#ffd166 70%);box-shadow:0 0 10px 3px rgba(var(--glow),.8);opacity:0;pointer-events:none;animation:itemSpark 2.4s ease-in-out infinite}
+@keyframes itemSpark{0%,100%{opacity:0;transform:translateY(6px) scale(.6)}50%{opacity:.9;transform:translateY(-8px) scale(1)}}
+@media(prefers-reduced-motion:reduce){.itemCard:hover .itemImg,#itemGlow,#itemBig,#itemMonBig,#itemStage.pop #itemBig,#itemStage.pop #itemMonBig,.itemSpark{animation:none}}
 
 .mon.locked{opacity:.55;filter:grayscale(.45)}
 /* 商店：現在買得起的怪獸綠框金底＋光暈，一眼看得出來；買不起/段位未到灰暗 */
@@ -329,7 +337,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div id="itemPos"></div>
 <button class="idbtn" id="itemClose">✕ 關閉</button>
 <button class="idbtn" id="itemPrev" aria-label="上一個道具">‹</button>
-<div id="itemStage"><div id="itemGlow"></div><div id="itemShadow"></div><img id="itemBig" alt=""><img id="itemMonBig" alt=""></div>
+<div id="itemStage"><div id="itemGlow"></div><div id="itemShadow"></div><span class="itemSpark" style="left:16%;top:24%"></span><span class="itemSpark" style="left:78%;top:18%;animation-delay:.7s"></span><span class="itemSpark" style="left:86%;top:52%;animation-delay:1.3s"></span><span class="itemSpark" style="left:8%;top:58%;animation-delay:1.8s"></span><img id="itemBig" alt=""><img id="itemMonBig" alt=""></div>
 <button class="idbtn" id="itemNext" aria-label="下一個道具">›</button>
 <div id="itemPanel">
 <span class="itemNum" id="itemDetailNum"></span>
@@ -1785,6 +1793,7 @@ function showItem(){
  b.textContent=has?"✅ 已擁有這隻小妖怪":"還沒擁有這隻小妖怪";
  b.className=has?"got":"notyet";
  $("itemPos").textContent=(i+1)+" / "+MONSTERS.length;
+ const st=$("itemStage");st.classList.remove("pop");void st.offsetWidth;st.classList.add("pop");
 }
 function stepItem(d){itemIdx=(itemIdx+d+MONSTERS.length)%MONSTERS.length;showItem()}
 $("itemClose").onclick=()=>$("itemDetail").classList.remove("open");
