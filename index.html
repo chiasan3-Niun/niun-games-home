@@ -588,7 +588,7 @@ document.getElementById("r-copy").onclick = function(){
 };
 </script>
 
-<!-- ===== 大廳密碼門（後端未啟用時自動放行，不鎖 Yu） ===== -->
+<!-- ===== 大廳密碼門（後端未啟用時自動放行，不鎖 Niun） ===== -->
 <style>
 #gate{position:fixed;inset:0;z-index:9999;background:linear-gradient(180deg,#039be5,#81d4fa 55%,#fff8e1);
  display:none;overflow:auto;padding:28px 16px}
@@ -623,7 +623,7 @@ document.getElementById("r-copy").onclick = function(){
 </style>
 <div id="gate"><div class="box">
  <h2>🎮 Niun 的族語系統空間</h2>
- <p>這裡是邀請制測試空間，請輸入 Yu 給你的密碼。</p>
+ <p>這裡是邀請制測試空間，請輸入 Niun 給你的密碼。</p>
  <input id="gate-pw" type="password" placeholder="輸入密碼" autocomplete="current-password">
  <button id="gate-go">進入大廳</button>
  <div id="gate-msg"></div>
@@ -638,7 +638,7 @@ document.getElementById("r-copy").onclick = function(){
 </div></div>
 <button id="adminBtn">🔑 密碼管理</button>
 <div id="adminPanel"><div class="box">
- <h2>🔑 大廳密碼管理（Yu）</h2>
+ <h2>🔑 大廳密碼管理（Niun）</h2>
  <h3>發放新密碼</h3>
  <input id="adm-label" placeholder="標籤（例：巒群校正-王老師）">
  <input id="adm-recipient" placeholder="給誰">
@@ -676,7 +676,7 @@ document.getElementById("r-copy").onclick = function(){
      return false;
    }).catch(()=>{ /* 後端錯誤：顯示密碼門並說明，不再默默放行 */
      gate.style.display="block";
-     document.getElementById("gate-msg").textContent="登入系統設定未完成（後端函式錯誤），請 Yu 重跑修正版 SQL 後重新整理。";
+     document.getElementById("gate-msg").textContent="登入系統設定未完成（後端函式錯誤），請 Niun 重跑修正版 SQL 後重新整理。";
      return false; });
  }
  document.getElementById("gate-go").onclick=()=>{
@@ -693,8 +693,8 @@ document.getElementById("r-copy").onclick = function(){
    .then(res=>{
      if(!res.ok){msg.textContent="Email 好像寫錯了，再檢查一下。";return;}
      msg.textContent=res.already
-       ?"你已經申請過了，不用再填；Yu 回覆後會寄密碼到這個信箱。"
-       :"申請送出了！Yu 審核後會寄密碼到你的信箱。";
+       ?"你已經申請過了，不用再填；Niun 回覆後會寄密碼到這個信箱。"
+       :"申請送出了！Niun 審核後會寄密碼到你的信箱。";
      if(!res.already){ /* 同步寄一份到清大信箱 */
        const fd=new FormData();
        fd.append("_subject","族語系統空間密碼申請："+email);
@@ -749,7 +749,7 @@ document.getElementById("r-copy").onclick = function(){
  if(myPw) tryLogin(myPw,true);
  else rpc("lobby_login",{pw:"__probe__"}).then(()=>{gate.style.display="block";})
         .catch(()=>{gate.style.display="block";
-          document.getElementById("gate-msg").textContent="登入系統設定未完成（後端函式錯誤），請 Yu 重跑修正版 SQL 後重新整理。";});
+          document.getElementById("gate-msg").textContent="登入系統設定未完成（後端函式錯誤），請 Niun 重跑修正版 SQL 後重新整理。";});
 })();
 </script>
 </body>
