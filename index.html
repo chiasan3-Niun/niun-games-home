@@ -565,7 +565,7 @@ document.getElementById("r-send").onclick = function(){
   .then(r=>r.ok?r.json():Promise.reject(r.status)).then(res=>{
     if(!res.ok) throw 0;
     btn.textContent="✅ 已送出，謝謝回報！";
-    document.getElementById("r-msg").textContent="收到你的回報了，會存進後台，我們會檢查並修正！";
+    const m=document.getElementById("r-msg"); m.textContent="✅ 收到你的回報了！內容已存進後台，Niun 會檢查並修正。"; m.style.fontSize="20px"; m.scrollIntoView({behavior:"smooth",block:"center"});
     textEl.value=""; document.getElementById("r-file").value=""; document.getElementById("r-filemsg").textContent="";
     setTimeout(()=>{btn.disabled=false;btn.textContent="送出回報（不用帳號）";},3000);
   })
