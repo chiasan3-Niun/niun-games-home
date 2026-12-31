@@ -17,7 +17,7 @@ button{font-family:inherit;cursor:pointer}
 .screen{flex:1;display:none;flex-direction:column;min-height:0;padding:4px 12px 12px}
 .screen.on{display:flex}
 #scene{position:relative;flex:0 0 52%;min-height:200px;border-radius:22px;overflow:hidden;background:transparent;box-shadow:inset 0 0 0 3px #ffffff66}
-#answerZone{flex:1;display:flex;flex-direction:column;justify-content:flex-start;margin-top:8px;padding:2px 14px 10px;border-radius:22px;background:linear-gradient(rgba(255,253,244,.62),rgba(255,250,230,.78));box-shadow:inset 0 0 0 2px #ffffff88;backdrop-filter:blur(2px)}
+#answerZone{position:relative;flex:1;display:flex;flex-direction:column;justify-content:flex-start;margin-top:8px;padding:2px 14px 10px;border-radius:22px;background:linear-gradient(rgba(255,253,244,.62),rgba(255,250,230,.78));box-shadow:inset 0 0 0 2px #ffffff88;backdrop-filter:blur(2px)}
 .mtn{position:absolute;bottom:38%;width:0;height:0;border-left:16vw solid transparent;border-right:16vw solid transparent;border-bottom:26vh solid #7fae8e;opacity:.8}
 .fighter{position:absolute;bottom:5%;width:min(30vh,34vw);text-align:center;transition:transform .15s;z-index:2}
 .fighter::after{content:"";position:absolute;left:12%;right:12%;bottom:-4px;height:22px;background:radial-gradient(ellipse,#2e4a1e55,transparent 70%);border-radius:50%;z-index:-1}
@@ -136,6 +136,15 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 .throwSide{font-size:15px;padding:10px 4px}.sideTag{font-size:14px}
 .barRow{font-size:14px;gap:6px}.barRow .lab{flex-basis:118px}.barRow .num{flex-basis:92px}
 .sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
+
+/* 同機雙人快捷鍵提示：只佔答題區左右空位，不擋選項、不吃點擊 */
+.keyHint{display:none;position:absolute;top:50%;transform:translateY(-50%);width:78px;z-index:4;pointer-events:none;text-align:center;font-size:12px;font-weight:900;line-height:1.9;color:#6b4a1f;background:rgba(255,253,244,.72);border:2px dashed #d9c39a;border-radius:14px;padding:8px 2px}
+.keyHint .who{font-size:13px}
+.keyHint.p1{left:4px;color:#b3540e}.keyHint.p2{right:4px;color:#1d5fa8}
+.keyHint kbd{display:inline-block;min-width:20px;padding:0 3px;margin:0 1px;background:#fffdf4;border:2px solid #8a6b45;border-bottom-width:4px;border-radius:6px;font-family:inherit;font-size:12px;line-height:1.5;color:#33261a}
+#scrBattle.duo .keyHint{display:block}
+#scrBattle.duo #opts,#scrBattle.duo #duoCharge{max-width:min(1100px,calc(100% - 176px))}
+@media(max-width:640px){#scrBattle.duo .keyHint{display:none}#scrBattle.duo #opts,#scrBattle.duo #duoCharge{max-width:1100px}}
 </style></head><body><div id="bgLayer"></div><div id="app">
 <header><div class="t">👹 怪獸搶答大戰 <span style="font-size:.65em">26 種方言別</span></div>
 <button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
@@ -201,7 +210,10 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div class="fighter" id="pF"><div class="hpbox"><span id="pName"></span> <span id="pHpTxt"></span><div class="hpbar"><div class="hpfill" id="pHp"></div></div></div><img id="pImg"></div>
 <div class="fighter" id="aF"><div class="hpbox"><span id="aName"></span> <span id="aHpTxt"></span><div class="hpbar"><div class="hpfill" id="aHp"></div></div></div><img id="aImg"></div>
 </div>
-<div id="answerZone"><div id="banner"></div><div id="qbox"></div>
+<div id="answerZone">
+<div class="keyHint p1" aria-hidden="true"><div class="who">👈 玩家1</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></div><div>答題／防禦</div><div>按住 <kbd>A</kbd></div><div>集氣攻擊</div></div>
+<div class="keyHint p2" aria-hidden="true"><div class="who">玩家2 👉</div><div><kbd>7</kbd><kbd>8</kbd><kbd>9</kbd><kbd>0</kbd></div><div>答題／防禦</div><div>按住 <kbd>L</kbd></div><div>集氣攻擊</div></div>
+<div id="banner"></div><div id="qbox"></div>
 <div id="timerWrap"><div id="timer"></div></div>
 <div id="opts"></div>
 <div id="chargeWrap"><div id="chargeBar"><div id="chargeFill"></div><div id="refMark"></div></div>
