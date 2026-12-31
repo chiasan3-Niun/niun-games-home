@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Niun 的族語遊戲樂園</title>
+<title>Niun 的族語系統空間</title>
 <meta name="description" content="Niun 設計的族語學習遊戲總入口：依方言別、依練習內容搜尋，點進去就能玩。設計者 Niun Istasipal">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
@@ -14,14 +14,14 @@
   /* ---------- Hero : casual-game lobby sky ---------- */
   header{position:relative;overflow:hidden;text-align:center;
     background:linear-gradient(180deg,#039be5 0%,#29b6f6 45%,#81d4fa 78%,#c8f2c0 100%);
-    padding:44px 16px 74px}
-  header h1{position:relative;z-index:3;font-size:clamp(26px,7vw,58px);font-weight:900;letter-spacing:1px;color:#fff;line-height:1.25;
+    padding:22px 16px 46px}
+  header h1{position:relative;z-index:3;font-size:clamp(22px,5.6vw,40px);font-weight:900;letter-spacing:1px;color:#fff;line-height:1.25;
     text-shadow:-2px -2px 0 #0277bd,2px -2px 0 #0277bd,-2px 2px 0 #0277bd,2px 2px 0 #0277bd,
       0 4px 0 #01579b,0 8px 0 rgba(1,87,155,.55),0 14px 24px rgba(1,60,110,.35)}
-  header .sub{position:relative;z-index:3;display:inline-block;margin-top:16px;background:rgba(255,255,255,.94);
-    color:#00695c;font-weight:800;font-size:clamp(14px,3.6vw,18px);padding:8px 22px;border-radius:999px;
+  header .sub{position:relative;z-index:3;display:inline-block;margin-top:8px;background:rgba(255,255,255,.94);
+    color:#00695c;font-weight:800;font-size:clamp(12.5px,3.2vw,15px);padding:5px 16px;border-radius:999px;
     box-shadow:0 5px 0 rgba(0,105,92,.35),0 10px 18px rgba(1,60,110,.18)}
-  .counter{position:relative;z-index:3;margin-top:14px;display:flex;gap:8px;justify-content:center;align-items:center}
+  .counter{position:relative;z-index:3;margin-top:8px;display:flex;gap:8px;justify-content:center;align-items:center}
   .counter span{background:#ffca28;color:#5d4037;font-weight:900;font-size:13px;padding:3px 14px;border-radius:999px;
     box-shadow:0 4px 0 #f59f00}
   .counter img{height:22px;border-radius:6px}
@@ -36,12 +36,12 @@
   .s3{top:130px;left:6%;animation-delay:1.3s;font-size:16px}.s4{top:22px;right:8%;animation-delay:.4s}
   @keyframes floaty{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-9px) rotate(8deg)}}
   @media(prefers-reduced-motion:reduce){.spark{animation:none}}
-  .hills{position:absolute;left:0;right:0;bottom:-2px;z-index:2;width:100%;height:64px;display:block}
+  .hills{position:absolute;left:0;right:0;bottom:-2px;z-index:2;width:100%;height:40px;display:block}
   /* ---------- Search / filter panel ---------- */
-  .toolbar{max-width:1180px;margin:-38px auto 0;padding:0 14px;position:relative;z-index:5}
-  .toolbar-inner{background:#fff;border-radius:28px;padding:20px 20px 16px;
+  .toolbar{max-width:1180px;margin:-24px auto 0;padding:0 14px;position:relative;z-index:5}
+  .toolbar-inner{background:#fff;border-radius:24px;padding:14px 16px 12px;
     border:3px solid #fff;box-shadow:0 8px 0 #ffb300,0 22px 36px rgba(80,60,0,.18);
-    display:flex;flex-direction:column;gap:14px}
+    display:flex;flex-direction:column;gap:10px}
   .row{display:flex;gap:14px;flex-wrap:wrap}
   .row>*{flex:1 1 220px}
   label.flabel{font-size:15px;font-weight:900;color:#00695c;display:block;margin-bottom:6px;letter-spacing:1px}
@@ -72,7 +72,7 @@
     font-size:14px;cursor:pointer;font-family:inherit;padding:8px 18px;border-radius:999px;box-shadow:0 5px 0 #b71c1c}
   #clearBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #b71c1c}
   /* ---------- Game cards : level tiles ---------- */
-  main{max-width:1180px;margin:0 auto;padding:30px 14px 44px}
+  main{max-width:1180px;margin:0 auto;padding:18px 14px 44px}
   .grid{display:grid;grid-template-columns:1fr;gap:26px}
   @media(min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
   @media(min-width:1024px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -88,6 +88,15 @@
   .card::after{content:"★";position:absolute;top:-14px;right:14px;z-index:2;width:42px;height:42px;line-height:42px;
     text-align:center;font-size:22px;color:#fff;background:radial-gradient(circle at 35% 30%,#ffe082,#ffb300 70%);
     border:3px solid #fff;border-radius:50%;box-shadow:0 5px 0 #f59f00,0 8px 14px rgba(0,0,0,.18);transform:rotate(12deg)}
+
+  /* ---------- Latest / weekly featured frame (quiet gold, no animation) ---------- */
+  .card.latest{border:3px solid #d4a017;box-shadow:0 9px 0 #d4a017,0 20px 32px rgba(120,90,0,.20)}
+  .card.featured{border:3px solid #b8860b;background:linear-gradient(180deg,#fffdf4,#fff8e1);
+    box-shadow:0 9px 0 #b8860b,0 0 0 3px #f6e2a0,0 22px 34px rgba(120,90,0,.22)}
+  .card-badges{position:absolute;top:10px;left:10px;z-index:3;display:flex;gap:6px;flex-wrap:wrap}
+  .card-badge{font-size:12.5px;font-weight:900;line-height:1.3;padding:3px 11px;border-radius:999px;
+    border:2px solid #d4a017;background:#fff8e1;color:#7a5c00;box-shadow:0 3px 0 rgba(184,134,11,.55)}
+  .card-badge.featured-badge{background:#b8860b;border-color:#8d6e00;color:#fff}
   .card img.shot{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#e1f5fe;
     border-radius:18px;border:3px solid #eceff1}
   .card .body{padding:14px 8px 0;display:flex;flex-direction:column;gap:10px;flex:1}
@@ -146,13 +155,57 @@
   .card .report-btn{margin-top:10px;display:block;text-align:center;font-size:14.5px;font-weight:900;
     color:#c62828;background:#ffebee;border:2px dashed #ef9a9a;border-radius:999px;padding:8px;cursor:pointer;font-family:inherit;width:100%}
   .card .report-btn:hover{background:#ffcdd2}
+
+  /* ---------- Compact phone first screen: title + filters + first card ---------- */
+  @media(max-width:640px){
+    header{padding:14px 10px 30px}
+    header h1{font-size:24px;line-height:1.2;letter-spacing:.5px;
+      text-shadow:-1.5px -1.5px 0 #0277bd,1.5px -1.5px 0 #0277bd,-1.5px 1.5px 0 #0277bd,1.5px 1.5px 0 #0277bd,
+        0 3px 0 #01579b,0 5px 0 rgba(1,87,155,.55),0 8px 14px rgba(1,60,110,.35)}
+    header .sub{margin-top:6px;font-size:13px;padding:4px 12px;line-height:1.45}
+    .counter{margin-top:6px;gap:6px}
+    .counter span{font-size:11.5px;padding:2px 10px;box-shadow:0 3px 0 #f59f00}
+    .counter img{height:18px}
+    .cloud{transform:scale(.62);transform-origin:top left}
+    .c2{transform-origin:top right}.c4,.s3{display:none}
+    .spark{font-size:15px}.s1{top:14px}.s2{top:44px}.s4{top:10px}
+    .hills{height:26px}
+    .toolbar{margin:-16px auto 0;padding:0 10px}
+    .toolbar-inner{border-radius:18px;padding:10px 12px 9px;gap:8px;
+      box-shadow:0 6px 0 #ffb300,0 14px 24px rgba(80,60,0,.16)}
+    .toolbar .row{flex-wrap:nowrap;gap:8px}
+    .toolbar .row>*{flex:1 1 0;min-width:0}
+    .toolbar .row>*:first-child{flex:1.25 1 0}
+    .toolbar label.flabel{font-size:12.5px;margin-bottom:3px;letter-spacing:.5px}
+    .toolbar input[type=search],.toolbar select{padding:7px 12px;font-size:16px;border-width:2px;
+      box-shadow:inset 0 2px 4px rgba(3,155,229,.14),0 3px 0 #b3e5fc}
+    .toolbar select{padding-right:30px;background-position:calc(100% - 17px) 55%,calc(100% - 10px) 55%}
+    .chips{gap:6px}
+    .chips .flabel{font-size:12.5px;margin:0}
+    .chip{border-width:2px;padding:4px 11px;font-size:13.5px;box-shadow:0 3px 0 var(--c)}
+    .chip:hover{transform:none;box-shadow:0 3px 0 var(--c)}
+    .meta{gap:8px}
+    #count{font-size:12.5px;padding:3px 12px;box-shadow:0 3px 0 #fbc02d}
+    #clearBtn{font-size:12.5px;padding:5px 14px;box-shadow:0 3px 0 #b71c1c}
+    main{padding:14px 10px 36px}
+    .grid{gap:20px}
+    .card{padding:10px 10px 12px;border-radius:22px}
+    .card img.shot{aspect-ratio:2/1}
+    .card .body{padding:9px 6px 0;gap:7px}
+    .card h2{font-size:20px}
+    .tags{gap:5px}
+    .tag{font-size:11.5px;padding:2px 9px}
+    .desc-toggle{padding:8px;font-size:14.5px}
+    .play{padding:11px;font-size:18px}
+    .card .report-btn{padding:6px;font-size:13.5px;margin-top:8px}
+  }
 </style>
 </head>
 <body>
 <header>
   <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span><span class="cloud c4"></span>
   <span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span><span class="spark s4">✦</span>
-  <h1>🎮 Niun 的族語遊戲樂園</h1>
+  <h1>🎮 Niun 的族語系統空間</h1>
   <p class="sub">選你的方言別、選想練習的內容，點進去就能開始玩！</p>
   <div class="counter"><span>使用人次</span><img src="https://api.visitorbadge.io/api/visitors?path=niun-games-home" alt="使用人次" onerror="this.style.display='none'"></div>
   <svg class="hills" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
@@ -360,10 +413,22 @@ function matches(g, kw, dialect, practice){
   return true;
 }
 
-/* 排序規則：第一排最新遊戲（怪獸搶答大戰、情報空戰）固定置頂；
+/* 排序規則：本週主打置頂（見下方每週輪替）；接著最新遊戲（怪獸搶答大戰、情報空戰）；
    其餘依真實點擊數由多到少（全網域統計優先，尚無資料時用這台裝置的點擊紀錄），
    沒有點擊的遊戲排後面。星星只在有足夠真實點擊資料時才顯示，不造假。 */
 const PINNED = ["怪獸搶答大戰","情報空戰"];
+const LATEST = "怪獸搶答大戰"; /* 最新遊戲：金框＋「最新」徽章；有更新的遊戲時改這裡 */
+/* 每週主打：以 2026-12-28（週一）那週為第 0 週，本週主打怪獸搶答大戰；
+   之後每週一依 GAMES 順序（最新在前）輪替一個，12 個遊戲輪完一圈。
+   輪替只決定主打是誰，不編任何人氣數字；其餘名次仍照最新＋真實點擊排。 */
+const FEATURED_ANCHOR = Date.UTC(2026, 11, 28);
+function weeklyFeatured(){
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const week = Math.floor((today - FEATURED_ANCHOR) / (7 * 24 * 60 * 60 * 1000));
+  const i = ((week % GAMES.length) + GAMES.length) % GAMES.length;
+  return GAMES[i];
+}
 let clickCounts = {};
 try { clickCounts = JSON.parse(localStorage.getItem("niun-home-clicks") || "{}"); } catch(e){}
 if(clickCounts["小妖怪單字對戰"]){ clickCounts["怪獸搶答大戰"]=(clickCounts["怪獸搶答大戰"]||0)+clickCounts["小妖怪單字對戰"]; delete clickCounts["小妖怪單字對戰"]; }
@@ -381,10 +446,22 @@ function recordClick(title){
     body:JSON.stringify({game:title})}).catch(()=>{});
 }
 function sortedGames(){
-  const pinned = PINNED.map(t => GAMES.find(g => g.title === t)).filter(Boolean);
-  const rest = GAMES.filter(g => !PINNED.includes(g.title))
+  const featured = weeklyFeatured();
+  const pinned = PINNED.filter(t => t !== featured.title)
+    .map(t => GAMES.find(g => g.title === t)).filter(Boolean);
+  const rest = GAMES.filter(g => g.title !== featured.title && !PINNED.includes(g.title))
     .slice().sort((a,b) => (clickCounts[b.title]||0) - (clickCounts[a.title]||0));
-  return [...pinned, ...rest];
+  return [featured, ...pinned, ...rest];
+}
+function cardBadges(g){
+  const badges = [];
+  if(g.title === weeklyFeatured().title) badges.push('<span class="card-badge featured-badge">本週主打</span>');
+  if(g.title === LATEST) badges.push('<span class="card-badge">最新</span>');
+  return badges.length ? `<div class="card-badges">${badges.join("")}</div>` : "";
+}
+function cardClass(g){
+  return "card" + (g.title === LATEST ? " latest" : "")
+    + (g.title === weeklyFeatured().title ? " featured" : "");
 }
 function stars(g){
   const max = Math.max(0, ...GAMES.map(x => clickCounts[x.title]||0));
@@ -422,7 +499,8 @@ function render(){
     c.classList.toggle("on", c.dataset.practice === activePractice));
   const list = sortedGames().filter(g => matches(g, kw, dialect, activePractice));
   gridEl.innerHTML = list.map(g => `
-    <article class="card">
+    <article class="${cardClass(g)}">
+      ${cardBadges(g)}
       <img class="shot" src="${g.img}" alt="${g.title}遊戲畫面" loading="lazy">
       <div class="body">
         <h2>${g.title}</h2>
@@ -465,7 +543,7 @@ function reportGame(title){
   setTimeout(()=>document.getElementById("r-text").focus(), 600);
 }
 function reportText(){
-  return "【Niun 的族語遊戲樂園 錯誤回報】\n遊戲：" + document.getElementById("r-game").value
+  return "【Niun 的族語系統空間 錯誤回報】\n遊戲：" + document.getElementById("r-game").value
     + "\n方言別：" + document.getElementById("r-lang").value
     + "\n錯誤類型：" + document.getElementById("r-type").value
     + "\n說明：" + document.getElementById("r-text").value
