@@ -1,0 +1,16 @@
+{
+ "name": "Niun 的族語系統空間",
+ "short_name": "Niun族語空間",
+ "start_url": ".",
+ "display": "standalone",
+ "background_color": "#7fae62",
+ "theme_color": "#6e8c5a",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}
