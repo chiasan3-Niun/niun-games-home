@@ -69,7 +69,14 @@ button{font-family:inherit;cursor:pointer}
 .sideOpts .opt{font-size:clamp(17px,2.8vw,25px);min-height:58px;padding:10px 4px}
 .sideTag{grid-column:1/-1;text-align:center;font-weight:900;font-size:17px}
 .sideTag.p1{color:#b3540e}.sideTag.p2{color:#1d5fa8}
+/* 同機雙人：兩邊答案按鈕底色分開，玩家1橘、玩家2藍，一眼分得清 */
+.sideOpts.p1{background:rgba(255,214,170,.45);border:3px solid #e56b1f;border-radius:18px;padding:8px}
+.sideOpts.p2{background:rgba(190,220,255,.45);border:3px solid #2b6cb0;border-radius:18px;padding:8px}
+.sideOpts.p1 .opt{background:#ffe0b8;border-color:#e56b1f}
+.sideOpts.p2 .opt{background:#cfe6ff;border-color:#2b6cb0}
+.sideOpts .opt.right{background:#b9ecb9;border-color:#2e9e4f}.sideOpts .opt.wrong{background:#f6c1c1;border-color:#d93b2b}
 .opt.picked{outline:4px solid #ff8a3d;outline-offset:-4px}
+.sideOpts.p2 .opt.picked{outline-color:#2b6cb0}
 input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;border-radius:12px;border:2px solid #8a6b45;background:#fffdf4;width:170px;text-align:center}
 #netStatus{text-align:center;font-weight:900;font-size:19px;min-height:1.5em;color:#7a3b06}
 #roomCode{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center;color:#b3540e}
@@ -914,7 +921,7 @@ document.addEventListener("keydown",e=>{
  }
  if(i==null)return;
  e.preventDefault();
- const b=side?document.querySelector(`#opts .opt[data-side="${side}"][data-i="${i}"]`):document.querySelectorAll("#opts .opt")[i];
+ const b=side?document.querySelectorAll(`#opts .opt[data-side="${side}"]`)[i]:document.querySelectorAll("#opts .opt")[i];
  if(b&&!b.disabled)b.click();
 });
 
@@ -1089,14 +1096,23 @@ function setQDeadline(ms){
  clearTimeout(qDeadlineTimer);
  qDeadlineTimer=setTimeout(()=>{if(G&&G.phase==="q"&&G.mode!=="ai")resolveAnswers2P()},ms);
 }
+/* 同機雙人：兩邊選項各自打亂，且保證順序不同，不能照抄對方位置 */
+function duoOrders(n){
+ const idx=()=>shuffle([...Array(n).keys()]);
+ const a=idx();let b=idx(),tries=0;
+ while(n>1&&b.every((v,j)=>v===a[j])&&tries++<20)b=idx();
+ if(n>1&&b.every((v,j)=>v===a[j]))b=b.slice(1).concat(b[0]);
+ return[a,b];
+}
 function renderQ2P(){
  G.answers={p:null,a:null};answered=false;
  const label=qLabel;
  if(G.mode==="local"){
   $("opts").className="duoOpts";$("opts").style.display="grid";
-  const side=(s,tag,cls)=>`<div class="sideOpts"><div class="sideTag ${cls}">${tag}</div>`+
-   currentQ.opts.map((o,i)=>`<button class="opt" data-side="${s}" data-i="${i}">${label(o)}</button>`).join("")+"</div>";
-  $("opts").innerHTML=side("p","👈 玩家1（W A S D）","p1")+side("a","玩家2（小鍵盤 1–4）👉","p2");
+  const orders=duoOrders(currentQ.opts.length);
+  const side=(s,tag,cls,order)=>`<div class="sideOpts ${cls}"><div class="sideTag ${cls}">${tag}</div>`+
+   order.map(i=>`<button class="opt" data-side="${s}" data-i="${i}">${label(currentQ.opts[i])}</button>`).join("")+"</div>";
+  $("opts").innerHTML=side("p","👈 玩家1（W A S D）","p1",orders[0])+side("a","玩家2（小鍵盤 1–4）👉","p2",orders[1]);
   document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),120*(i%4+1));
    b.onclick=()=>answerLocal(b.dataset.side,+b.dataset.i)});
  }else{ /* online host */
@@ -1109,8 +1125,8 @@ function renderQ2P(){
  qStart=performance.now();animateTimer(qTimeMs(currentQ));setQDeadline(qTimeMs(currentQ));
 }
 function markAnswerUI(side,i,correct){
- document.querySelectorAll(`#opts .opt[data-side="${side}"]`).forEach((b,j)=>{
-  b.disabled=true;if(j===i)b.classList.add(correct?"right":"wrong","picked")});
+ document.querySelectorAll(`#opts .opt[data-side="${side}"]`).forEach(b=>{
+  b.disabled=true;if(+b.dataset.i===i)b.classList.add(correct?"right":"wrong","picked")});
 }
 function answerLocal(side,i){
  if(G.phase!=="q"||G.answers[side])return;
@@ -1287,11 +1303,12 @@ function rescueUI2P(defender,onDone){
  rescuePrompt(rq,defName+" ");
  if(G.mode==="local"){
   $("opts").className="duoOpts";$("opts").style.display="grid";
-  const rside=s=>{const isDef=s===defender;
+  const orders=duoOrders(opts.length);
+  const rside=(s,order)=>{const isDef=s===defender;
    const nm=(s==="p"?G.pName:G.aName).split("・")[0];
-   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
-   opts.map((o,i)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${o.b}</button>`).join("")+"</div>"};
-  $("opts").innerHTML=rside("p")+rside("a");
+   return `<div class="sideOpts ${s==="p"?"p1":"p2"}"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
+   order.map(i=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${opts[i].b}</button>`).join("")+"</div>"};
+  $("opts").innerHTML=rside("p",orders[0])+rside("a",orders[1]);
  }else{
   $("opts").className="";$("opts").style.display="grid";
   $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
@@ -1516,11 +1533,12 @@ function guestDefense(msg){
  rescuePrompt({word,opts,listen:msg.listen!==false&&hasAudio(word)},"");
  if(G.mode==="local"){
   $("opts").className="duoOpts";$("opts").style.display="grid";
-  const rside=s=>{const isDef=s===defender;
+  const orders=duoOrders(opts.length);
+  const rside=(s,order)=>{const isDef=s===defender;
    const nm=(s==="p"?G.pName:G.aName).split("・")[0];
-   return `<div class="sideOpts"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
-   opts.map((o,i)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${o.b}</button>`).join("")+"</div>"};
-  $("opts").innerHTML=rside("p")+rside("a");
+   return `<div class="sideOpts ${s==="p"?"p1":"p2"}"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
+   order.map(i=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${opts[i].b}</button>`).join("")+"</div>"};
+  $("opts").innerHTML=rside("p",orders[0])+rside("a",orders[1]);
  }else{
   $("opts").className="";$("opts").style.display="grid";
   $("opts").innerHTML=opts.map((o,i)=>`<button class="opt show" data-i="${i}">${o.b}</button>`).join("");
