@@ -669,6 +669,16 @@ document.getElementById("r-copy").onclick = function(){
    headers:{apikey:KEY,Authorization:"Bearer "+KEY,"Content-Type":"application/json"},
    body:JSON.stringify(body)}).then(r=>r.ok?r.json():Promise.reject(r.status));
  const gate=document.getElementById("gate");
+ /* 裝置識別：localStorage 裝置碼 + 瀏覽器指紋雜湊，同載具只能申請一次 */
+ function deviceKey(){
+   let id=localStorage.getItem("niun-lobby-device-id");
+   if(!id){ id=Math.random().toString(36).slice(2,10); localStorage.setItem("niun-lobby-device-id",id); }
+   const raw=[navigator.userAgent,screen.width+"x"+screen.height,navigator.language,
+     Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.platform||"",
+     navigator.hardwareConcurrency||""].join("|");
+   let h=5381; for(let i=0;i<raw.length;i++) h=((h<<5)+h+raw.charCodeAt(i))>>>0;
+   return h.toString(16)+"-"+id;
+ }
  let myPw=localStorage.getItem("niun-lobby-pw")||"";
  window.lobbyLog=(ev,game,sec)=>{ if(myPw) rpc("lobby_log",{pw:myPw,p_event:ev,p_game:game||"",p_seconds:sec||0}).catch(()=>{}); };
  function enter(info){
@@ -696,22 +706,34 @@ document.getElementById("r-copy").onclick = function(){
  document.getElementById("apply-go").onclick=()=>{
    const email=document.getElementById("apply-email").value.trim();
    const msg=document.getElementById("apply-msg");
+   const dev=deviceKey();
+   if(localStorage.getItem("niun-lobby-applied")){
+     const tries=(+localStorage.getItem("niun-lobby-apply-tries")||0)+1;
+     localStorage.setItem("niun-lobby-apply-tries",tries);
+     msg.textContent="這個載具已經申請過了，同一個載具只能申請一次，換名字或換 Email 也一樣。Niun 回覆後會寄密碼到你申請的信箱。";
+     const fd=new FormData();
+     fd.append("_subject","族語系統空間重複申請嘗試（第"+tries+"次）："+email);
+     fd.append("message","同一載具重複申請\n裝置："+dev+"\n嘗試次數："+tries+"\n姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email);
+     fetch("https://formsubmit.co/ajax/niun33@gapp.nthu.edu.tw",{method:"POST",headers:{Accept:"application/json"},body:fd}).catch(()=>{});
+     return;
+   }
    if(!email){msg.textContent="請填 Email，密碼才能寄給你。";return;}
    const purposeEl=document.querySelector('input[name="apply-purpose"]:checked');
    if(!purposeEl){msg.textContent="請勾選用途：試玩（1 天）或加入校正行列（1 個月）。";return;}
    const purpose=purposeEl.value==="proof"?"加入校正行列（1 個月）":"試玩（1 天）";
-   const note="【用途："+purpose+"】"+document.getElementById("apply-note").value.trim();
+   const note="【用途："+purpose+"】【裝置："+dev+"】"+document.getElementById("apply-note").value.trim();
    rpc("lobby_apply",{p_email:email,p_name:document.getElementById("apply-name").value.trim(),
      p_note:note})
    .then(res=>{
      if(!res.ok){msg.textContent="Email 好像寫錯了，再檢查一下。";return;}
+     localStorage.setItem("niun-lobby-applied",email);
      msg.textContent=res.already
        ?"你已經申請過了，不用再填；Niun 回覆後會寄密碼到這個信箱。"
        :"申請送出了！Niun 審核後會寄密碼到你的信箱。";
      if(!res.already){ /* 同步寄一份到清大信箱 */
        const fd=new FormData();
        fd.append("_subject","族語系統空間密碼申請："+email);
-       fd.append("message","姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email+"\n用途："+purpose+"\n說明："+document.getElementById("apply-note").value);
+       fd.append("message","裝置："+dev+"\n姓名/單位："+document.getElementById("apply-name").value+"\nEmail："+email+"\n用途："+purpose+"\n說明："+document.getElementById("apply-note").value);
        fetch("https://formsubmit.co/ajax/niun33@gapp.nthu.edu.tw",{method:"POST",headers:{Accept:"application/json"},body:fd}).catch(()=>{});
      }
    }).catch(()=>{msg.textContent="申請系統還沒啟用，請直接寫信到 niun33@gapp.nthu.edu.tw。";});
@@ -724,6 +746,7 @@ document.getElementById("r-copy").onclick = function(){
  const esc=t=>String(t??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  function admin(action,payload){ return rpc("lobby_admin",{pw:myPw,action,payload:payload||{}}); }
  function purposeOf(a){ const m=String(a.note||"").match(/^【用途：([^】]+)】/); return m?m[1]:"未勾選（舊申請）"; }
+ function deviceOf(a){ const m=String(a.note||"").match(/【裝置：([^】]+)】/); return m?m[1]:""; }
  function isProof(a){ return purposeOf(a).indexOf("校正")>=0; }
  function suggestPw(email){
    const parts=String(email||"").toLowerCase().split("@");
@@ -750,7 +773,7 @@ document.getElementById("r-copy").onclick = function(){
      document.getElementById("adm-apps").innerHTML=res.applications.length?
        "<table><tr><th>申請人</th><th>Email</th><th>用途</th><th>說明</th><th>建議密碼／到期</th><th>狀態</th><th></th></tr>"+
        res.applications.map((a,i)=>"<tr><td>"+esc(a.name)+"</td><td>"+esc(a.email)+"</td><td>"+esc(purposeOf(a))+"</td><td>"+
-       esc(String(a.note||"").replace(/^【用途：[^】]+】/,""))+"</td><td>"+esc(suggestPw(a.email))+"／"+suggestExpiry(a)+"</td><td>"+
+       esc(String(a.note||"").replace(/^【用途：[^】]+】/,"").replace(/【裝置：[^】]+】/,""))+(deviceOf(a)&&res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length>1?" ⚠️同裝置申請"+res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length+"次":"")+"</td><td>"+esc(suggestPw(a.email))+"／"+suggestExpiry(a)+"</td><td>"+
        (a.status==="answered"?"已回覆":"待處理")+"</td><td>"+
        '<button data-fill="'+i+'">帶入發放</button>'+
        (a.status==="answered"?"":'<button data-answered="'+esc(a.email)+'">標記已回覆</button>')+"</td></tr>").join("")+"</table>"
