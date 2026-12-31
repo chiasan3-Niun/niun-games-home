@@ -144,14 +144,11 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 .barRow{font-size:14px;gap:6px}.barRow .lab{flex-basis:118px}.barRow .num{flex-basis:92px}
 .sideSkills{gap:4px}.sideSkills .skill{font-size:12px;padding:5px 7px}}
 
-/* 同機雙人快捷鍵提示：只佔答題區左右空位，不擋選項、不吃點擊 */
-.keyHint{display:none;position:absolute;top:50%;transform:translateY(-50%);width:94px;z-index:4;pointer-events:none;text-align:center;font-size:12px;font-weight:900;line-height:1.9;color:#6b4a1f;background:rgba(255,253,244,.72);border:2px dashed #d9c39a;border-radius:14px;padding:8px 2px}
-.keyHint .who{font-size:13px}
-.keyHint.p1{left:4px;color:#b3540e}.keyHint.p2{right:4px;color:#1d5fa8}
-.keyHint kbd{display:inline-block;min-width:20px;padding:0 3px;margin:0 1px;background:#fffdf4;border:2px solid #8a6b45;border-bottom-width:4px;border-radius:6px;font-family:inherit;font-size:12px;line-height:1.5;color:#33261a}
-#scrBattle.duo .keyHint{display:block}
-#scrBattle.duo #opts,#scrBattle.duo #duoCharge{max-width:min(1100px,calc(100% - 208px))}
-@media(max-width:640px){#scrBattle.duo .keyHint{display:none}#scrBattle.duo #opts,#scrBattle.duo #duoCharge{max-width:1100px}}
+/* 同機雙人快捷鍵：標在每個答案格最前面，左玩家 W A S D、右玩家小鍵盤 1 2 3 4 */
+.sideOpts .opt{display:flex;align-items:center;justify-content:center;gap:8px}
+.keyCap{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 4px;background:#fffdf4;border:2px solid #8a6b45;border-bottom-width:4px;border-radius:8px;font-size:16px;font-weight:900;line-height:1;color:#33261a}
+.keyCap.p1{border-color:#b3540e;color:#b3540e}.keyCap.p2{border-color:#1d5fa8;color:#1d5fa8}
+@media(max-width:640px){.keyCap{display:none}}
 </style></head><body><div id="bgLayer"></div><div id="app">
 <header><div class="t">👹 怪獸搶答大戰 <span style="font-size:.65em">26 種方言別</span></div>
 <button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
@@ -218,8 +215,6 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div class="fighter" id="aF"><div class="hpbox"><span id="aName"></span> <span id="aHpTxt"></span><div class="hpbar"><div class="hpfill" id="aHp"></div></div></div><img id="aImg"></div>
 </div>
 <div id="answerZone">
-<div class="keyHint p1" aria-hidden="true"><div class="who">👈 玩家1</div><div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div><div>答題／防禦</div><div>按住 <kbd>空白</kbd>/<kbd>F</kbd></div><div>集氣攻擊</div></div>
-<div class="keyHint p2" aria-hidden="true"><div class="who">玩家2 👉</div><div>小鍵盤 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd></div><div>答題／防禦</div><div>按住 <kbd>0</kbd>/<kbd>Enter</kbd></div><div>集氣攻擊</div></div>
 <div id="banner"></div><div id="qbox"></div>
 <div id="timerWrap"><div id="timer"></div></div>
 <div id="opts"></div>
@@ -1096,6 +1091,9 @@ function setQDeadline(ms){
  clearTimeout(qDeadlineTimer);
  qDeadlineTimer=setTimeout(()=>{if(G&&G.phase==="q"&&G.mode!=="ai")resolveAnswers2P()},ms);
 }
+/* 同機雙人按鍵標籤：依該邊顯示位置對應，玩家1 W A S D、玩家2 小鍵盤 1 2 3 4 */
+const DUO_KEYS={p:["W","A","S","D"],a:["1","2","3","4"]};
+const keyCap=(side,pos)=>`<span class="keyCap ${side==="p"?"p1":"p2"}" aria-hidden="true">${DUO_KEYS[side][pos]||""}</span>`;
 /* 同機雙人：兩邊選項各自打亂，且保證順序不同，不能照抄對方位置 */
 function duoOrders(n){
  const idx=()=>shuffle([...Array(n).keys()]);
@@ -1111,7 +1109,7 @@ function renderQ2P(){
   $("opts").className="duoOpts";$("opts").style.display="grid";
   const orders=duoOrders(currentQ.opts.length);
   const side=(s,tag,cls,order)=>`<div class="sideOpts ${cls}"><div class="sideTag ${cls}">${tag}</div>`+
-   order.map(i=>`<button class="opt" data-side="${s}" data-i="${i}">${label(currentQ.opts[i])}</button>`).join("")+"</div>";
+   order.map((i,pos)=>`<button class="opt" data-side="${s}" data-i="${i}">${keyCap(s,pos)}<span>${label(currentQ.opts[i])}</span></button>`).join("")+"</div>";
   $("opts").innerHTML=side("p","👈 玩家1（W A S D）","p1",orders[0])+side("a","玩家2（小鍵盤 1–4）👉","p2",orders[1]);
   document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),120*(i%4+1));
    b.onclick=()=>answerLocal(b.dataset.side,+b.dataset.i)});
@@ -1307,7 +1305,7 @@ function rescueUI2P(defender,onDone){
   const rside=(s,order)=>{const isDef=s===defender;
    const nm=(s==="p"?G.pName:G.aName).split("・")[0];
    return `<div class="sideOpts ${s==="p"?"p1":"p2"}"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
-   order.map(i=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${opts[i].b}</button>`).join("")+"</div>"};
+   order.map((i,pos)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${keyCap(s,pos)}<span>${opts[i].b}</span></button>`).join("")+"</div>"};
   $("opts").innerHTML=rside("p",orders[0])+rside("a",orders[1]);
  }else{
   $("opts").className="";$("opts").style.display="grid";
@@ -1537,7 +1535,7 @@ function guestDefense(msg){
   const rside=(s,order)=>{const isDef=s===defender;
    const nm=(s==="p"?G.pName:G.aName).split("・")[0];
    return `<div class="sideOpts ${s==="p"?"p1":"p2"}"><div class="sideTag ${s==="p"?"p1":"p2"}">${isDef?`🛡 ${s==="p"?"玩家1":"玩家2"}・${nm} 防禦（${s==="p"?"W A S D":"小鍵盤 1–4"}）`:`${s==="p"?"玩家1":"玩家2"}・${nm} 等待防禦…`}</div>`+
-   order.map(i=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${opts[i].b}</button>`).join("")+"</div>"};
+   order.map((i,pos)=>`<button class="opt show" data-side="${s}" data-i="${i}" ${isDef?"":"disabled style=\"opacity:.45\""}>${keyCap(s,pos)}<span>${opts[i].b}</span></button>`).join("")+"</div>"};
   $("opts").innerHTML=rside("p",orders[0])+rside("a",orders[1]);
  }else{
   $("opts").className="";$("opts").style.display="grid";
