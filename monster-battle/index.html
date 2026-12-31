@@ -93,14 +93,46 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 #roomCode{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center;color:#b3540e}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-height:38vh;overflow-y:auto;padding:4px}
 .shopGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.itemGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.itemCard{border:3px solid #d9c39a;border-radius:18px;background:#fffdf4;padding:12px;text-align:left;font-weight:800;line-height:1.6}
-.itemCard .itemTop{display:flex;gap:12px;align-items:center}
-.itemCard .itemImg{width:92px;height:92px;object-fit:contain;flex:0 0 92px}
-.itemCard .monImg{width:56px;height:56px;object-fit:contain}
-.itemCard .itemName{font-size:22px;font-weight:900;color:#7a3b06}
-.itemCard .itemDesc{font-size:15px;color:#5b4636;margin-top:8px}
-@media(max-width:640px){.itemGrid{grid-template-columns:1fr}.itemCard .itemImg{width:76px;height:76px;flex-basis:76px}}
+/* 道具圖鑑：照族語過橋拼字怪獸圖鑑版面——小卡列表，點開才看詳細 */
+.itemGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.itemCard{position:relative;border:2px solid #ecd9ac;border-radius:16px;background:#fffdf6;padding:7px 5px 6px;text-align:center;font-weight:800;box-shadow:0 3px 0 #e8cf9e;cursor:pointer;font-family:inherit;color:#5d3a08;transition:transform .15s}
+.itemCard:hover{transform:translateY(-3px)}
+.itemCard .itemImg{width:100%;aspect-ratio:1;object-fit:contain;display:block;transform-origin:50% 92%}
+.itemCard:hover .itemImg,.itemCard:active .itemImg{animation:itemWiggle .55s ease-in-out}
+@keyframes itemWiggle{0%,100%{transform:rotate(0) translateY(0)}30%{transform:rotate(-2.4deg) translateY(-4px)}65%{transform:rotate(2.4deg) translateY(-2px)}}
+.itemCard .check{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;background:#dff3d8;border:2px solid #8fce84;color:#2e7d32;font-size:12px;font-weight:900;line-height:17px}
+.itemNum{display:inline-block;background:#f3e2b8;border-radius:999px;padding:2px 12px;font-weight:900;color:#8a6a35}
+.itemCard .itemName{margin:3px 0 1px;font-size:16px;font-weight:900;line-height:1.25}
+.itemCard .itemMon{color:#b07d2b;font-weight:900;font-size:14px}
+.itemCard .tap{color:#b07d2b;font-weight:900;font-size:14px;margin-top:4px}
+@media(max-width:700px){.itemGrid{grid-template-columns:repeat(3,1fr);gap:8px}.itemCard .itemName{font-size:14px}}
+#itemDetail{position:fixed;inset:0;z-index:60;display:none;background:#2b1d08;--glow:255,217,138}
+#itemDetail.open{display:block}
+#itemDetailBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#itemDetailShade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,29,8,.18),transparent 35%,transparent 55%,rgba(43,29,8,.35))}
+#itemStage{position:absolute;left:50%;bottom:36dvh;transform:translateX(-50%);height:min(58dvh,560px);width:min(88vw,560px);pointer-events:none}
+#itemGlow{position:absolute;left:50%;top:46%;width:118%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(var(--glow),.55) 0%,rgba(var(--glow),.28) 42%,rgba(var(--glow),0) 70%);animation:itemGlowPulse 3.2s ease-in-out infinite}
+@keyframes itemGlowPulse{0%,100%{opacity:.65;transform:translate(-50%,-50%) scale(.94)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}}
+#itemShadow{position:absolute;left:50%;bottom:-12px;width:56%;height:26px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,rgba(60,35,5,.38),rgba(60,35,5,0) 70%)}
+#itemBig{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);height:88%;max-width:88%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(60,35,5,.3)) drop-shadow(0 0 18px rgba(var(--glow),.55));animation:itemFloat 2.6s ease-in-out infinite}
+@keyframes itemFloat{0%,100%{transform:translateX(-50%) translateY(0) rotate(-1.4deg)}50%{transform:translateX(-50%) translateY(-12px) rotate(1.4deg)}}
+#itemMonBig{position:absolute;right:-4%;bottom:0;height:42%;max-width:44%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(60,35,5,.3));animation:itemWaddle 2.6s ease-in-out infinite}
+@keyframes itemWaddle{0%,100%{transform:translateY(0) rotate(-1.4deg)}50%{transform:translateY(-7px) rotate(1.4deg)}}
+#itemPanel{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;width:min(860px,94vw);max-height:35dvh;overflow:auto;background:rgba(255,251,238,.94);border:3px solid #ecd9ac;border-radius:24px;padding:16px 22px;box-shadow:0 8px 24px rgba(60,35,5,.3);text-align:center;color:#5d3a08}
+#itemPanel h2{margin:2px 0;font-size:clamp(28px,5vw,42px)}
+#itemSeries{color:#b07d2b;font-weight:900}
+#itemMove{font-weight:900;color:#b45309;font-size:clamp(17px,2.4vw,21px);margin-top:4px}
+#itemStory{font-size:clamp(17px,2.4vw,21px);line-height:1.8;text-align:left;margin:8px 0}
+#itemBadge{display:inline-block;border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px;margin-top:6px}
+#itemBadge.got{background:#dff3d8;color:#2e7d32;border:2px solid #8fce84}
+#itemBadge.notyet{background:#f1e7d0;color:#a08a68;border:2px solid #d8c8ab}
+.idbtn{position:absolute;z-index:3;border:3px solid #d96f1e;background:rgba(255,248,234,.95);color:#5d3a08;border-radius:999px;font-family:inherit;font-weight:900;cursor:pointer;box-shadow:0 4px 0 rgba(120,70,10,.45)}
+#itemClose{top:16px;right:16px;font-size:20px;padding:10px 20px}
+#itemPrev,#itemNext{top:50%;transform:translateY(-50%);font-size:30px;width:62px;height:62px}
+#itemPrev{left:16px}#itemNext{right:16px}
+#itemPos{position:absolute;top:58px;left:18px;z-index:3;background:rgba(255,248,234,.92);border-radius:999px;padding:7px 16px;font-weight:900;color:#5d3a08}
+@media(max-width:560px){#itemStage{bottom:37dvh;height:52dvh}#itemPanel{max-height:36dvh;padding:12px 16px;bottom:12px}#itemPrev,#itemNext{width:50px;height:50px;font-size:24px;top:38%}#itemPrev{left:8px}#itemNext{right:8px}}
+@media(prefers-reduced-motion:reduce){.itemCard:hover .itemImg,#itemGlow,#itemBig,#itemMonBig{animation:none}}
 
 .mon.locked{opacity:.55;filter:grayscale(.45)}
 /* 商店：現在買得起的怪獸綠框金底＋光暈，一眼看得出來；買不起/段位未到灰暗 */
@@ -286,11 +318,28 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div class="row"><button class="chip sel" id="shopTabShop">🛒 買小妖怪</button><button class="chip" id="shopTabItems">📖 道具圖鑑</button></div>
 <div id="shopPane"><div class="row" id="shopFilter"></div>
 <div class="shopGrid" id="shopGrid"></div></div>
-<div id="itemPane" style="display:none"><div class="small" style="text-align:center;margin:6px 0">每隻小妖怪都有自己最喜歡的道具，答對題目集氣，就會把喜歡的東西丟出去！道具飛得越靠近對手會變得越大顆喔。</div><div class="itemGrid" id="itemGrid"></div></div>
+<div id="itemPane" style="display:none"><div class="small" style="text-align:center;margin:6px 0">每隻小妖怪都有自己最喜歡的道具，答對題目集氣，就會把喜歡的東西丟出去！道具飛得越靠近對手會變得越大顆喔。<br>點一張卡片，就能放大看道具和招式的詳細說明。</div><div class="itemGrid" id="itemGrid"></div></div>
 <div class="row"><button class="big" id="shopBackBtn">🏠 回首頁</button></div>
 </div></section>
 </div>
 <div id="shopDlg"><div id="shopDlgCard"></div></div>
+<div id="itemDetail" role="dialog" aria-modal="true">
+<img id="itemDetailBg" alt="">
+<div id="itemDetailShade"></div>
+<div id="itemPos"></div>
+<button class="idbtn" id="itemClose">✕ 關閉</button>
+<button class="idbtn" id="itemPrev" aria-label="上一個道具">‹</button>
+<div id="itemStage"><div id="itemGlow"></div><div id="itemShadow"></div><img id="itemBig" alt=""><img id="itemMonBig" alt=""></div>
+<button class="idbtn" id="itemNext" aria-label="下一個道具">›</button>
+<div id="itemPanel">
+<span class="itemNum" id="itemDetailNum"></span>
+<h2 id="itemDetailName"></h2>
+<div id="itemSeries"></div>
+<div id="itemMove"></div>
+<p id="itemStory"></p>
+<div id="itemUlt" style="font-weight:900;color:#92400e"></div>
+<span id="itemBadge"></span>
+</div></div>
 <script src="bg.js?v=20261231f"></script><script src="data.js?v=20261231g"></script><script src="data2.js?v=20261231g"></script><script src="monsters.js?v=20261231f"></script><script src="zh-pics.js?v=20261231a"></script><script src="proj-pikmin.js?v=20261231b"></script><script src="mqtt.min.js?v=20261231f"></script><script>if(!window.BANKS||!window.MONSTER_META){if(!sessionStorage.getItem("mb-reload")){sessionStorage.setItem("mb-reload","1");location.replace(location.pathname+"?v="+Date.now())}else{document.body.insertAdjacentHTML("afterbegin","<div style=\"position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fff3cd;padding:14px;text-align:center;font-weight:900\">載入到舊版檔案，請按 Ctrl+F5 重新整理</div>")}}</script>
 <script>
 "use strict";
@@ -1707,13 +1756,53 @@ function shopTap(i){
  };
 }
 
+const ITEM_GLOW={"原創":"255,217,138","遊樂園":"255,179,217","文具":"168,216,255","恐龍":"181,227,168","椅子":"255,207,158","馬":"217,184,255","太空":"184,200,255"};
+let itemIdx=-1;
 function renderItems(){
- $("itemGrid").innerHTML=MONSTERS.map((m,i)=>`<div class="itemCard">
-  <div class="itemTop"><img class="itemImg" src="${(window.PROJ_PIKMIN||[])[i]||''}" loading="lazy">
-  <div><div class="itemName">No.${i+1} ${PROJ_NAME[i]}</div><div style="font-weight:900;color:#b45309;margin:2px 0">⚡ 招式：${moveName(i)}</div><div style="font-size:13px;font-weight:800;color:#92400e">${ultInfo(i)}</div>
-  <div style="display:flex;align-items:center;gap:6px"><img class="monImg" src="${window.MONSTER_IMGS[i]}" loading="lazy"><span>${m[0]}・${m[3]}系<br><small>${save.owned.includes(i)?'✅ 已擁有':'還沒擁有'}</small></span></div></div></div>
-  <div class="itemDesc">${MONSTER_STORY[i]||''}</div></div>`).join("");
+ $("itemGrid").innerHTML=MONSTERS.map((m,i)=>`<button class="itemCard" data-i="${i}" title="點開放大看故事">
+  ${save.owned.includes(i)?'<span class="check">✓</span>':''}
+  <img class="itemImg" src="${(window.PROJ_PIKMIN||[])[i]||''}" loading="lazy" alt="${PROJ_NAME[i]}">
+  <span class="itemNum">No.${i+1}</span>
+  <div class="itemName">${PROJ_NAME[i]}</div>
+  <div class="itemMon">${m[0]}・${m[3]}系</div>
+  <div class="tap">👆 點開看招式</div></button>`).join("");
+ document.querySelectorAll("#itemGrid .itemCard").forEach(c=>c.onclick=()=>openItem(+c.dataset.i));
 }
+function openItem(i){itemIdx=i;showItem();$("itemDetail").classList.add("open")}
+function showItem(){
+ const i=itemIdx,m=MONSTERS[i];if(!m)return;
+ $("itemDetailBg").src=window.BG_IMG||"";
+ $("itemDetail").style.setProperty("--glow",ITEM_GLOW[m[3]]||"255,217,138");
+ const big=$("itemBig");big.src=(window.PROJ_PIKMIN||[])[i]||"";big.alt=PROJ_NAME[i];
+ const mon=$("itemMonBig");mon.src=window.MONSTER_IMGS[i];mon.alt=m[0];
+ $("itemDetailNum").textContent="No."+(i+1);
+ $("itemDetailName").textContent=PROJ_NAME[i];
+ $("itemSeries").textContent=m[0]+"・"+m[3]+"系";
+ $("itemMove").textContent="⚡ 招式："+moveName(i);
+ $("itemStory").textContent=MONSTER_STORY[i]||"";
+ $("itemUlt").textContent=ultInfo(i);
+ const b=$("itemBadge"),has=save.owned.includes(i);
+ b.textContent=has?"✅ 已擁有這隻小妖怪":"還沒擁有這隻小妖怪";
+ b.className=has?"got":"notyet";
+ $("itemPos").textContent=(i+1)+" / "+MONSTERS.length;
+}
+function stepItem(d){itemIdx=(itemIdx+d+MONSTERS.length)%MONSTERS.length;showItem()}
+$("itemClose").onclick=()=>$("itemDetail").classList.remove("open");
+$("itemPrev").onclick=()=>stepItem(-1);
+$("itemNext").onclick=()=>stepItem(1);
+document.addEventListener("keydown",e=>{
+ if(!$("itemDetail").classList.contains("open"))return;
+ if(e.key==="Escape")$("itemDetail").classList.remove("open");
+ else if(e.key==="ArrowLeft")stepItem(-1);
+ else if(e.key==="ArrowRight")stepItem(1);
+});
+let itemTouchX=null;
+$("itemDetail").addEventListener("touchstart",e=>{itemTouchX=e.touches[0].clientX},{passive:true});
+$("itemDetail").addEventListener("touchend",e=>{
+ if(itemTouchX===null)return;
+ const dx=e.changedTouches[0].clientX-itemTouchX;itemTouchX=null;
+ if(Math.abs(dx)>50)stepItem(dx<0?1:-1);
+},{passive:true});
 $("shopTabShop").onclick=()=>{$("shopTabShop").classList.add("sel");$("shopTabItems").classList.remove("sel");$("shopPane").style.display="";$("itemPane").style.display="none"};
 $("shopTabItems").onclick=()=>{$("shopTabItems").classList.add("sel");$("shopTabShop").classList.remove("sel");$("shopPane").style.display="none";$("itemPane").style.display="";renderItems()};
 $("shopBtn").onclick=()=>{renderShop();show("scrShop")};
