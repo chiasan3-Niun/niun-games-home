@@ -87,6 +87,15 @@ input.txt{font-family:inherit;font-size:18px;font-weight:800;padding:10px 14px;b
 #roomCode{font-size:44px;font-weight:900;letter-spacing:8px;text-align:center;color:#b3540e}
 .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-height:38vh;overflow-y:auto;padding:4px}
 .shopGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.itemGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.itemCard{border:3px solid #d9c39a;border-radius:18px;background:#fffdf4;padding:12px;text-align:left;font-weight:800;line-height:1.6}
+.itemCard .itemTop{display:flex;gap:12px;align-items:center}
+.itemCard .itemImg{width:92px;height:92px;object-fit:contain;flex:0 0 92px}
+.itemCard .monImg{width:56px;height:56px;object-fit:contain}
+.itemCard .itemName{font-size:22px;font-weight:900;color:#7a3b06}
+.itemCard .itemDesc{font-size:15px;color:#5b4636;margin-top:8px}
+@media(max-width:640px){.itemGrid{grid-template-columns:1fr}.itemCard .itemImg{width:76px;height:76px;flex-basis:76px}}
+
 .mon.locked{opacity:.55;filter:grayscale(.45)}
 /* 商店：現在買得起的怪獸綠框金底＋光暈，一眼看得出來；買不起/段位未到灰暗 */
 .mon.canBuy{opacity:1;filter:none;border:4px solid #2e9e4f;background:linear-gradient(180deg,#fff6c9,#ffe28a);box-shadow:0 0 0 3px #ffd166,0 6px 16px rgba(46,158,79,.45)}
@@ -268,8 +277,10 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div style="text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900">🛒 小妖怪商店</div>
 <div id="shopPoints" style="text-align:center;font-weight:900;color:#b87700;font-size:19px"></div>
 <div class="small" style="text-align:center">集點：勝利 +50、惜敗 +15、答對每題 +5（第 11 題起 +2）、學會新單字每字 +20。段位越高，越稀有的小妖怪會出現，也能買更高級的角色！<br><b style="color:#1d7a3a">🟩 綠框金底＝現在買得起</b>，灰暗的還買不起或段位還沒到。</div>
-<div class="row" id="shopFilter"></div>
-<div class="shopGrid" id="shopGrid"></div>
+<div class="row"><button class="chip sel" id="shopTabShop">🛒 買小妖怪</button><button class="chip" id="shopTabItems">📖 道具圖鑑</button></div>
+<div id="shopPane"><div class="row" id="shopFilter"></div>
+<div class="shopGrid" id="shopGrid"></div></div>
+<div id="itemPane" style="display:none"><div class="small" style="text-align:center;margin:6px 0">每隻小妖怪都有自己最喜歡的道具，答對題目集氣，就會把喜歡的東西丟出去！道具飛得越靠近對手會變得越大顆喔。</div><div class="itemGrid" id="itemGrid"></div></div>
 <div class="row"><button class="big" id="shopBackBtn">🏠 回首頁</button></div>
 </div></section>
 </div>
@@ -283,6 +294,7 @@ const $=id=>document.getElementById(id);
 const MONSTERS=window.MONSTER_META;
 /* 投擲物：照圖鑑喜好做成皮克敏式黏土3D道具（頭上小芽、原創），80 隻 80 種，不用 emoji */
 const PROJ_NAME=["追蝴蝶", "軟刺搔癢手", "故事書", "澆水壺", "小夜燈", "草莓布丁", "許願星", "捉迷藏面具", "彩虹照片", "溫水泡泡", "歌聲音符", "小果子", "點亮的星星", "寶貝羽毛", "彩虹圍巾團", "愛心抱枕", "太陽燈籠", "玩具積木", "彩虹水晶", "打招呼小花", "旋轉木馬", "看風景車廂", "勇敢小旗", "香香爆米花", "粉紅氣球", "方向盤", "最大口棉花糖", "遊樂園門票", "糖果小旗", "慶典煙火", "認真鉛筆", "橡皮擦", "量影子直尺", "獨一無二紙花", "修補膠水", "彩色蠟筆", "開心日記", "鉛筆屑捲", "禮物盒", "夕陽調色盤", "焦糖布丁", "擋雨頸盾", "聞香小花束", "看天氣雨雲", "散步小鞋", "敲門尾巴球", "風速羽毛", "河面小鏡子", "開場號角", "好奇問號蛋", "曬太陽花盆", "心事靠枕", "哼歌音樂盒", "操場小球", "穩穩平衡石", "一起看故事書", "蝴蝶蘑菇椅", "雨後彩虹", "讓座小王冠", "照路小燈籠", "彩虹草束", "夕陽小鳥", "澆花小花盆", "甜甜糖果", "騎士小盾", "看星星魔眼", "森林信件", "楓葉地毯", "好夢小枕頭", "學跑小芽鞋", "小行星", "飛月亮火箭", "揮手地球", "照路彎月燈", "最亮星星冠", "好運小星星", "外星糖果", "跳舞土星環", "熱熱的湯", "願望星星罐"];
+const MONSTER_STORY=["頭上兩支小角是他開心的天線，遇到朋友就會輕輕晃一晃。他最喜歡在草地上追蝴蝶，跑累了就躺下來看雲，猜哪一朵最像棉花糖。", "只有一隻大眼睛，卻看得比誰都仔細，連小車輪子上的灰塵都逃不過他。背上的小刺軟軟的，是他專門用來搔癢和打招呼的小手。", "三隻眼睛輪流眨呀眨，頭上的螺旋觸角會隨著心情轉圈圈。他記性特別好，誰借了他的故事書，他都記得清清楚楚。", "頭頂的小芽是他去年春天種下的，現在已經長成他的小帽子。他每天第一件事就是澆水，還會跟小芽說早安。", "翅膀像小斗篷，飛不遠，卻很喜歡站在高高的石頭上張開翅膀吹風。他怕黑，所以睡覺時總要留一盞小夜燈。", "捲捲的角和圓點肚子是他的招牌，笑起來肚子會一彈一彈。他最拿手的是做草莓布丁，總是多做一份留給朋友。", "頭上的獨角會發出淡淡星光，晚上是大家的小路燈。他許願的時候很認真，每次都先幫朋友許，再幫自己許。", "眼睛長在長長的眼柄上，可以同時看前面和後面。他是捉迷藏的高手，不過他總是忍不住先笑出來。", "粉紅蘑菇帽下雨時就是他的小雨傘，晴天就變成遮陽帽。他喜歡收集雨後的彩虹照片，貼滿整個房間。", "肚子上的波浪像小河一樣，他走路時會發出輕輕的水聲。他最愛泡溫水澡，泡到鰭都軟綿綿的才肯起來。", "長得像小海馬，尾巴捲捲的可以勾住樹枝盪鞦韆。他游泳的時候會唱歌，魚兒都游過來排隊聽。", "頭上的樹枝角每年春天都會開小花，秋天還會結小果子。他把果子分給小鳥吃，換來一首好聽的歌。", "紫色的身體上有彎彎的月亮，他是夜晚守護者，負責把星星一顆顆點亮。天亮前他會打個大哈欠，鑽進雲朵被子裡睡覺。", "背著圓圓的龜殼，裡面裝滿他喜歡的寶貝：小石頭、羽毛和一本圖畫書。走得慢沒關係，他說慢慢走才看得到路邊的花。", "藍色雲朵身體軟綿綿，彩虹圍巾是奶奶親手織的。他打噴嚏的時候會噴出一小朵雲，朋友們都笑著躲開。", "頭上的愛心觸角遇到開心的事就會變得更紅。他最喜歡抱抱，誰心情不好，他就張開手臂等著。", "金黃色的太陽怪獸，笑起來比陽光還暖。他每天早上負責叫大家起床，方法是在窗邊輕輕發光。", "一隻大眼睛配上好多隻小手，可以同時拿八樣東西。他幫朋友搬家最厲害，一次就把玩具全部抱走。", "背上的紫水晶在陽光下閃閃發亮，他走路像帶著一串小鈴鐺。他把水晶的光折射到牆上，變成小小的彩虹送給大家。", "紅色外殼上有黑圓點，他說那是他數星星做的記號。他飛得很慢，因為他喜歡邊飛邊跟路邊的花打招呼。", "頭頂的條紋帳篷是他的小舞台，音樂一響他就開始轉圈圈。他轉得不快，因為他想讓每個朋友都看清楚他的笑臉。", "身後的摩天輪慢慢轉，肚子上的小車廂可以坐朋友看風景。他說高高的地方看出去，煩惱都會變得很小很小。", "背上的軌道繞了一圈又一圈，小車在頭頂跑來跑去。他一點都不怕高，還會在最高的地方大喊我最勇敢。", "頭髮是香香的爆米花，肚子餓的時候他會分一顆給朋友。他最怕下雨，因為爆米花淋濕就不好吃了。", "身體像粉紅氣球，尾巴是捲捲的線。他走路輕飄飄的，風大的時候要抓緊朋友的手才不會飛走。", "他開著小小碰碰車到處跑，方向盤轉得比誰都快。撞到朋友的時候他會馬上說對不起，然後一起哈哈大笑。", "頭髮是粉藍棉花糖，甜甜的味道讓蜜蜂都想靠近。他最喜歡分享，總是把最大的一口留給朋友。", "他是遊樂園的售票員，手裡永遠拿著一張票。他記得每個朋友喜歡玩什麼，還會偷偷留好位置給他們。", "身體像糖果螺旋柱，頭頂的小旗子隨風飄。他走路的時候會左右搖擺，像在跳一支甜甜的舞。", "深藍身體上有星星，頭髮是綻放的煙火。他只在慶典的夜晚出現，因為他說美好的事要留給特別的日子。", "黃色鉛筆身體，筆尖是他的帽子。他寫字很認真，寫錯了就請橡皮擦朋友幫忙，從不生氣。", "粉紅身體軟軟的，專門幫大家把錯誤輕輕擦掉。他說犯錯沒關係，擦掉再寫一次就好。", "背上有整齊的刻度，他最喜歡量東西，連影子的長度都要量。他做事有條理，是大家的小隊長。", "頭上的剪刀把手像兩隻耳朵，他剪紙的時候特別小心。他剪出的紙花每一朵都不一樣，他說那叫獨一無二。", "頭髮是膠水漩渦，他最喜歡把破掉的東西黏回來。朋友的圖畫撕破了，他總是第一個跑來幫忙。", "頭髮是一支支彩色蠟筆，他走到哪裡，顏色就跟到哪裡。他畫畫的時候不用找筆，拔一根頭髮就能畫。", "肚子是橫線紙，他把每天開心的事都寫下來。睡前他會翻一翻，笑著進入夢鄉。", "頭髮是捲捲的鉛筆屑，鼻子是削筆孔。他幫鉛筆朋友削得尖尖的，還會說你寫的字會更漂亮。", "身體是膠帶捲，尾巴是長長的緞帶。他喜歡把禮物包裝得漂漂亮亮，再綁上一個大蝴蝶結。", "身體是木頭調色盤，上面有五顏六色的顏料。他調顏色最厲害，能調出夕陽的橘和清晨的藍。", "雖然是暴龍，嘴巴小小的，牙齒一點都不尖。他最喜歡吃布丁，看到布丁眼睛就會發亮。", "頸盾上有粉彩斑點，三支角圓圓的。他用頸盾幫朋友擋雨，自己淋濕了也不在意。", "背上的圓板像一排小扇子，尾巴有兩支小圓刺。他走路慢慢的，喜歡停下來聞路邊的花。", "脖子長長的，可以看到很遠的地方。他常常幫大家看天氣，說雲來了就要下雨囉。", "翅膀收在身邊，喜歡在地上慢慢走。他說飛得高不如走得穩，還能跟朋友一起聊天。", "背上有堅固的裝甲，尾巴末端是圓圓的球。他用尾巴球輕輕敲門，朋友就知道是他來了。", "頭上有小羽毛，尾巴長長的，跑起來像一陣風。他跑得快，卻總是回頭等走得慢的朋友。", "背上的大帆有粉彩條紋，太陽大的時候可以當遮陽傘。他喜歡站在河邊，看自己的倒影跳舞。", "頭上有長長的彎管，吹起來會發出嗚嗚的聲音。他是樂隊的號手，慶典的時候負責吹開場曲。", "從斑點蛋殼裡探出頭，頭上還有一片小葉芽。他對世界充滿好奇，什麼都要問為什麼。", "木頭椅子身體，頭頂冒出一片小芽。他喜歡坐在窗邊曬太陽，小芽就會長得更高一點。", "薄荷綠扶手椅軟軟的，誰累了都可以靠在他身上休息。他聽朋友說心事的時候，總是安安靜靜的。", "粉紅搖椅搖呀搖，像奶奶的懷抱。他搖的時候會哼歌，聽著聽著大家就睡著了。", "藍色學校椅附著小桌板，他最喜歡上課，筆記寫得整整齊齊。下課時他第一個衝去操場玩。", "黃色圓凳小小的，卻很穩。他說個子小沒關係，站得穩最重要。", "紫色沙發椅胖胖軟軟的，可以坐兩個朋友。他最喜歡大家擠在一起看故事書，暖暖的。", "蘑菇造型的椅子，坐在上面像坐在森林裡。他身上有淡淡的青草香，蝴蝶常來停在他頭上。", "身體有彩虹的顏色，雨後他就會出現。他說每種顏色都很美，就像每個朋友都不一樣。", "金色王座戴著皇冠，看起來威風，其實他很害羞。他把王座讓給朋友坐，自己坐在旁邊拍手。", "條紋露營椅最愛戶外，星空下是他的家。他帶著小燈籠，晚上幫大家照亮回帳篷的路。", "鬃毛是彩虹的顏色，跑起來像一道彩虹在草原上飛。他跑過的地方，草都會變得更綠。", "有雲朵翅膀，飛的時候輕輕的，像在天上散步。他喜歡載小鳥朋友，一起去看夕陽。", "身上開滿小花，走到哪裡都香香的。他每天澆花，也澆自己身上的花，說要一起長大。", "鬃毛是糖果捲，甜甜的味道讓大家心情變好。他分糖果的時候，總是先問朋友喜歡什麼口味。", "戴著頭盔，背上有盾牌毯子，他是大家的小騎士。遇到困難他第一個站出來，說交給我吧。", "紫色身體、三隻眼睛和一支獨角，他看得見別人看不見的美。他說第三隻眼睛是專門用來看星星的。", "斑馬紋身體配上葉子鬃毛，他是森林裡的信差。跑得又快又穩，信件從來沒有遲到過。", "鬃毛是秋天的楓葉，跑起來沙沙作響。他最喜歡秋天，因為滿地落葉像他的地毯。", "深藍身體上有月亮和星星，他在夜裡悄悄散步。他把好夢送到每個朋友的枕頭邊。", "小小的馬寶寶頭頂有小芽，走路還搖搖晃晃。他學跑步的時候跌倒了，爬起來笑著繼續跑。", "身體是一顆小行星，上面有山有海。他轉得很慢，因為他想讓每個地方都曬到太陽。", "火箭身體，尾巴噴著小火焰。他夢想飛到月亮上，已經練習了好多次起飛。", "戴著大大的頭盔，眼睛亮亮的。他在太空裡翻跟斗，還跟地球的朋友揮手。", "彎彎的月亮身體，笑起來眼睛也彎彎的。他晚上負責照亮回家的路，早上就躲進雲裡睡覺。", "星星身體戴著皇冠，他是夜空裡最亮的一顆。他說自己亮，是因為朋友們都在看他。", "拖著長長的尾巴劃過天空，他跑得快卻不忘回頭笑。他的尾巴會掉下小星星，撿到的人會有好運。", "飛碟身體轉呀轉，燈光一閃一閃。他從很遠的星球來，帶來外星的糖果分給大家。", "身體圍著漂亮的土星環，像穿了一件裙子。他跳舞的時候環會跟著轉，閃閃發亮。", "三隻眼睛、星星觸角，他剛學會說你好。他最喜歡地球的食物，尤其是熱熱的湯。", "身體是銀河漩渦，裡面有數不清的星星。他說每顆星星都是一個願望，他要好好守護它們。"];
 const PROJ_ART=(window.PROJ_PIKMIN||[]).map(u=>`<img src="${u}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">`);
 MONSTERS.forEach((m,i)=>{if(PROJ_NAME[i])m[1]=PROJ_NAME[i]});
 function projIcon(monIdx){return `<span class="projIcon">${PROJ_ART[monIdx]||PROJ_ART[6]}</span>`}
@@ -1637,6 +1649,16 @@ function shopTap(i){
    dlg.style.display="none";renderShop();tone(1046,.3);setTimeout(()=>tone(1318,.3),150);
  };
 }
+
+function renderItems(){
+ $("itemGrid").innerHTML=MONSTERS.map((m,i)=>`<div class="itemCard">
+  <div class="itemTop"><img class="itemImg" src="${(window.PROJ_PIKMIN||[])[i]||''}" loading="lazy">
+  <div><div class="itemName">No.${i+1} ${PROJ_NAME[i]}</div>
+  <div style="display:flex;align-items:center;gap:6px"><img class="monImg" src="${window.MONSTER_IMGS[i]}" loading="lazy"><span>${m[0]}・${m[3]}系<br><small>${save.owned.includes(i)?'✅ 已擁有':'還沒擁有'}</small></span></div></div></div>
+  <div class="itemDesc">${MONSTER_STORY[i]||''}</div></div>`).join("");
+}
+$("shopTabShop").onclick=()=>{$("shopTabShop").classList.add("sel");$("shopTabItems").classList.remove("sel");$("shopPane").style.display="";$("itemPane").style.display="none"};
+$("shopTabItems").onclick=()=>{$("shopTabItems").classList.add("sel");$("shopTabShop").classList.remove("sel");$("shopPane").style.display="none";$("itemPane").style.display="";renderItems()};
 $("shopBtn").onclick=()=>{renderShop();show("scrShop")};
 $("shopBackBtn").onclick=$("shopBackTopBtn").onclick=()=>{renderHome();show("scrHome")};
 </script><a href="https://chiasan3-niun.github.io/niun-games-home/" aria-label="回大廳" style="position:fixed;left:10px;top:10px;z-index:2147483647;background:rgba(255,255,255,.92);color:#5b4636;border:2px solid #d9c7a7;border-radius:999px;padding:6px 12px;font:700 13px/1.2 'PingFang TC','Microsoft JhengHei','Noto Sans TC',sans-serif;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.18)">🏠 回大廳</a>
