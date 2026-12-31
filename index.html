@@ -674,8 +674,10 @@ document.getElementById("r-copy").onclick = function(){
      gate.style.display="block";
      if(!quiet) document.getElementById("gate-msg").textContent="密碼不對，或已經到期／被作廢了。";
      return false;
-   }).catch(()=>{ /* 後端還沒啟用：放行，不鎖任何人 */
-     gate.style.display="none"; return true; });
+   }).catch(()=>{ /* 後端錯誤：顯示密碼門並說明，不再默默放行 */
+     gate.style.display="block";
+     document.getElementById("gate-msg").textContent="登入系統設定未完成（後端函式錯誤），請 Yu 重跑修正版 SQL 後重新整理。";
+     return false; });
  }
  document.getElementById("gate-go").onclick=()=>{
    const pw=document.getElementById("gate-pw").value.trim();
@@ -746,7 +748,8 @@ document.getElementById("r-copy").onclick = function(){
  };
  if(myPw) tryLogin(myPw,true);
  else rpc("lobby_login",{pw:"__probe__"}).then(()=>{gate.style.display="block";})
-        .catch(()=>{gate.style.display="none";});
+        .catch(()=>{gate.style.display="block";
+          document.getElementById("gate-msg").textContent="登入系統設定未完成（後端函式錯誤），請 Yu 重跑修正版 SQL 後重新整理。";});
 })();
 </script>
 </body>
