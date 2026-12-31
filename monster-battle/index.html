@@ -30,7 +30,8 @@ button{font-family:inherit;cursor:pointer}
 #wind{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#fffdf4dd;border:2px solid #8a6b45;border-radius:99px;padding:4px 16px;font-weight:900;font-size:clamp(15px,2.4vw,20px);white-space:nowrap}
 #proj{position:absolute;width:40px;height:40px;display:none;z-index:5;filter:drop-shadow(0 3px 4px #0005);pointer-events:none}
 #proj svg{width:100%;height:100%;display:block;animation:spin .55s linear infinite}
-#proj .projEmoji{display:block;font-size:42px;line-height:1;text-align:center;animation:spin .55s linear infinite}
+#proj .projEmoji{display:block;font-size:42px;line-height:1;text-align:center;animation:spin .55s linear infinite;will-change:font-size}
+#proj{transform-origin:center center;will-change:transform,left,top}
 #proj.impact .projEmoji{animation:none;transform:scale(1.7);opacity:.85;transition:.18s}
 .projIcon{font-size:24px;line-height:1;text-align:center}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -293,8 +294,8 @@ acorn:'<svg viewBox="0 0 100 100"><path d="M24 42 Q24 84 50 96 Q76 84 76 42Z" fi
 drop:'<svg viewBox="0 0 100 100"><path d="M50 4 Q78 44 82 64 Q84 90 50 94 Q16 90 18 64 Q22 44 50 4Z" fill="#6fc3e8" stroke="#3e8ab8" stroke-width="4"/><ellipse cx="38" cy="62" rx="9" ry="14" fill="#fff" opacity=".75" transform="rotate(-16 38 62)"/></svg>',
 berry:'<svg viewBox="0 0 100 100"><circle cx="50" cy="60" r="36" fill="#e56b8a" stroke="#b83e5e" stroke-width="4"/><path d="M50 28 Q44 12 30 10 Q44 4 54 16 Q66 4 78 12 Q62 14 56 28Z" fill="#5e9e4e" stroke="#3e7a30" stroke-width="3"/><ellipse cx="38" cy="50" rx="9" ry="13" fill="#fff" opacity=".7" transform="rotate(-18 38 50)"/></svg>'};
 /* 投擲物跟怪獸名字對應：烏龜丟烏龜、月亮丟月亮，80 隻各不相同 */
-const PROJ_EMOJI=["🐏", "👁️", "👀", "🌱", "🦇", "🍥", "⭐", "🐌", "🍄", "🐟", "🐠", "🦌", "🌙", "🐢", "☁️", "💗", "☀️", "🐙", "💎", "🐞", "🎠", "🎡", "🎢", "🍿", "🎈", "🚗", "🍬", "🎟️", "🍭", "🎆", "✏️", "🧽", "📏", "✂️", "🧴", "🖍️", "📓", "⚙️", "🩹", "🎨", "🦖", "🔺", "🗡️", "🦒", "🪽", "🛡️", "💨", "🌵", "🎺", "🐣", "🌿", "🛋️", "🩷", "🏫", "🟡", "🧸", "🍄‍🟫", "🌈", "👑", "⛺", "🦄", "🌥️", "🌸", "🍩", "🏇", "🧿", "🦓", "🍁", "🌛", "🐴", "🪐", "🚀", "🧑‍🚀", "🌜", "🌟", "☄️", "🛸", "💫", "👽", "🌌"];
-const PROJ_NAME=["羊角彈", "獨眼彈", "三眼彈", "嫩芽彈", "蝙蝠彈", "漩渦彈", "星星彈", "蝸牛彈", "蘑菇彈", "小魚彈", "熱帶魚彈", "鹿角彈", "月亮彈", "烏龜彈", "雲朵彈", "愛心彈", "太陽彈", "章魚彈", "水晶彈", "瓢蟲彈", "木馬彈", "摩天輪彈", "飛車彈", "爆米花彈", "氣球彈", "碰碰車彈", "棉花糖彈", "門票彈", "棒棒糖彈", "煙火彈", "鉛筆彈", "橡皮擦彈", "直尺彈", "剪刀彈", "膠水彈", "蠟筆彈", "筆記本彈", "齒輪彈", "膠帶彈", "調色盤彈", "暴龍彈", "三角彈", "劍龍彈", "長頸彈", "翅膀彈", "盾牌彈", "疾風彈", "棘刺彈", "號角彈", "恐龍寶寶彈", "嫩葉彈", "扶手椅彈", "粉紅彈", "學校彈", "圓凳彈", "玩偶彈", "菇菇彈", "彩虹彈", "王冠彈", "帳篷彈", "獨角獸彈", "雲馬彈", "櫻花彈", "甜甜圈彈", "騎士彈", "魔眼彈", "斑馬彈", "楓葉彈", "月亮馬彈", "小馬彈", "行星彈", "火箭彈", "太空人彈", "彎月彈", "閃星彈", "彗星彈", "飛碟彈", "土星環彈", "外星人彈", "銀河彈"];
+const PROJ_EMOJI=["🐏", "👁️", "👀", "🌱", "🦇", "🌀", "⭐", "🐌", "🍄", "🐟", "🐠", "🦌", "🌙", "🐢", "☁️", "💗", "☀️", "🐙", "💎", "🐞", "🎠", "🎡", "🎢", "🍿", "🎈", "🚗", "🍬", "🎟️", "🍭", "🎆", "✏️", "🧽", "📏", "✂️", "🧴", "🖍️", "📓", "⚙️", "🩹", "🎨", "🦖", "🔺", "🗡️", "🦒", "🪽", "🛡️", "💨", "🌵", "🎺", "🐣", "🪑", "🛋️", "🎀", "🏫", "🥁", "🧸", "🍄‍🟫", "🌈", "👑", "⛺", "🦄", "🌥️", "🌸", "🍩", "🏇", "🧿", "🦓", "🍁", "🌛", "🐴", "🪐", "🚀", "🧑‍🚀", "🌜", "🌟", "☄️", "🛸", "💫", "👽", "🌌"];
+const PROJ_NAME=["青角", "橘刺獨眼", "三眼觸手", "嫩芽", "蝙蝠", "粉捲漩渦", "星星", "眼柄蝸牛", "蘑菇", "波浪魚", "熱帶魚", "枝角鹿", "月亮", "烏龜", "雲朵", "愛心", "太陽", "章魚", "水晶", "瓢蟲", "旋轉木馬", "摩天輪", "雲霄飛車", "爆米花", "氣球", "碰碰車", "棉花糖", "門票", "棒棒糖", "煙火", "鉛筆", "橡皮擦", "直尺", "剪刀", "口紅膠", "蠟筆", "筆記本", "削鉛筆機", "膠帶", "調色盤", "暴龍", "三角龍", "劍龍", "腕龍", "翼龍", "甲龍", "迅猛龍", "棘龍", "號角", "恐龍寶寶", "木椅", "扶手椅", "粉紅搖椅", "學校椅", "圓凳", "沙發玩偶", "蘑菇椅", "彩虹", "王冠", "露營帳篷", "彩虹獨角獸", "雲朵馬", "櫻花馬", "甜甜圈馬", "騎士馬", "魔眼馬", "斑馬", "楓葉馬", "月亮馬", "小馬", "行星", "火箭", "太空人", "彎月", "星冠", "彗星", "飛碟", "土星環", "外星人", "銀河"];
 MONSTERS.forEach((m,i)=>{if(PROJ_NAME[i])m[1]=PROJ_NAME[i]});
 function projIcon(monIdx){return `<span class="projIcon">${PROJ_EMOJI[monIdx]||"⭐"}</span>`}
 const DIFFS=[["新手",9000,14000],["道館",6000,10000],["冠軍",3500,7000]];
@@ -779,7 +780,8 @@ function throwAnim(fromPlayer,power,wind,powerful,cb,errOverride){
  const size=powerful?58:42;
  proj.innerHTML=`<span class="projEmoji">${PROJ_EMOJI[monIdx]||"⭐"}</span>`;
  proj.classList.remove("impact");
- proj.style.width=proj.style.height=size+"px";
+ /* 道具飛行時明顯變大：出發小小一顆，越靠近對手越大（約 0.45 倍 → 2.3 倍），命中瞬間最大 */
+ proj.style.width=proj.style.height=size+"px";proj.style.transform="scale(.45)";
  const sim=simulateThrow({fromPlayer,power,wind,powerful,errOverride,sceneW:scene.width,sceneH:scene.height,
    start:{x:atk.cx+(fromPlayer?atk.w*.32:-atk.w*.32),y:atk.cy-atk.h*.08},body,projSize:size});
  proj.style.display="block";
@@ -787,6 +789,8 @@ function throwAnim(fromPlayer,power,wind,powerful,cb,errOverride){
  (function step(){const k=Math.min(1,(performance.now()-t0)/dur);
    const idx=Math.min(sim.pts.length-1,Math.floor(k*(sim.pts.length-1)));
    const pt=sim.pts[idx];
+   const grow=.45+(powerful?2.15:1.85)*Math.pow(k,1.35);
+   proj.style.transform=`scale(${grow.toFixed(3)})`;
    proj.style.left=(pt.x-size/2)+"px";proj.style.top=(pt.y-size/2)+"px";
    if(k<1)requestAnimationFrame(step);
    else if(sim.hit){proj.classList.add("impact");tone(180,.2,"square",.12);
