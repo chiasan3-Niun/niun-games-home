@@ -34,6 +34,12 @@ button{font-family:inherit;cursor:pointer}
 .projIcon{font-size:24px;line-height:1;text-align:center}
 @keyframes spin{to{transform:rotate(360deg)}}
 #proj.impact svg{animation:none;transform:scale(1.7);opacity:.85;transition:.18s}
+#proj.ult{filter:drop-shadow(0 0 14px gold) drop-shadow(0 0 30px #ff8c00)}
+#ultFx{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:8;pointer-events:none;text-align:center;font-weight:900;font-size:clamp(26px,6vw,54px);color:#fff;text-shadow:0 0 12px #f59e0b,0 3px 0 #92400e,0 0 34px #facc15;animation:ultPop .95s ease-out}
+@keyframes ultPop{0%{opacity:0;transform:scale(.6) rotate(-3deg)}25%{opacity:1;transform:scale(1.12) rotate(1deg)}55%{transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+.ultParticle{position:absolute;z-index:7;pointer-events:none;border-radius:50%;animation:ultSpark .8s ease-out forwards}
+@keyframes ultSpark{to{transform:translate(var(--dx),var(--dy)) scale(.1);opacity:0}}
+#scene.ultShake{animation:ultShake .5s}@keyframes ultShake{20%{transform:translate(4px,-3px)}40%{transform:translate(-5px,3px)}60%{transform:translate(4px,2px)}80%{transform:translate(-3px,-2px)}}
 .projIcon{display:inline-block;width:26px;height:26px;vertical-align:-6px;margin-right:4px}
 .projIcon svg,.projIcon img{width:100%;height:100%;object-fit:contain}
 #dmg{position:absolute;font-size:40px;font-weight:900;color:#d93b2b;text-shadow:2px 2px #fff;display:none;z-index:6}
@@ -232,7 +238,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 
 <section class="screen" id="scrBattle">
 <div id="scene">
-<div id="wind">🍃 山風</div><div id="proj"></div><div id="dmg"></div>
+<div id="wind">🍃 山風</div><div id="proj"></div><div id="ultFx"></div><div id="dmg"></div>
 <div class="fighter" id="pF"><div class="hpbox"><span id="pName"></span> <span id="pHpTxt"></span><div class="hpbar"><div class="hpfill" id="pHp"></div></div></div><img id="pImg"></div>
 <div class="fighter" id="aF"><div class="hpbox"><span id="aName"></span> <span id="aHpTxt"></span><div class="hpbar"><div class="hpfill" id="aHp"></div></div></div><img id="aImg"></div>
 </div>
@@ -294,6 +300,15 @@ const $=id=>document.getElementById(id);
 const MONSTERS=window.MONSTER_META;
 /* 投擲物：照圖鑑喜好做成皮克敏式黏土3D道具（頭上小芽、原創），80 隻 80 種，不用 emoji */
 const PROJ_NAME=["追蝴蝶", "軟刺搔癢手", "故事書", "澆水壺", "小夜燈", "草莓布丁", "許願星", "捉迷藏面具", "彩虹照片", "溫水泡泡", "歌聲音符", "小果子", "點亮的星星", "寶貝羽毛", "彩虹圍巾團", "愛心抱枕", "太陽燈籠", "玩具積木", "彩虹水晶", "打招呼小花", "旋轉木馬", "看風景車廂", "勇敢小旗", "香香爆米花", "粉紅氣球", "方向盤", "最大口棉花糖", "遊樂園門票", "糖果小旗", "慶典煙火", "認真鉛筆", "橡皮擦", "量影子直尺", "獨一無二紙花", "修補膠水", "彩色蠟筆", "開心日記", "鉛筆屑捲", "禮物盒", "夕陽調色盤", "焦糖布丁", "擋雨頸盾", "聞香小花束", "看天氣雨雲", "散步小鞋", "敲門尾巴球", "風速羽毛", "河面小鏡子", "開場號角", "好奇問號蛋", "曬太陽花盆", "心事靠枕", "哼歌音樂盒", "操場小球", "穩穩平衡石", "一起看故事書", "蝴蝶蘑菇椅", "雨後彩虹", "讓座小王冠", "照路小燈籠", "彩虹草束", "夕陽小鳥", "澆花小花盆", "甜甜糖果", "騎士小盾", "看星星魔眼", "森林信件", "楓葉地毯", "好夢小枕頭", "學跑小芽鞋", "小行星", "飛月亮火箭", "揮手地球", "照路彎月燈", "最亮星星冠", "好運小星星", "外星糖果", "跳舞土星環", "熱熱的湯", "願望星星罐"];
+const MOVE_NAME=["蝶舞旋風破", "千刺搔癢亂舞", "知識爆裂・故事書重擊", "生命之水・瀑布衝擊", "夜燈守護・星光閃耀", "草莓布丁・甜蜜轟炸", "許願星・流星墜擊", "捉迷藏・幻影突襲", "彩虹照片・七色光束", "溫泉泡泡・蒸氣爆發", "海底歌聲・音波共鳴", "豐收果實・自然之力", "星辰點亮・銀河閃光", "羽毛寶藏・旋風飛羽", "彩虹圍巾・雲朵纏繞", "愛心抱抱・暖心衝擊", "太陽燈籠・日光普照", "積木堡壘・萬手搬運", "彩虹水晶・稜鏡折射", "花朵招呼・春風拂面", "旋轉木馬・夢幻迴旋", "摩天輪・高空俯衝", "勇敢旗幟・雲霄衝刺", "爆米花・香氣爆裂", "粉紅氣球・飄浮升空", "碰碰車・方向盤猛撞", "棉花糖・甜雲覆蓋", "門票飛鏢・入園衝刺", "糖果旗・甜蜜旋風", "慶典煙火・夜空綻放", "認真鉛筆・一筆定江山", "橡皮擦・錯誤消除", "直尺量影・精準切割", "紙花剪影・獨一無二斬", "膠水修補・黏著封印", "彩色蠟筆・虹色塗鴉", "開心日記・回憶重擊", "鉛筆屑・捲捲旋風", "禮物盒・驚喜爆發", "調色盤・夕陽漸層", "焦糖布丁・暴龍甜擊", "頸盾擋雨・守護壁壘", "花束聞香・芬芳衝擊", "雨雲預報・暴雨降臨", "散步小鞋・穩步前行", "尾巴球敲門・裝甲重錘", "風速羽毛・疾風突襲", "河面鏡子・倒影幻術", "開場號角・樂隊轟鳴", "問號蛋・好奇爆發", "花盆曬太陽・成長之光", "靠枕心事・溫柔安撫", "音樂盒搖椅・搖籃曲", "操場小球・彈跳衝擊", "平衡石・穩如泰山", "故事書沙發・暖暖共讀", "蘑菇椅森林・青草香氣", "雨後彩虹・七色橋樑", "王冠讓座・謙遜光輝", "燈籠照路・星空指引", "彩虹草束・草原奔騰", "夕陽小鳥・雲端飛翔", "花盆澆花・百花盛開", "糖果鬃毛・甜蜜分享", "騎士盾牌・勇氣衝鋒", "魔眼看星・洞察之光", "森林信件・疾風信差", "楓葉地毯・秋風掃落葉", "好夢枕頭・夢境守護", "小芽鞋學跑・跌倒再起", "小行星轉轉・星球衝擊", "火箭飛月・登月衝刺", "地球揮手・太空翻滾", "彎月燈照路・月光守護", "星星冠最亮・夜空王者", "好運星星・流星尾巴", "外星糖果・飛碟旋轉", "土星環跳舞・星環迴旋", "熱湯暖心・外星問候", "願望星罐・銀河守護"];
+const moveName=i=>MOVE_NAME[i]||PROJ_NAME[i];
+/* 必殺技：玩家段位升級前（Z級）不能召喚；升級後才有機率，保底不讓機率變成零。
+   基礎 10% + 怪獸階級每級 +1%（10–17%），每次沒觸發 +4%，第 7 次攻擊必定觸發；傷害 1.6 倍（上限 72），防禦照常有效。 */
+const ultUnlocked=(side,monIdx)=>G&&G.mode==="ai"&&side==="a"?monTier(monIdx)>=1:save.rank>=1;
+const ultChance=(side,monIdx)=>{if(!ultUnlocked(side,monIdx))return 0;const pity=(G&&G.ultPity&&G.ultPity[side])||0;return pity>=6?1:Math.min(.41,.10+monTier(monIdx)*.01+pity*.04)};
+function rollUltimate(side,monIdx){if(!G.ultPity)G.ultPity={p:0,a:0};const ch=ultChance(side,monIdx);if(!ch)return false;const hit=Math.random()<ch;G.ultPity[side]=hit?0:G.ultPity[side]+1;return hit}
+const ultInfo=i=>save.rank>=1?`🔥 必殺技機率 ${Math.round((.10+monTier(i)*.01)*100)}%（沒觸發會累積，保底必出）`:`🔒 必殺技：段位升級後解鎖（現在 Z 級還不能召喚）`;
+window.__ultChance=ultChance;
 const MONSTER_STORY=["頭上兩支小角是他開心的天線，遇到朋友就會輕輕晃一晃。他最喜歡在草地上追蝴蝶，跑累了就躺下來看雲，猜哪一朵最像棉花糖。", "只有一隻大眼睛，卻看得比誰都仔細，連小車輪子上的灰塵都逃不過他。背上的小刺軟軟的，是他專門用來搔癢和打招呼的小手。", "三隻眼睛輪流眨呀眨，頭上的螺旋觸角會隨著心情轉圈圈。他記性特別好，誰借了他的故事書，他都記得清清楚楚。", "頭頂的小芽是他去年春天種下的，現在已經長成他的小帽子。他每天第一件事就是澆水，還會跟小芽說早安。", "翅膀像小斗篷，飛不遠，卻很喜歡站在高高的石頭上張開翅膀吹風。他怕黑，所以睡覺時總要留一盞小夜燈。", "捲捲的角和圓點肚子是他的招牌，笑起來肚子會一彈一彈。他最拿手的是做草莓布丁，總是多做一份留給朋友。", "頭上的獨角會發出淡淡星光，晚上是大家的小路燈。他許願的時候很認真，每次都先幫朋友許，再幫自己許。", "眼睛長在長長的眼柄上，可以同時看前面和後面。他是捉迷藏的高手，不過他總是忍不住先笑出來。", "粉紅蘑菇帽下雨時就是他的小雨傘，晴天就變成遮陽帽。他喜歡收集雨後的彩虹照片，貼滿整個房間。", "肚子上的波浪像小河一樣，他走路時會發出輕輕的水聲。他最愛泡溫水澡，泡到鰭都軟綿綿的才肯起來。", "長得像小海馬，尾巴捲捲的可以勾住樹枝盪鞦韆。他游泳的時候會唱歌，魚兒都游過來排隊聽。", "頭上的樹枝角每年春天都會開小花，秋天還會結小果子。他把果子分給小鳥吃，換來一首好聽的歌。", "紫色的身體上有彎彎的月亮，他是夜晚守護者，負責把星星一顆顆點亮。天亮前他會打個大哈欠，鑽進雲朵被子裡睡覺。", "背著圓圓的龜殼，裡面裝滿他喜歡的寶貝：小石頭、羽毛和一本圖畫書。走得慢沒關係，他說慢慢走才看得到路邊的花。", "藍色雲朵身體軟綿綿，彩虹圍巾是奶奶親手織的。他打噴嚏的時候會噴出一小朵雲，朋友們都笑著躲開。", "頭上的愛心觸角遇到開心的事就會變得更紅。他最喜歡抱抱，誰心情不好，他就張開手臂等著。", "金黃色的太陽怪獸，笑起來比陽光還暖。他每天早上負責叫大家起床，方法是在窗邊輕輕發光。", "一隻大眼睛配上好多隻小手，可以同時拿八樣東西。他幫朋友搬家最厲害，一次就把玩具全部抱走。", "背上的紫水晶在陽光下閃閃發亮，他走路像帶著一串小鈴鐺。他把水晶的光折射到牆上，變成小小的彩虹送給大家。", "紅色外殼上有黑圓點，他說那是他數星星做的記號。他飛得很慢，因為他喜歡邊飛邊跟路邊的花打招呼。", "頭頂的條紋帳篷是他的小舞台，音樂一響他就開始轉圈圈。他轉得不快，因為他想讓每個朋友都看清楚他的笑臉。", "身後的摩天輪慢慢轉，肚子上的小車廂可以坐朋友看風景。他說高高的地方看出去，煩惱都會變得很小很小。", "背上的軌道繞了一圈又一圈，小車在頭頂跑來跑去。他一點都不怕高，還會在最高的地方大喊我最勇敢。", "頭髮是香香的爆米花，肚子餓的時候他會分一顆給朋友。他最怕下雨，因為爆米花淋濕就不好吃了。", "身體像粉紅氣球，尾巴是捲捲的線。他走路輕飄飄的，風大的時候要抓緊朋友的手才不會飛走。", "他開著小小碰碰車到處跑，方向盤轉得比誰都快。撞到朋友的時候他會馬上說對不起，然後一起哈哈大笑。", "頭髮是粉藍棉花糖，甜甜的味道讓蜜蜂都想靠近。他最喜歡分享，總是把最大的一口留給朋友。", "他是遊樂園的售票員，手裡永遠拿著一張票。他記得每個朋友喜歡玩什麼，還會偷偷留好位置給他們。", "身體像糖果螺旋柱，頭頂的小旗子隨風飄。他走路的時候會左右搖擺，像在跳一支甜甜的舞。", "深藍身體上有星星，頭髮是綻放的煙火。他只在慶典的夜晚出現，因為他說美好的事要留給特別的日子。", "黃色鉛筆身體，筆尖是他的帽子。他寫字很認真，寫錯了就請橡皮擦朋友幫忙，從不生氣。", "粉紅身體軟軟的，專門幫大家把錯誤輕輕擦掉。他說犯錯沒關係，擦掉再寫一次就好。", "背上有整齊的刻度，他最喜歡量東西，連影子的長度都要量。他做事有條理，是大家的小隊長。", "頭上的剪刀把手像兩隻耳朵，他剪紙的時候特別小心。他剪出的紙花每一朵都不一樣，他說那叫獨一無二。", "頭髮是膠水漩渦，他最喜歡把破掉的東西黏回來。朋友的圖畫撕破了，他總是第一個跑來幫忙。", "頭髮是一支支彩色蠟筆，他走到哪裡，顏色就跟到哪裡。他畫畫的時候不用找筆，拔一根頭髮就能畫。", "肚子是橫線紙，他把每天開心的事都寫下來。睡前他會翻一翻，笑著進入夢鄉。", "頭髮是捲捲的鉛筆屑，鼻子是削筆孔。他幫鉛筆朋友削得尖尖的，還會說你寫的字會更漂亮。", "身體是膠帶捲，尾巴是長長的緞帶。他喜歡把禮物包裝得漂漂亮亮，再綁上一個大蝴蝶結。", "身體是木頭調色盤，上面有五顏六色的顏料。他調顏色最厲害，能調出夕陽的橘和清晨的藍。", "雖然是暴龍，嘴巴小小的，牙齒一點都不尖。他最喜歡吃布丁，看到布丁眼睛就會發亮。", "頸盾上有粉彩斑點，三支角圓圓的。他用頸盾幫朋友擋雨，自己淋濕了也不在意。", "背上的圓板像一排小扇子，尾巴有兩支小圓刺。他走路慢慢的，喜歡停下來聞路邊的花。", "脖子長長的，可以看到很遠的地方。他常常幫大家看天氣，說雲來了就要下雨囉。", "翅膀收在身邊，喜歡在地上慢慢走。他說飛得高不如走得穩，還能跟朋友一起聊天。", "背上有堅固的裝甲，尾巴末端是圓圓的球。他用尾巴球輕輕敲門，朋友就知道是他來了。", "頭上有小羽毛，尾巴長長的，跑起來像一陣風。他跑得快，卻總是回頭等走得慢的朋友。", "背上的大帆有粉彩條紋，太陽大的時候可以當遮陽傘。他喜歡站在河邊，看自己的倒影跳舞。", "頭上有長長的彎管，吹起來會發出嗚嗚的聲音。他是樂隊的號手，慶典的時候負責吹開場曲。", "從斑點蛋殼裡探出頭，頭上還有一片小葉芽。他對世界充滿好奇，什麼都要問為什麼。", "木頭椅子身體，頭頂冒出一片小芽。他喜歡坐在窗邊曬太陽，小芽就會長得更高一點。", "薄荷綠扶手椅軟軟的，誰累了都可以靠在他身上休息。他聽朋友說心事的時候，總是安安靜靜的。", "粉紅搖椅搖呀搖，像奶奶的懷抱。他搖的時候會哼歌，聽著聽著大家就睡著了。", "藍色學校椅附著小桌板，他最喜歡上課，筆記寫得整整齊齊。下課時他第一個衝去操場玩。", "黃色圓凳小小的，卻很穩。他說個子小沒關係，站得穩最重要。", "紫色沙發椅胖胖軟軟的，可以坐兩個朋友。他最喜歡大家擠在一起看故事書，暖暖的。", "蘑菇造型的椅子，坐在上面像坐在森林裡。他身上有淡淡的青草香，蝴蝶常來停在他頭上。", "身體有彩虹的顏色，雨後他就會出現。他說每種顏色都很美，就像每個朋友都不一樣。", "金色王座戴著皇冠，看起來威風，其實他很害羞。他把王座讓給朋友坐，自己坐在旁邊拍手。", "條紋露營椅最愛戶外，星空下是他的家。他帶著小燈籠，晚上幫大家照亮回帳篷的路。", "鬃毛是彩虹的顏色，跑起來像一道彩虹在草原上飛。他跑過的地方，草都會變得更綠。", "有雲朵翅膀，飛的時候輕輕的，像在天上散步。他喜歡載小鳥朋友，一起去看夕陽。", "身上開滿小花，走到哪裡都香香的。他每天澆花，也澆自己身上的花，說要一起長大。", "鬃毛是糖果捲，甜甜的味道讓大家心情變好。他分糖果的時候，總是先問朋友喜歡什麼口味。", "戴著頭盔，背上有盾牌毯子，他是大家的小騎士。遇到困難他第一個站出來，說交給我吧。", "紫色身體、三隻眼睛和一支獨角，他看得見別人看不見的美。他說第三隻眼睛是專門用來看星星的。", "斑馬紋身體配上葉子鬃毛，他是森林裡的信差。跑得又快又穩，信件從來沒有遲到過。", "鬃毛是秋天的楓葉，跑起來沙沙作響。他最喜歡秋天，因為滿地落葉像他的地毯。", "深藍身體上有月亮和星星，他在夜裡悄悄散步。他把好夢送到每個朋友的枕頭邊。", "小小的馬寶寶頭頂有小芽，走路還搖搖晃晃。他學跑步的時候跌倒了，爬起來笑著繼續跑。", "身體是一顆小行星，上面有山有海。他轉得很慢，因為他想讓每個地方都曬到太陽。", "火箭身體，尾巴噴著小火焰。他夢想飛到月亮上，已經練習了好多次起飛。", "戴著大大的頭盔，眼睛亮亮的。他在太空裡翻跟斗，還跟地球的朋友揮手。", "彎彎的月亮身體，笑起來眼睛也彎彎的。他晚上負責照亮回家的路，早上就躲進雲裡睡覺。", "星星身體戴著皇冠，他是夜空裡最亮的一顆。他說自己亮，是因為朋友們都在看他。", "拖著長長的尾巴劃過天空，他跑得快卻不忘回頭笑。他的尾巴會掉下小星星，撿到的人會有好運。", "飛碟身體轉呀轉，燈光一閃一閃。他從很遠的星球來，帶來外星的糖果分給大家。", "身體圍著漂亮的土星環，像穿了一件裙子。他跳舞的時候環會跟著轉，閃閃發亮。", "三隻眼睛、星星觸角，他剛學會說你好。他最喜歡地球的食物，尤其是熱熱的湯。", "身體是銀河漩渦，裡面有數不清的星星。他說每顆星星都是一個願望，他要好好守護它們。"];
 const PROJ_ART=(window.PROJ_PIKMIN||[]).map(u=>`<img src="${u}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">`);
 MONSTERS.forEach((m,i)=>{if(PROJ_NAME[i])m[1]=PROJ_NAME[i]});
@@ -546,7 +561,7 @@ function renderHome(){
  const rs=recordSummary();
  const bankLearned=Object.values(save.words2).filter(r=>r.g===selGroup&&r.t===selType&&(!selSubKeys(selGroup,selType)||selSubKeys(selGroup,selType).some(sel=>{const k=r.sub||subKey({e:(bankOf(r.g,r.t)||[]).find(w=>w.b===r.b&&w.z===r.z)?.e||""},r.t);return k===sel||k.startsWith(sel+".")})||selSubKeys(selGroup,selType).includes(r.sub||subKey({e:(bankOf(r.g,r.t)||[]).find(w=>w.b===r.b&&w.z===r.z)?.e||""},r.t)))).length;
  $("homeRecord").textContent=rs.seen?`📚 ${rangeLabel(selGroup,selType)}已學 ${bankLearned} / ${fmt(window.BANKS[selGroup]?curBank.length:(((BANK_COUNTS[selGroup]||{})[selType]||[0])[0]))} 字・全部範圍已學 ${rs.seen} 字・學會 ${rs.mastered}・答對率 ${rs.rate}%・待複習 ${rs.review}`:"📚 還沒有學習紀錄，打一場就會開始記錄！";
- $("mgrid").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}</small></button>`}).join("");
+ $("mgrid").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${save.mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}<br>⚡${moveName(i)}</small></button>`}).join("");
  document.querySelectorAll("#mgrid .mon").forEach(b=>b.onclick=()=>{save.mon=+b.dataset.i;persist();renderHome();tone(660)});
  $("modeRow").innerHTML=[["ai","🤖 單人打 AI"],["local","👥 同機雙人"],["online","🌐 線上連線"]].map(m=>`<button class="chip ${mode===m[0]?'sel':''}" data-mode="${m[0]}">${m[1]}</button>`).join("");
  document.querySelectorAll("#modeRow .chip").forEach(b=>b.onclick=()=>{mode=b.dataset.mode;renderHome();tone(660)});
@@ -557,7 +572,7 @@ function renderHome(){
  $("startBtn").textContent=mode==="local"?"⚔️ 雙人開始對戰":"⚔️ 開始對戰";
  if(mode==="local"){
   if(!save.owned.includes(p2mon))p2mon=save.owned.find(i=>i!==save.mon)??save.owned[0];
-  $("mgrid2").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${p2mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}</small></button>`}).join("");
+  $("mgrid2").innerHTML=save.owned.slice().sort((a,b)=>a-b).map(i=>{const m=MONSTERS[i];return `<button class="mon ${p2mon===i?'sel':''}" data-i="${i}"><img src="${window.MONSTER_IMGS[i]}">${m[0]}<br><span class="tierTag">${tierLabel(i)}</span><br><small>${projIcon(i)}${m[1]}<br>⚡${moveName(i)}</small></button>`}).join("");
   document.querySelectorAll("#mgrid2 .mon").forEach(b=>b.onclick=()=>{p2mon=+b.dataset.i;renderHome();tone(760)});
  }
  $("diffRow").innerHTML=DIFFS.map((d,i)=>`<button class="chip ${diff===i?'sel':''}" data-i="${i}">AI：${d[0]}</button>`).join("");
@@ -602,7 +617,7 @@ function startBattle(opts){
  const bGroup=opts.group||selGroup,bType=opts.type||selType;
  G={mode:battleMode,group:bGroup,type:bType,subs:opts.subs!==undefined?opts.subs:selSubKeys(bGroup,bType),bank:filteredBank(bGroup,bType,opts.subs!==undefined?opts.subs:selSubKeys(bGroup,bType)),fullBank:bankOf(bGroup,bType)||bankOf("luan","comp"),pHp:hpMax,aHp:hpMax,round:0,pMon,aiMon:aMon,pName,aName,
     skills:opts.skillsP||drawSkills(),skills2:opts.skillsA||drawSkills(),
-    activeSkill:null,usedZh:new Set(),wrongQueue:[],seen:[],wrong:[],pCorrect:0,aCorrect:0,times:[],best:0,phase:"q",
+    activeSkill:null,ultPity:{p:0,a:0},usedZh:new Set(),wrongQueue:[],seen:[],wrong:[],pCorrect:0,aCorrect:0,times:[],best:0,phase:"q",
     answers:{p:null,a:null},attacker:null,canDefend:false,wind:null,chargePower:null,defense:0,
     masteredBefore:new Set(Object.keys(save.words2).filter(k=>wordState(save.words2[k])==="mastered"))};
  $("pImg").src=window.MONSTER_IMGS[pMon];
@@ -767,7 +782,7 @@ function simulateThrow(o){
  return {pts,hit,crit,err,need,landX,hitPt};
 }
 window.__simulateThrow=simulateThrow;
-function throwAnim(fromPlayer,power,wind,powerful,cb,errOverride){
+function throwAnim(fromPlayer,power,wind,powerful,cb,errOverride,ult){
  const sceneEl=$("scene"),scene=sceneEl.getBoundingClientRect(),proj=$("proj");
  const atkImg=$(fromPlayer?"pImg":"aImg").getBoundingClientRect();
  const tgtImg=$(fromPlayer?"aImg":"pImg").getBoundingClientRect();
@@ -777,21 +792,35 @@ function throwAnim(fromPlayer,power,wind,powerful,cb,errOverride){
  /* body box = opponent image, lightly inset (ears/tail tips excluded) */
  const body={x0:tgt.x0+tgt.w*.07,x1:tgt.x1-tgt.w*.07,y0:tgt.y0+tgt.h*.10,y1:tgt.y1-tgt.h*.02,cx:tgt.cx,cy:tgt.cy};
  const monIdx=fromPlayer?G.pMon:G.aiMon;
- const size=powerful?58:42;
+ const size=ult?66:powerful?58:42;
  proj.innerHTML=PROJ_ART[monIdx]||PROJ_ART[6];
- proj.classList.remove("impact");
+ proj.classList.remove("impact");proj.classList.toggle("ult",!!ult);
+ if(ult){const fx=$("ultFx"),tier=monTier(monIdx),hue=(monIdx*47)%360;
+  fx.innerHTML=`🔥 必殺技！<br>⚡${moveName(monIdx)}`;
+  fx.style.display="flex";fx.style.textShadow=`0 0 12px hsl(${hue} 95% 55%),0 3px 0 #92400e,0 0 34px hsl(${(hue+60)%360} 95% 60%)`;
+  sceneEl.classList.remove("ultShake");void sceneEl.offsetWidth;sceneEl.classList.add("ultShake");
+  tone(523,.35,"triangle",.14);setTimeout(()=>tone(784,.35,"triangle",.14),120);setTimeout(()=>tone(1046,.45,"triangle",.16),240);
+  later(()=>fx.style.display="none",950)}
  /* 道具飛行時明顯變大：出發小小一顆，越靠近對手越大（約 0.45 倍 → 2.3 倍），命中瞬間最大 */
  proj.style.width=proj.style.height=size+"px";proj.style.transform="scale(.45)";
  const sim=simulateThrow({fromPlayer,power,wind,powerful,errOverride,sceneW:scene.width,sceneH:scene.height,
    start:{x:atk.cx+(fromPlayer?atk.w*.32:-atk.w*.32),y:atk.cy-atk.h*.08},body,projSize:size});
  proj.style.display="block";
- const t0=performance.now(),dur=780;
+ const t0=performance.now(),dur=ult?980:780;let lastSpark=0;
  (function step(){const k=Math.min(1,(performance.now()-t0)/dur);
    const idx=Math.min(sim.pts.length-1,Math.floor(k*(sim.pts.length-1)));
    const pt=sim.pts[idx];
-   const grow=.45+(powerful?2.15:1.85)*Math.pow(k,1.35);
+   const grow=.45+(ult?2.65:powerful?2.15:1.85)*Math.pow(k,1.35);
    proj.style.transform=`scale(${grow.toFixed(3)})`;
    proj.style.left=(pt.x-size/2)+"px";proj.style.top=(pt.y-size/2)+"px";
+   if(ult&&performance.now()-lastSpark>55){lastSpark=performance.now();const tier=monTier(monIdx),hue=(monIdx*47)%360;
+    for(let j=0;j<3+tier;j++){const sp=document.createElement("span");sp.className="ultParticle";
+     const sz=5+tier+Math.random()*7;sp.style.width=sp.style.height=sz+"px";
+     sp.style.left=pt.x+"px";sp.style.top=pt.y+"px";
+     sp.style.background=`hsl(${(hue+j*36)%360} 95% ${55+Math.random()*20}%)`;
+     sp.style.boxShadow=`0 0 10px hsl(${hue} 95% 60%)`;
+     sp.style.setProperty("--dx",(Math.random()*90-45)+"px");sp.style.setProperty("--dy",(Math.random()*90-45)+"px");
+     sceneEl.appendChild(sp);setTimeout(()=>sp.remove(),850)}}
    if(k<1)requestAnimationFrame(step);
    else if(sim.hit){proj.classList.add("impact");tone(180,.2,"square",.12);
      later(()=>{proj.style.display="none";cb(true,sim.crit,sim.err)},200)}
@@ -807,8 +836,8 @@ function damageFx(onPlayer,amount,label){
 }
 function playerAttack(){
  G.phase="attack";const wind=rollWind();showWind(wind);
- $("opts").style.display="none";$("qbox").innerHTML=`用「${MONSTERS[G.pMon][1]}」攻擊！`;
- $("throwBtn").innerHTML=`${projIcon(G.pMon)}按住集氣・放開投擲「${MONSTERS[G.pMon][1]}」`;
+ $("opts").style.display="none";$("qbox").innerHTML=`⚡「${moveName(G.pMon)}」攻擊！`;
+ $("throwBtn").innerHTML=`${projIcon(G.pMon)}按住集氣・放開投擲 ⚡「${moveName(G.pMon)}」`;
  $("chargeWrap").style.display="block";renderSkills();
  let charge=0,holding=false,thrown=false;const t0=performance.now();
  $("chargeFill").style.width="0%";animateTimer(6000);
@@ -818,14 +847,15 @@ function playerAttack(){
    const skill=G.activeSkill;let mult=skill==="double"?2:skill==="power"?1.4:1;
    const shots=skill==="twice"?2:1;let done=0;
    (function shoot(){
-     throwAnim(true,power,wind,skill==="power",(hit,crit)=>{
-       let dmg=hit?Math.round((crit?32:24)*mult):0;
-       if(skill==="double")dmg=Math.min(64,dmg);
+     const ult=rollUltimate("p",G.pMon);
+     throwAnim(true,power,wind,skill==="power"||ult,(hit,crit)=>{
+       let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)):0;
+       dmg=Math.min(72,dmg);
        G.aHp-=dmg;G.best=Math.max(G.best,dmg);updateHp();
-       damageFx(false,dmg,hit?(crit?`💥 暴擊 -${dmg}`:`-${dmg}`):"落空！");
-       $("banner").textContent=hit?(crit?"要害暴擊！":"命中！"):"可惜，落在旁邊了";
+       damageFx(false,dmg,hit?(ult?`🔥 必殺 -${dmg}`:crit?`💥 暴擊 -${dmg}`:`-${dmg}`):"落空！");
+       $("banner").textContent=ult?(hit?`🔥 必殺技「${moveName(G.pMon)}」命中！`:`🔥 必殺技「${moveName(G.pMon)}」落空！`):hit?(crit?"要害暴擊！":"命中！"):"可惜，落在旁邊了";
        if(++done<shots)later(shoot,500);else later(nextRound,1300);
-     })})();
+     },null,ult)})();
  }
  const iv=setInterval(()=>{if(thrown){clearInterval(iv);return}
    if(holding)charge=Math.min(100,charge+1.5);
@@ -858,13 +888,15 @@ function aiAttack(playerCanDefend){
  function launch(){
    let done=0;
    (function shoot(){
-     throwAnim(false,aiPower,wind,powerful,(hit,crit)=>{
-       let dmg=hit?Math.round((crit?32:24)*mult):0;
+     const ult=rollUltimate("a",G.aiMon);
+     throwAnim(false,aiPower,wind,powerful||ult,(hit,crit)=>{
+       let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)):0;dmg=Math.min(72,dmg);
        if(defense===1)dmg=0;else if(defense===.5)dmg=Math.round(dmg/2);
        G.pHp-=dmg;updateHp();
-       damageFx(true,dmg,!hit?"AI 落空！":defense===1?"🛡 完全擋下！":defense===.5?`🛡 擋下一半 -${dmg}`:`-${dmg}`);
+       damageFx(true,dmg,!hit?"AI 落空！":defense===1?"🛡 完全擋下！":defense===.5?`🛡 擋下一半 -${dmg}`:ult?`🔥 必殺 -${dmg}`:`-${dmg}`);
+       if(ult)$("banner").textContent=hit?`🔥 AI 必殺技「${moveName(G.aiMon)}」！`:`🔥 AI 必殺技「${moveName(G.aiMon)}」落空！`;
        if(++done<shots)later(shoot,500);else later(nextRound,1400);
-     })})();
+     },null,ult)})();
  }
  if(playerCanDefend){
    const rq=rescueQuestion();const word=rq.word,opts=rq.opts;
@@ -919,7 +951,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣！\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
+const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣，都有自己的招式名稱！必殺技要段位升級後才能召喚，升級後每次攻擊有機率觸發（沒觸發機率會累積、保底必出），傷害 1.6 倍、特效依怪獸階級和道具不同。\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
 $("helpBtn").onclick=showHelp;$("qHelpBtn").onclick=showHelp;
 document.addEventListener("keydown",e=>{
  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -1212,8 +1244,8 @@ function chargePhase2P(side,onDone){
  const sideName=(side==="p"?G.pName:G.aName).split("・")[0];
  G.activeSkill=null;
  $("opts").style.display="none";
- $("qbox").innerHTML=`${sideName} 用「${MONSTERS[monIdx][1]}」攻擊！`;
- $("throwBtn").innerHTML=`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」`;
+ $("qbox").innerHTML=`${sideName} ⚡「${moveName(monIdx)}」攻擊！`;
+ $("throwBtn").innerHTML=`${projIcon(monIdx)}按住集氣・放開投擲 ⚡「${moveName(monIdx)}」`;
  $("chargeWrap").style.display="block";
  const renderSk=()=>{
   $("skills").innerHTML=skills.map((s,i)=>`<button class="skill" data-i="${i}" ${s.used?"disabled":""}>${s.name}</button>`).join("");
@@ -1252,7 +1284,7 @@ function duoChargePhase(side,onDone){
   return `<div class="chargeSide ${isAtk?"active":"idle"}" id="cs-${s}">
    <div class="sideTag ${s==="p"?"p1":"p2"}">${s==="p"?"👈 玩家1":"玩家2 👉"}・${name}</div>
    <div class="cbar"><div class="cfill" id="cf-${s}"></div><div class="cref"></div></div>
-   <button class="throwSide" id="tb-${s}" ${isAtk?"":"disabled"}>${isAtk?`${projIcon(monIdx)}按住集氣・放開投擲「${MONSTERS[monIdx][1]}」（按住 ${key}）`:"等對方攻擊…"}</button>
+   <button class="throwSide" id="tb-${s}" ${isAtk?"":"disabled"}>${isAtk?`${projIcon(monIdx)}按住集氣・放開投擲 ⚡「${moveName(monIdx)}」（按住 ${key}）`:"等對方攻擊…"}</button>
    <div class="sideSkills" id="sk-${s}"></div></div>`};
  $("duoCharge").innerHTML=panel("p")+panel("a");
  $("duoCharge").style.display="grid";
@@ -1361,20 +1393,21 @@ function throwPhase2P(attacker,power,skillId,defense){
  const shots=skillId==="twice"?2:1;
  const results=[];let done=0;
  (function shoot(){
-  throwAnim(attacker==="p",power,G.wind,skillId==="power",(hit,crit,err)=>{
-   let dmg=hit?Math.round((crit?32:24)*mult):0;
-   if(skillId==="double")dmg=Math.min(64,dmg);
+  const atkMon=attacker==="p"?G.pMon:G.aiMon,ult=rollUltimate(attacker,atkMon);
+  throwAnim(attacker==="p",power,G.wind,skillId==="power"||ult,(hit,crit,err)=>{
+   let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)):0;
+   dmg=Math.min(72,dmg);
    if(defense===1)dmg=0;else if(defense===.5)dmg=Math.round(dmg/2);
    if(attacker==="p"){G.aHp-=dmg;G.best=Math.max(G.best,dmg)}else G.pHp-=dmg;
-   updateHp();results.push({err,hit,crit,dmg});
-   damageFx(attacker!=="p",dmg,!hit?"落空！":defense===1?"🛡 完全擋下！":defense===.5?`🛡 擋下一半 -${dmg}`:crit?`💥 暴擊 -${dmg}`:`-${dmg}`);
-   $("banner").textContent=!hit?"可惜，落在旁邊了":defense===1?"被完全擋下了！":crit?"要害暴擊！":"命中！";
+   updateHp();results.push({err,hit,crit,dmg,ult});
+   damageFx(attacker!=="p",dmg,!hit?"落空！":defense===1?"🛡 完全擋下！":defense===.5?`🛡 擋下一半 -${dmg}`:ult?`🔥 必殺 -${dmg}`:crit?`💥 暴擊 -${dmg}`:`-${dmg}`);
+   $("banner").textContent=ult?(hit?`🔥 必殺技「${moveName(atkMon)}」命中！`:`🔥 必殺技「${moveName(atkMon)}」落空！`):!hit?"可惜，落在旁邊了":defense===1?"被完全擋下了！":crit?"要害暴擊！":"命中！";
    if(++done<shots)later(shoot,500);
    else{
     if(G.mode==="online"){netSend({t:"throw",attacker,power,wind:G.wind,skillId,defense,results,pHp:G.pHp,aHp:G.aHp});later(nextRound,2800)}
     else later(nextRound,1400);
    }
-  })})();
+  },null,ult)})();
 }
 function endBattle2P(){
  G.phase="end";bgm(false);answered=true;
@@ -1590,12 +1623,12 @@ function guestThrow(msg){
  let idx=0;
  (function shoot(){
   const r=msg.results[idx];
-  throwAnim(msg.attacker==="p",msg.power,msg.wind,msg.skillId==="power",()=>{
-   damageFx(msg.attacker!=="p",r.dmg,!r.hit?"落空！":msg.defense===1?"🛡 完全擋下！":msg.defense===.5?`🛡 擋下一半 -${r.dmg}`:r.crit?`💥 暴擊 -${r.dmg}`:`-${r.dmg}`);
-   $("banner").textContent=!r.hit?"可惜，落在旁邊了":msg.defense===1?"被完全擋下了！":r.crit?"要害暴擊！":"命中！";
+  throwAnim(msg.attacker==="p",msg.power,msg.wind,msg.skillId==="power"||r.ult,()=>{
+   damageFx(msg.attacker!=="p",r.dmg,!r.hit?"落空！":msg.defense===1?"🛡 完全擋下！":msg.defense===.5?`🛡 擋下一半 -${r.dmg}`:r.ult?`🔥 必殺 -${r.dmg}`:r.crit?`💥 暴擊 -${r.dmg}`:`-${r.dmg}`);
+   $("banner").textContent=r.ult?(r.hit?`🔥 必殺技「${moveName(msg.attacker==="p"?G.pMon:G.aiMon)}」命中！`:"🔥 必殺技落空！"):!r.hit?"可惜，落在旁邊了":msg.defense===1?"被完全擋下了！":r.crit?"要害暴擊！":"命中！";
    if(++idx<msg.results.length)later(shoot,500);
    else{G.pHp=msg.pHp;G.aHp=msg.aHp;updateHp()}
-  },r.err)})();
+  },r.err,r.ult)})();
 }
 function guestEnd(msg){
  G.pHp=msg.pHp;G.aHp=msg.aHp;G.pCorrect=msg.pCorrect;G.aCorrect=msg.aCorrect;G.round=msg.round;
@@ -1622,7 +1655,7 @@ function renderShop(){
   return `<button class="mon ${save.mon===i?'sel':''} ${owned?'':canBuy?'canBuy':'locked'}" data-i="${i}">
    ${canBuy?'<span class="buyTag">🛒 買得起！</span><br>':''}<img src="${window.MONSTER_IMGS[i]}" loading="lazy">${m[0]}<br>
    <span class="tierTag">${tierLabel(i)}・${m[3]}系</span><br>
-   <small>${projIcon(i)}${m[1]}</small><br>
+   <small>${projIcon(i)}${m[1]}<br>⚡${moveName(i)}</small><br>
    <small class="price">${state}</small></button>`}).join("");
  document.querySelectorAll("#shopGrid .mon").forEach(b=>b.onclick=()=>shopTap(+b.dataset.i));
 }
@@ -1637,7 +1670,7 @@ function shopTap(i){
  else{msg=`要用 ⭐ ${price} 點買下${tierLabel(i)}的「${m[0]}」嗎？<br>買了馬上出場！（目前 ${save.points} 點）`;canBuy=true}
  card.innerHTML=`<img src="${window.MONSTER_IMGS[i]}">
   <div style="font-size:24px;font-weight:900">${m[0]} <span class="tierTag">${tierLabel(i)}・${m[3]}系</span></div>
-  <div style="font-weight:800;margin:6px 0">${projIcon(i)}投擲招式：${m[1]}</div>
+  <div style="font-weight:800;margin:6px 0">${projIcon(i)}道具：${m[1]}<br>⚡ 招式：${moveName(i)}<br><small>${ultInfo(i)}</small></div>
   <div style="font-weight:800;line-height:1.7">${msg}</div>
   <div class="row">${canBuy?`<button class="big" id="shopBuyYes">⭐ 買下來！</button>`:""}
   <button class="big" id="shopBuyNo" style="background:linear-gradient(#e8e0d0,#cbbfa5)">${canBuy?"再想想":"知道了"}</button></div>`;
@@ -1653,7 +1686,7 @@ function shopTap(i){
 function renderItems(){
  $("itemGrid").innerHTML=MONSTERS.map((m,i)=>`<div class="itemCard">
   <div class="itemTop"><img class="itemImg" src="${(window.PROJ_PIKMIN||[])[i]||''}" loading="lazy">
-  <div><div class="itemName">No.${i+1} ${PROJ_NAME[i]}</div>
+  <div><div class="itemName">No.${i+1} ${PROJ_NAME[i]}</div><div style="font-weight:900;color:#b45309;margin:2px 0">⚡ 招式：${moveName(i)}</div><div style="font-size:13px;font-weight:800;color:#92400e">${ultInfo(i)}</div>
   <div style="display:flex;align-items:center;gap:6px"><img class="monImg" src="${window.MONSTER_IMGS[i]}" loading="lazy"><span>${m[0]}・${m[3]}系<br><small>${save.owned.includes(i)?'✅ 已擁有':'還沒擁有'}</small></span></div></div></div>
   <div class="itemDesc">${MONSTER_STORY[i]||''}</div></div>`).join("");
 }
