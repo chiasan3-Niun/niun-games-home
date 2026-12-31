@@ -156,6 +156,9 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 
 /* 同機雙人快捷鍵：標在每個答案格最前面，左玩家 W A S D、右玩家小鍵盤 1 2 3 4 */
 .sideOpts .opt,#opts:not(.duoOpts) .opt{display:flex;align-items:center;justify-content:center;gap:8px}
+.zhPic{display:inline-flex;align-items:center;justify-content:center;font-size:1.35em;line-height:1;vertical-align:-.18em;margin-right:.12em;filter:drop-shadow(0 3px 3px #0003)}
+.optPic{font-size:42px;line-height:1;flex:0 0 auto}
+@media(max-width:640px){.optPic{font-size:34px}}
 .keyCap{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 4px;background:#fffdf4;border:2px solid #8a6b45;border-bottom-width:4px;border-radius:8px;font-size:16px;font-weight:900;line-height:1;color:#33261a}
 .keyCap.p1{border-color:#b3540e;color:#b3540e}.keyCap.p2{border-color:#1d5fa8;color:#1d5fa8}
 @media(max-width:640px){.keyCap{display:none}}
@@ -677,7 +680,7 @@ function rescueQuestion(){
 function rescuePrompt(rq,prefix){
  if(rq.listen){$("qbox").innerHTML=`🛡 ${prefix}防禦救援：聽發音選正確單字，答對擋下攻擊！ <button class="ib" id="replay2">🔊</button>`;
   speak(rq.word);$("replay2").onclick=()=>speak(rq.word)}
- else $("qbox").textContent=`🛡 ${prefix}防禦救援：「${rq.word.z}」的${groupName(G.group)}是？答對擋下攻擊！`;
+ else $("qbox").innerHTML=`🛡 ${prefix}防禦救援：${zhPic(rq.word.z)}「${escHtml(rq.word.z)}」的${groupName(G.group)}是？答對擋下攻擊！`;
 }
 let qStart=0,aiTime=0,answered=false,currentQ=null;
 function nextRound(){
@@ -691,12 +694,12 @@ function nextRound(){
  const q=$("qbox");
  if(currentQ.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
    $("replay").onclick=()=>speak(word);}
- else if(currentQ.type==="cloze"){q.innerHTML=`✏️ 克漏字：${currentQ.blank}<br><small>（中文：${word.z}）選正確的單字填進去</small>`}
- else if(currentQ.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}是？`;
+ else if(currentQ.type==="cloze"){q.innerHTML=`✏️ 克漏字：${currentQ.blank}<br><small>（中文：${zhPic(word.z)}${escHtml(word.z)}）選正確的單字填進去</small>`}
+ else if(currentQ.type==="zh2bu")q.innerHTML=`${zhPic(word.z)}「${escHtml(word.z)}」的${groupName(G.group)}是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
  if(G.mode!=="ai"){renderQ2P();return}
  $("opts").className="";
- const label=o=>currentQ.type==="bu2zh"?o.z:o.b;
+ const label=qLabel;
  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${soloKeyCap(i)}<span>${label(o)}</span></button>`).join("");
  document.querySelectorAll(".opt").forEach((b,i)=>{later(()=>b.classList.add("show"),250*(i+1));b.onclick=()=>answer(i)});
  qStart=performance.now();
@@ -1087,7 +1090,15 @@ $("endRecordBtn").onclick=()=>{renderRecord();show("scrRecord")};
 $("recordBackBtn").onclick=()=>{renderHome();show("scrHome")};
 $("bgLayer").style.backgroundImage=`linear-gradient(rgba(253,246,227,.10),rgba(230,242,216,.22) 52%,rgba(207,230,189,.38)),url(${window.BG_IMG})`;
 /* ===== two-player (local + online) ===== */
-function qLabel(o){return currentQ.type==="bu2zh"?o.z:o.b}
+
+/* 小一初學者：中文題目與中文選項加圖（依中文意思對照大圖示，找不到就不硬湊） */
+const ZH_PIC=[["蝸牛","🐌"],["烏龜","🐢"],["兔子","🐰"],["老鼠","🐭"],["松鼠","🐿️"],["猴子","🐵"],["大象","🐘"],["獅子","🦁"],["老虎","🐯"],["豹","🐆"],["熊","🐻"],["豬","🐷"],["牛","🐮"],["馬","🐴"],["羊","🐑"],["鹿","🦌"],["雞","🐔"],["鴨","🦆"],["鵝","🦢"],["鳥","🐦"],["老鷹","🦅"],["貓頭鷹","🦉"],["蝙蝠","🦇"],["魚","🐟"],["蝦","🦐"],["螃蟹","🦀"],["蛇","🐍"],["青蛙","🐸"],["蝴蝶","🦋"],["蜜蜂","🐝"],["螞蟻","🐜"],["蜘蛛","🕷️"],["蟲","🐛"],["狗","🐶"],["貓","🐱"],["動物","🐾"],["太陽","☀️"],["月亮","🌙"],["星星","⭐"],["雲","☁️"],["雨","🌧️"],["風","🌬️"],["雪","❄️"],["火","🔥"],["水","💧"],["山","⛰️"],["河","🏞️"],["海","🌊"],["樹","🌳"],["花","🌸"],["草","🌿"],["葉子","🍃"],["石頭","🪨"],["土","🟤"],["天空","🌤️"],["彩虹","🌈"],["閃電","⚡"],["蘋果","🍎"],["香蕉","🍌"],["橘子","🍊"],["西瓜","🍉"],["葡萄","🍇"],["草莓","🍓"],["芒果","🥭"],["鳳梨","🍍"],["木瓜","🍈"],["桃子","🍑"],["梨","🍐"],["檸檬","🍋"],["椰子","🥥"],["地瓜","🍠"],["芋頭","🍠"],["玉米","🌽"],["南瓜","🎃"],["辣椒","🌶️"],["蔬菜","🥬"],["菜","🥬"],["米飯","🍚"],["飯","🍚"],["麵","🍜"],["麵包","🍞"],["蛋","🥚"],["肉","🍖"],["牛奶","🥛"],["茶","🍵"],["咖啡","☕"],["糖","🍬"],["鹽","🧂"],["水果","🍎"],["食物","🍽️"],["爸爸","👨"],["媽媽","👩"],["爺爺","👴"],["奶奶","👵"],["哥哥","👦"],["姐姐","👧"],["弟弟","👦"],["妹妹","👧"],["孩子","🧒"],["嬰兒","👶"],["朋友","🧑‍🤝‍🧑"],["老師","🧑‍🏫"],["學生","🎒"],["人","🧍"],["男人","👨"],["女人","👩"],["頭","🗣️"],["眼睛","👀"],["耳朵","👂"],["鼻子","👃"],["嘴巴","👄"],["牙齒","🦷"],["舌頭","👅"],["手","✋"],["腳","🦶"],["頭髮","💇"],["身體","🧍"],["心","❤️"],["房子","🏠"],["家","🏠"],["門","🚪"],["窗戶","🪟"],["桌子","🪑"],["椅子","🪑"],["床","🛏️"],["學校","🏫"],["書","📖"],["筆","✏️"],["紙","📄"],["剪刀","✂️"],["衣服","👕"],["褲子","👖"],["鞋子","👟"],["帽子","🧢"],["袋子","👜"],["雨傘","☂️"],["車子","🚗"],["船","⛵"],["飛機","✈️"],["腳踏車","🚲"],["路","🛤️"],["橋","🌉"],["村莊","🏡"],["部落","🏡"],["教會","⛪"],["市場","🏪"],["錢","💰"],["刀","🔪"],["弓","🏹"],["箭","🏹"],["網","🕸️"],["籃子","🧺"],["鍋子","🍲"],["碗","🥣"],["杯子","🥤"],["湯匙","🥄"],["鑰匙","🔑"],["電話","📱"],["燈","💡"],["鼓","🥁"],["歌","🎵"],["跳舞","💃"],["跑","🏃"],["走","🚶"],["坐","🧎"],["站","🧍"],["睡覺","😴"],["吃","🍽️"],["喝","🥤"],["看","👀"],["聽","👂"],["說話","🗣️"],["笑","😄"],["哭","😢"],["生氣","😠"],["害怕","😨"],["愛","❤️"],["大","🐘"],["小","🐜"],["紅色","🔴"],["白色","⚪"],["黑色","⚫"],["黃色","🟡"],["綠色","🟢"],["藍色","🔵"],["早上","🌅"],["晚上","🌙"],["今天","📅"],["明天","📅"],["昨天","📅"],["一","1️⃣"],["二","2️⃣"],["三","3️⃣"],["四","4️⃣"],["五","5️⃣"],["六","6️⃣"],["七","7️⃣"],["八","8️⃣"],["九","9️⃣"],["十","🔟"]];
+function picFor(z){const t=String(z||"").replace(/[（(].*?[）)]/g,"").trim();
+ const hit=ZH_PIC.find(([k])=>t===k)||ZH_PIC.filter(([k])=>t.includes(k)).sort((a,b)=>b[0].length-a[0].length)[0];
+ return hit?hit[1]:""}
+const zhPic=z=>{const e=picFor(z);return e?`<span class="zhPic" aria-hidden="true">${e}</span>`:""};
+const optZh=o=>`${picFor(o.z)?`<span class="optPic" aria-hidden="true">${picFor(o.z)}</span>`:""}<span>${escHtml(o.z)}</span>`;
+function qLabel(o){return currentQ.type==="bu2zh"?optZh(o):escHtml(o.b)}
 function wordRef(w){return{b:w.b,z:w.z,e:w.e}}
 function wordFromRef(r){const bank=G?(G.fullBank||G.bank):bankOf(selGroup,selType);
  return bank.find(w=>w.b===r.b&&w.z===r.z&&(!r.e||w.e===r.e))||bank.find(w=>w.b===r.b&&w.z===r.z)||bank.find(w=>w.b===r.b)||{b:r.b,z:r.z,e:r.e}}
@@ -1508,8 +1519,8 @@ function guestRenderQ(msg){
  const q=$("qbox");
  if(msg.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
   $("replay").onclick=()=>speak(word);}
- else if(msg.type==="cloze"){q.innerHTML=`✏️ 克漏字：${msg.blank}<br><small>（中文：${word.z}）選正確的單字填進去</small>`}
- else if(msg.type==="zh2bu")q.textContent=`「${word.z}」的${groupName(G.group)}是？`;
+ else if(msg.type==="cloze"){q.innerHTML=`✏️ 克漏字：${msg.blank}<br><small>（中文：${zhPic(word.z)}${escHtml(word.z)}）選正確的單字填進去</small>`}
+ else if(msg.type==="zh2bu")q.innerHTML=`${zhPic(word.z)}「${escHtml(word.z)}」的${groupName(G.group)}是？`;
  else q.textContent=`${word.b} 是什麼意思？`;
  $("opts").innerHTML=currentQ.opts.map((o,i)=>`<button class="opt" data-i="${i}">${soloKeyCap(i)}<span>${qLabel(o)}</span></button>`).join("");
  document.querySelectorAll("#opts .opt").forEach((b,i)=>{later(()=>b.classList.add("show"),200*(i+1));
