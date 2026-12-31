@@ -313,17 +313,30 @@ const MONSTER_STORY=["頭上兩支小角是他開心的天線，遇到朋友就�
 const PROJ_ART=(window.PROJ_PIKMIN||[]).map(u=>`<img src="${u}" alt="" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none">`);
 MONSTERS.forEach((m,i)=>{if(PROJ_NAME[i])m[1]=PROJ_NAME[i]});
 function projIcon(monIdx){return `<span class="projIcon">${PROJ_ART[monIdx]||PROJ_ART[6]}</span>`}
-/* 難度依完成時間設計：新手最長約 9–10 分鐘、道館約 5 分鐘、冠軍約 4 分鐘。
+/* 難度依完成時間設計：對戰最長 10 分鐘、最好 8–10 分鐘結束；新手約 9–10 分鐘、道館約 8–9 分鐘、冠軍約 8 分鐘。
    [名稱, AI答題最快ms, AI答題最慢ms, HP, 一般題秒數ms, 克漏字ms, 回合上限, 時間上限ms, AI答對率, 說明] */
-const DIFFS=[["新手",11000,16000,200,30000,45000,20,600000,.70,"約9–10分鐘"],
-["道館",7000,11000,140,20000,32000,16,330000,.82,"約5分鐘"],
-["冠軍",4500,8000,110,15000,25000,14,270000,.90,"約4分鐘"]];
+const DIFFS=[["新手",11000,16000,200,30000,45000,24,600000,.70,"約9–10分鐘"],
+["道館",7000,11000,140,20000,32000,24,600000,.82,"約8–9分鐘"],
+["冠軍",4500,8000,110,15000,25000,24,600000,.90,"約8分鐘"]];
 /* AI 答題速度依題型：族語選項要慢慢讀（學生讀族語較慢，AI 不能太快），中文＋圖片選項 AI 看圖較慢、相對快一點平衡。
    zh2bu 讀4個族語選項最慢；cloze 讀族語句子更慢；listen 聽＋讀選項；bu2zh 中文圖片選項最快。 */
 const AI_TYPE_MULT={zh2bu:1.35,cloze:1.6,listen:1.15,bu2zh:1.0};
 function aiDelayMs(q){const d=DIFFS[diff];const base=d[1]+Math.random()*(d[2]-d[1]);
  const avgLen=q.opts.reduce((a,o)=>a+(o.b||"").length,0)/Math.max(1,q.opts.length);
- return Math.round(base*(AI_TYPE_MULT[q.type]||1)+avgLen*(diff===0?160:diff===1?110:70))}
+ const pace=aiPace();
+ return Math.round((base*(AI_TYPE_MULT[q.type]||1)+avgLen*(diff===0?160:diff===1?110:70))*pace.delayMult)}
+/* 用 AI 答題速度調控對戰時間：目標 8–10 分鐘（9 分鐘為中心）、最長 10 分鐘。
+   打太快（血掉太快）→ AI 答更快、答對率提高，學生多防禦、傷害被擋，拉長對戰；
+   打太慢／接近 8 分鐘 → AI 答更慢、答對率降低，學生多攻擊；8 分鐘後傷害提升最後衝刺，10 分鐘比血量。 */
+function aiPace(){if(!G||!G.startAt)return{delayMult:1,correctBonus:0};
+ const elapsed=(Date.now()-G.startAt)/1000;
+ if(elapsed>=480)return{delayMult:1.5,correctBonus:-.18};
+ const hpProgress=1-Math.max(G.pHp,G.aHp)/hpMax, timeProgress=Math.max(.08,elapsed/540), ratio=hpProgress/timeProgress;
+ if(ratio>1.25)return{delayMult:.72,correctBonus:.12};
+ if(ratio<.75)return{delayMult:1.35,correctBonus:-.12};
+ return{delayMult:1,correctBonus:0}}
+const paceDamageMult=()=>{if(!G||!G.startAt)return 1;const e=(Date.now()-G.startAt)/1000;return e>=540?2:e>=480?1.5:1};
+window.__aiPace=aiPace;
 const RANKS="ZYXWVUTSRQPONMLKJIHGFEDCBA".split("");
 let save=Object.assign({rank:0,streak:0,wins:0,losses:0,mon:0,music:true,sfx:true,words:{},battles:[]},JSON.parse(localStorage.getItem("mvb-save")||"null")||{});
 if(!save.words)save.words={};if(!save.battles)save.battles=[];
@@ -722,13 +735,13 @@ function rescuePrompt(rq,prefix){
 let qStart=0,aiTime=0,answered=false,currentQ=null;
 function nextRound(){
  if(G.pHp<=0||G.aHp<=0)return endBattle();
- if(G.mode==="ai"&&(G.round>=DIFFS[diff][6]||Date.now()-G.startAt>=DIFFS[diff][7])){G.timedOut=true;return endBattle()}
- G.round++;G.phase="q";G.activeSkill=null;answered=false;
+ if(G.round>=24||Date.now()-G.startAt>=600000){G.timedOut=true;return endBattle()}
+ G.round++;G.phase="q";G.activeSkill=null;answered=false;const paceMin=(Date.now()-G.startAt)/60000;
  const word=pickWord();G.usedZh.add(word.z);
  if(!G.seen.find(w=>w.b===word.b&&w.z===word.z))G.seen.push(word);
  currentQ=makeQuestion(word);
  $("chargeWrap").style.display="none";$("duoCharge").style.display="none";$("opts").style.display="grid";
- $("banner").textContent="";
+ $("banner").textContent=paceMin>=8?"⏰ 最後衝刺！傷害提升，10 分鐘比血量定勝負":"";
  const q=$("qbox");
  if(currentQ.type==="listen"){q.innerHTML=`🔊 聽發音，選正確的單字 <button class="ib" id="replay">🔊</button>`;speak(word);
    $("replay").onclick=()=>speak(word);}
@@ -754,7 +767,7 @@ function answer(i){
  const correct=i>=0&&qCorrect(currentQ,i);recordWord(word,correct,currentQ.type);
  document.querySelectorAll(".opt").forEach((b,j)=>{b.disabled=true;b.classList.add("show");
    if(j===currentQ.correctIdx)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
- const aiCorrect=Math.random()<DIFFS[diff][8],aiT=aiTime/1000;
+ const aiCorrect=Math.random()<Math.max(.45,Math.min(.95,DIFFS[diff][8]+aiPace().correctBonus)),aiT=aiTime/1000;
  if(correct){G.pCorrect++;tone(880,.2,"sine",.15)}else{tone(220,.3,"sawtooth",.08);
    if(!G.wrong.find(w=>w.b===word.b&&w.z===word.z))G.wrong.push(word);
    queueWrong(word)}
@@ -860,8 +873,8 @@ function playerAttack(){
    (function shoot(){
      const ult=rollUltimate("p",G.pMon);
      throwAnim(true,power,wind,skill==="power"||ult,(hit,crit)=>{
-       let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)):0;
-       dmg=Math.min(72,dmg);
+       let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)*paceDamageMult()):0;
+       dmg=Math.min(paceDamageMult()>1?96:72,dmg);
        G.aHp-=dmg;G.best=Math.max(G.best,dmg);updateHp();
        damageFx(false,dmg,hit?(ult?`🔥 必殺 -${dmg}`:crit?`💥 暴擊 -${dmg}`:`-${dmg}`):"落空！");
        $("banner").textContent=ult?(hit?`🔥 必殺技「${moveName(G.pMon)}」命中！`:`🔥 必殺技「${moveName(G.pMon)}」落空！`):hit?(crit?"要害暴擊！":"命中！"):"可惜，落在旁邊了";
@@ -901,7 +914,7 @@ function aiAttack(playerCanDefend){
    (function shoot(){
      const ult=rollUltimate("a",G.aiMon);
      throwAnim(false,aiPower,wind,powerful||ult,(hit,crit)=>{
-       let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)):0;dmg=Math.min(72,dmg);
+       let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)*paceDamageMult()):0;dmg=Math.min(paceDamageMult()>1?96:72,dmg);
        if(defense===1)dmg=0;else if(defense===.5)dmg=Math.round(dmg/2);
        G.pHp-=dmg;updateHp();
        damageFx(true,dmg,!hit?"AI 落空！":defense===1?"🛡 完全擋下！":defense===.5?`🛡 擋下一半 -${dmg}`:ult?`🔥 必殺 -${dmg}`:`-${dmg}`);
@@ -962,7 +975,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣，都有自己的招式名稱！必殺技要段位升級後才能召喚，升級後每次攻擊有機率觸發（沒觸發機率會累積、保底必出），傷害 1.6 倍、特效依怪獸階級和道具不同。\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。難度依完成時間：新手約9–10分鐘（題目時間最長、AI讀族語選項最慢）、道館約5分鐘、冠軍約4分鐘；時間或回合到就比血量定勝負。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
+const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／12階教材／族語認證／字母篇）→⑤範圍細分類（主題／12階選階→選課→生詞或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣，都有自己的招式名稱！必殺技要段位升級後才能召喚，升級後每次攻擊有機率觸發（沒觸發機率會累積、保底必出），傷害 1.6 倍、特效依怪獸階級和道具不同。\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。對戰最長10分鐘、最好8–10分鐘結束：AI答題速度會自動調控（打太快AI變快拉長、打太慢AI變慢加速），8分鐘後傷害提升最後衝刺，10分鐘比血量定勝負。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
 $("helpBtn").onclick=showHelp;$("qHelpBtn").onclick=showHelp;
 document.addEventListener("keydown",e=>{
  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -1406,8 +1419,8 @@ function throwPhase2P(attacker,power,skillId,defense){
  (function shoot(){
   const atkMon=attacker==="p"?G.pMon:G.aiMon,ult=rollUltimate(attacker,atkMon);
   throwAnim(attacker==="p",power,G.wind,skillId==="power"||ult,(hit,crit,err)=>{
-   let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)):0;
-   dmg=Math.min(72,dmg);
+   let dmg=hit?Math.round((crit?32:24)*mult*(ult?1.6:1)*paceDamageMult()):0;
+   dmg=Math.min(paceDamageMult()>1?96:72,dmg);
    if(defense===1)dmg=0;else if(defense===.5)dmg=Math.round(dmg/2);
    if(attacker==="p"){G.aHp-=dmg;G.best=Math.max(G.best,dmg)}else G.pHp-=dmg;
    updateHp();results.push({err,hit,crit,dmg,ult});
@@ -1422,7 +1435,7 @@ function throwPhase2P(attacker,power,skillId,defense){
 }
 function endBattle2P(){
  G.phase="end";bgm(false);answered=true;
- const pWin=G.aHp<=0;
+ const pWin=G.aHp<=0||(G.timedOut&&G.pHp>G.aHp);
  const pN=G.pName.split("・")[0],aN=G.aName.split("・")[0];
  let myWin=null;
  if(G.mode==="online"){myWin=net.role==="host"?pWin:!pWin;
@@ -1433,8 +1446,8 @@ function endBattle2P(){
  save.battles=save.battles.slice(0,20);
  const myCorrect=G.mode==="online"&&net.role==="guest"?G.aCorrect:G.pCorrect;
  const earned2=awardPoints(G.mode==="online"?myWin:pWin,myCorrect,G.mode);persist();
- $("endTitle").textContent=G.mode==="local"
-  ?`🎉 ${pWin?pN:aN} 勝利！`
+ $("endTitle").textContent=G.timedOut?(G.pHp===G.aHp?"⏰ 10 分鐘到，平手！":`⏰ 10 分鐘到，血量較高的 ${pWin?pN:aN} 勝利！`)
+  :G.mode==="local"?`🎉 ${pWin?pN:aN} 勝利！`
   :(myWin?"🎉 勝利！你贏了":"💪 惜敗，再練一次！");
  const avg=G.times.length?(G.times.reduce((a,b)=>a+b,0)/G.times.length).toFixed(1):"-";
  $("endStats").innerHTML=`剩餘 HP：${pN} ${Math.max(0,G.pHp)} vs ${aN} ${Math.max(0,G.aHp)}<br>
@@ -1444,7 +1457,7 @@ function endBattle2P(){
  $("review").innerHTML=G.seen.map((w,i)=>`<div>${G.wrong.find(x=>x.b===w.b&&x.z===w.z)?"❌":"✅"} <b>${w.b}</b>　${w.z}${w.e?` <small>（${w.e}）</small>`:""} ${hasAudio(w)?`<button data-i="${i}">🔊</button>`:""}</div>`).join("");
  document.querySelectorAll("#review button").forEach(b=>b.onclick=()=>speak(G.seen[+b.dataset.i]));
  recordLeaderboard();show("scrEnd");tone(pWin?1046:330,.4);
- if(G.mode==="online"&&net.role==="host")netSend({t:"end",pHp:G.pHp,aHp:G.aHp,pCorrect:G.pCorrect,aCorrect:G.aCorrect,seen:G.seen.map(wordRef),round:G.round});
+ if(G.mode==="online"&&net.role==="host")netSend({t:"end",timedOut:!!G.timedOut,pHp:G.pHp,aHp:G.aHp,pCorrect:G.pCorrect,aCorrect:G.aCorrect,seen:G.seen.map(wordRef),round:G.round});
 }
 /* ===== online via public MQTT broker (no paid backend) ===== */
 const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"];
@@ -1643,7 +1656,7 @@ function guestThrow(msg){
 }
 function guestEnd(msg){
  G.pHp=msg.pHp;G.aHp=msg.aHp;G.pCorrect=msg.pCorrect;G.aCorrect=msg.aCorrect;G.round=msg.round;
- G.seen=msg.seen.map(wordFromRef);updateHp();endBattle2P();
+ G.timedOut=!!msg.timedOut;G.seen=msg.seen.map(wordFromRef);updateHp();endBattle2P();
 }
 if(!window.BANKS[selGroup])ensureBank(selGroup).then(()=>renderHome());
 window.MVB={get G(){return G},get net(){return net},get save(){return save},get Q(){return currentQ},get sel(){return{group:selGroup,type:selType,subs:selSubKeys(selGroup,selType),mode}},subcats,filteredBank,subKey,startBattle,renderHome,renderRecord,bankOf,hasAudio,rescueQuestion};
