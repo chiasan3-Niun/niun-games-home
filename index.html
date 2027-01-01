@@ -317,11 +317,11 @@ const GAMES = [
     how:"小妖怪抱著單字卡從洞裡跳出來，敲出正確的那一隻！先選族群和語言，再選初級認證分類（數字、動物、親屬、顏色……可以多選），每一關約 14 個詞，過關才開下一關。等待的時候小妖怪會跳洞換位置，要用眼睛追蹤牠跑去哪裡喔！電腦版 5×3 個洞、手機版 3×3。",
     practiceText:"文本來自族語E樂園句型篇國中版基本詞彙（初級認證），26 種方言別共 5,601 個詞、17 個分類，各用自己語別的詞。有發音檔的 798 個詞出聽音題，沒有發音的詞用看中文／看族語題訓練；答錯重複出現，隔天複習到精通。" },
   { title:"怪獸搶答大戰", url:"https://chiasan3-niun.github.io/niun-games-home/monster-battle/", img:"screenshots/monster.svg",
-    dialects:[...ALL26], practice:["單字","聽力","單詞競賽"],
+    dialects:[...ALL26], practice:["單字","聽力","單詞競賽","12階教材","字母篇","族語認證"],
     how:"先選玩法（單人打 AI、同機雙人、線上連線），再選題目範圍（26 種方言別＋單詞競賽／課本單字／族語認證／字母篇），選一隻小妖怪上場對戰！搶答最快的人攻擊，看山風集氣投擲；答對但慢一點，還能防禦救援。集點買新角色，段位越高出現越稀有的怪獸。",
-    practiceText:"26 種方言別分開出題，各用自己語別的詞和發音。單詞競賽每語別 1,094 詞、字母篇、課本單字、族語認證四類齊全，共 127,127 題，答錯的詞延遲再出現複習，學習紀錄依語別、內容和細分類分開記。" },
+    practiceText:"26 種方言別分開出題，各用自己語別的詞和發音。單詞競賽每語別 1,094 詞、字母篇、課本單字（12階教材）、族語認證四類齊全，共 127,127 題，答錯的詞延遲再出現複習，學習紀錄依語別、內容和細分類分開記。" },
   { title:"情報空戰", url:"https://chiasan3-niun.github.io/intel-air-battle/", img:"screenshots/intel.jpg",
-    dialects:[...ALL26,"英文"], practice:["聽力","句型","單字"],
+    dialects:[...ALL26,"英文"], practice:["聽力","句型","單字","族語認證"],
     how:"開飛機打敵機，同時接情報！題目先出現，答案補給包一個一個飄下來，飛過去接對的。沒接到還有第二輪，答錯的題目會再出現，練到精熟為止，還能升級飛機、賺金幣。",
     practiceText:"文本來自族語E樂園生活百句（國中版），26 個語別各 150 句、各用自己的音檔；另外有常春藤 Level 4 高中英文（1,106 字）和翰林版國中英文（1,263 字）。分關練習、錯題重複、延遲複習，練聽力理解和句型。" },
   { title:"族語單詞競賽練習海報", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/", img:"screenshots/poster.jpg",
@@ -333,7 +333,7 @@ const GAMES = [
     how:"48 關聽力大冒險！聽發音，從一堆卡片裡找出對的那張放進箱子，圖片版、文字版任你選，玩到哪一關自動幫你記住。",
     practiceText:"文本來自族語E樂園學習詞表，海報單字全收錄。可以練聽力辨認和單字認讀，越後面的關卡越有挑戰。" },
   { title:"知識星空圖", url:"https://chiasan3-niun.github.io/indigenous-vocabulary-posters/starmap.html", img:"screenshots/starmap.jpg",
-    dialects:ALL26, practice:["單字"],
+    dialects:ALL26, practice:["單字","單詞競賽"],
     how:"你學過的單字會在夜空亮成星星！12 個單元是 12 個星座，練得越多、星空越亮，還可以搜尋單字、分享自己的星空圖。",
     practiceText:"文本來自族語E樂園學習詞表，和海報、找一找連動。可以檢視學習進度、找出還沒學的單字來複習。" },
   { title:"山裡的跑酷", url:"https://chiasan3-niun.github.io/shanli-paoku/", img:"screenshots/parkour.jpg",
@@ -341,15 +341,15 @@ const GAMES = [
     how:"答對題目換能量，帶著山豬、黑熊往 1000 公尺山頂衝！答錯就沒力氣，爬多高看你答多準，還能自己選角色。",
     practiceText:"文本來自族語E樂園句型篇國中版生活百句與學習詞表。可以練聽力理解、對話句型，順便準備族語認證。" },
   { title:"記憶籃：單字回家", url:"https://chiasan3-niun.github.io/memory-basket/", img:"screenshots/memory.jpg",
-    dialects:ALL26, practice:["單字","發音","聽力"],
+    dialects:ALL26, practice:["單字","發音","聽力","字母篇"],
     how:"水彩小遊戲，單字先認識、遮起來想、混在一起回收，最後延遲挑戰——真的記住的單字才會「回家」進籃子，音節還能一格一格點著聽。",
     practiceText:"文本來自族語E樂園字母篇，每個字母一課，26 個語別共 3,008 個單字。可以練字母拼讀、音節發音和主動回想單字。" },
   { title:"族語過橋拼字", url:"https://chiasan3-niun.github.io/bunun-bridge-spelling/", img:"screenshots/bridge.jpg",
-    dialects:ALL26, practice:["單字","發音","聽力"],
+    dialects:ALL26, practice:["單字","發音","聽力","字母篇"],
     how:"怪獸在後面慢慢追小車！選拚母音或拚子音，把缺的字母一座一座補成石橋墩，小車過橋逃走；每題換一隻怪獸，收集滿 20 隻圍著營火跳舞。老師可以選題，也可以自編題。",
     practiceText:"文本來自族語E樂園字母篇，26 個語別共 3,008 個單字，教師依課別選題，練母音／子音字母拼讀。" },
   { title:"跳跳單字王國", url:"https://chiasan3-niun.github.io/jump-vocab-kingdom/", img:"screenshots/jump.jpg",
-    dialects:[...ALL26,"英文"], practice:["單字","個人單字庫"],
+    dialects:[...ALL26,"英文"], practice:["單字","單詞競賽","個人單字庫"],
     how:"背自己的單字，蓋自己的王國！跳平台賺金幣、買家具裝飾房子，還有全服排行榜，自己的單字自己匯入來背。",
     practiceText:"文本來自族語E樂園學習詞表，每個語別內建 1,094 個單字，也可以匯入自己的單字庫。可以練單字記憶和拼讀。" },
   { title:"蝸牛布農族飲食故事繪本", url:"https://snail-bunun-picturebooks.vercel.app/", img:"screenshots/snail.jpg",
@@ -402,7 +402,7 @@ let activePractice = "";
     });
     dialectSel.appendChild(og);
   });
-  const practices = ["單字","聽力","發音","句型","單詞競賽","族語認證","繪本閱讀","個人單字庫"].filter(p => GAMES.some(g => g.practice.includes(p)));
+  const practices = ["單字","聽力","發音","句型","單詞競賽","12階教材","字母篇","族語認證","繪本閱讀","個人單字庫"].filter(p => GAMES.some(g => g.practice.includes(p)));
   practices.forEach(p => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "chip"; b.textContent = p;
