@@ -645,8 +645,8 @@ document.getElementById("r-copy").onclick = function(){
  box-shadow:0 6px 0 #2e7d32;margin-bottom:8px}
 #gate .apply{border-top:3px dashed #b3e5fc;margin-top:16px;padding-top:16px;text-align:left}
 #gate .apply h3{color:#00695c;font-weight:900;margin-bottom:8px;text-align:center}
-#gate .purpose{display:flex;gap:10px;margin-bottom:10px}
-#gate .purpose label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900;color:#37474f;
+#gate .purpose{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+#gate .purpose label{flex:1 1 42%;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900;color:#37474f;
  border:3px solid #4fc3f7;border-radius:20px;background:#f1fbff;padding:12px}
 #gate .purpose input{width:auto;margin:0;accent-color:#43a047}
 #gate-msg,#apply-msg{font-weight:900;min-height:24px;color:#c62828}
@@ -707,8 +707,10 @@ document.getElementById("r-copy").onclick = function(){
   <div class="purpose" role="radiogroup" aria-label="申請用途">
    <label><input type="radio" name="apply-purpose" value="trial">🎮 試玩（1 天）<br><small>第一次申請</small></label>
    <label><input type="radio" name="apply-purpose" value="proof">✏️ 加入校正行列<br><small>試玩到期後，Niun 判斷</small></label>
+   <label><input type="radio" name="apply-purpose" value="feedback">💬 遊戲回饋<br><small>不用申請密碼</small></label>
+   <label><input type="radio" name="apply-purpose" value="lecture">🎤 邀請 Niun 講課<br><small>不用申請密碼</small></label>
   </div>
-  <textarea id="apply-note" placeholder="你想幫忙校正哪個方言別？或想回饋什麼？"></textarea>
+  <textarea id="apply-note" placeholder="校正：想幫忙哪個方言別？回饋：哪裡好玩／卡住？講課：單位、時間、地點、主題"></textarea>
   <button id="apply-go">送出申請</button>
   <div id="apply-msg"></div>
   <button id="feedback-go" class="subbtn">💬 玩完了，送出回饋</button>
@@ -785,6 +787,17 @@ document.getElementById("r-copy").onclick = function(){
    if(!email){msg.textContent="請填 Email，密碼才能寄給你。";return;}
    const purposeEl=document.querySelector('input[name="apply-purpose"]:checked');
    if(!purposeEl){msg.textContent="請勾選用途：第一次申請請選試玩（1 天）。";return;}
+   if(purposeEl.value==="feedback"||purposeEl.value==="lecture"){
+     const isLecture=purposeEl.value==="lecture";
+     const text=document.getElementById("apply-note").value.trim();
+     if(!text){msg.textContent=isLecture?"請寫邀請內容：單位、時間、地點、想聽的主題。":"請先寫回饋，再送出。";return;}
+     rpc("lobby_report",{p_kind:isLecture?"lecture_invite":"feedback",p_game:"",p_lang:"",
+       p_rtype:isLecture?"邀請 Niun 講課":"遊戲回饋",
+       p_body:"姓名/單位："+name+"\nEmail："+email+"\n裝置："+dev+"\n內容："+text,p_contact:email})
+     .then(()=>{msg.textContent=isLecture?"邀請送出了，謝謝你！Niun 會看後台再回覆你。":"回饋送出了，謝謝你！有你的回饋，網站才會進化。";})
+     .catch(()=>{msg.textContent="送出失敗，請按下面「寫信給 Niun」。";});
+     return;
+   }
    const trials=+localStorage.getItem("niun-lobby-trial-count")||0;
    const hasTrialed=trials>0||!!localStorage.getItem("niun-lobby-applied");
    if(purposeEl.value==="proof"&&!hasTrialed){
