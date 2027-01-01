@@ -217,6 +217,8 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 .keyCap{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 4px;background:#fffdf4;border:2px solid #8a6b45;border-bottom-width:4px;border-radius:8px;font-size:16px;font-weight:900;line-height:1;color:#33261a}
 .keyCap.p1{border-color:#b3540e;color:#b3540e}.keyCap.p2{border-color:#1d5fa8;color:#1d5fa8}
 @media(max-width:640px){.keyCap{display:none}}
+/* 手機頂欄：讓開左上固定「回大廳」鈕，標題與圖示不再擠在一起重疊 */
+@media(max-width:640px){header{padding:48px 10px 6px;gap:5px}header .t{font-size:15px}header .t span{display:none}#rankLine{font-size:14px;line-height:1.55;word-break:keep-all}#pointsLine{font-size:14px;word-break:keep-all}}
 </style></head><body><div id="bgLayer"></div><div id="app">
 <header><div class="t">👹 怪獸搶答大戰 <span style="font-size:.65em">26 種方言別</span></div>
 <button class="ib" id="musicBtn" title="音樂">🎵</button><button class="ib" id="sfxBtn" title="音效">🔊</button>
