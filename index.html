@@ -620,6 +620,11 @@ document.getElementById("r-copy").onclick = function(){
  border:3px solid #4fc3f7;border-radius:20px;background:#f1fbff;padding:12px}
 #gate .purpose input{width:auto;margin:0;accent-color:#43a047}
 #gate-msg,#apply-msg{font-weight:900;min-height:24px;color:#c62828}
+#gate .rules{background:#fff8e1;border:3px solid #ffca28;border-radius:20px;padding:14px 16px;margin-bottom:12px;text-align:left}
+#gate .rules h4{color:#e65100;font-weight:900;margin-bottom:6px}
+#gate .rules li{color:#37474f;font-weight:700;font-size:14px;margin:4px 0 4px 18px}
+#gate .subbtn{background:linear-gradient(180deg,#42a5f5,#1e88e5)!important;box-shadow:0 6px 0 #1565c0!important;font-size:16px!important}
+#gate .mailbtn{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:900;font-size:16px;padding:13px;border-radius:999px;background:linear-gradient(180deg,#ab47bc,#8e24aa);box-shadow:0 6px 0 #6a1b9a;margin-bottom:8px}
 #apply-msg{color:#2e7d32}
 #adminBtn{position:fixed;right:14px;bottom:14px;z-index:9998;display:none;border:none;cursor:pointer;
  font-family:inherit;font-weight:900;font-size:15px;padding:11px 18px;border-radius:999px;color:#fff;
@@ -644,16 +649,27 @@ document.getElementById("r-copy").onclick = function(){
  <div id="gate-msg"></div>
  <div class="apply">
   <h3>沒有密碼？申請／回饋</h3>
+  <div class="rules"><h4>📖 申請前請先讀說明</h4><ul>
+   <li>這裡是邀請制封測，不是公開網站。拿到密碼，請真的進來使用、給回饋，網站才會進化。</li>
+   <li>第一次申請只能先試玩 1 天，系統會直接開通。想加入校正行列，也請先試玩看看。</li>
+   <li>試玩最多 3 次；試玩過、到期後，才可以申請校正資格或不限時間資格。</li>
+   <li>校正資格第一次申請由 Niun 人工判斷，不會自動開通。請寫清楚你能幫忙校正哪個方言別。</li>
+   <li>玩完請留回饋：哪裡好玩、哪裡卡住、音檔或文字有沒有錯，都歡迎告訴我們。</li>
+  </ul></div>
   <input id="apply-name" type="text" placeholder="你的名字／單位">
   <p style="margin:4px 0 0;font-size:13px;color:#b91c1c">要輸入正確姓名，如無法辨識，即無法通過密碼索取資格。</p>
   <input id="apply-email" type="email" placeholder="Email（密碼寄到這裡）">
   <div class="purpose" role="radiogroup" aria-label="申請用途">
-   <label><input type="radio" name="apply-purpose" value="trial">🎮 試玩（1 天）</label>
-   <label><input type="radio" name="apply-purpose" value="proof">✏️ 加入校正行列（1 個月）</label>
+   <label><input type="radio" name="apply-purpose" value="trial">🎮 試玩（1 天）<br><small>第一次申請</small></label>
+   <label><input type="radio" name="apply-purpose" value="proof">✏️ 加入校正行列<br><small>試玩到期後，Niun 判斷</small></label>
   </div>
   <textarea id="apply-note" placeholder="你想幫忙校正哪個方言別？或想回饋什麼？"></textarea>
   <button id="apply-go">送出申請</button>
   <div id="apply-msg"></div>
+  <button id="feedback-go" class="subbtn">💬 玩完了，送出回饋</button>
+  <p style="font-size:14px">還是無法開啟或無法開通嗎？</p>
+  <button id="help-go" class="subbtn">🆘 無法開通，通知 Niun 人工判斷</button>
+  <a class="mailbtn" href="mailto:niun33@gapp.nthu.edu.tw?subject=%E5%A4%A7%E5%BB%B3%E7%84%A1%E6%B3%95%E9%96%8B%E9%80%9A%EF%BC%8C%E8%AB%8B%20Niun%20%E5%B9%AB%E5%BF%99&body=%E5%A7%93%E5%90%8D%EF%BC%9A%0AEmail%EF%BC%9A%0A%E7%99%BC%E7%94%9F%E4%BB%80%E9%BA%BC%E4%BA%8B%EF%BC%9A">✉️ 寫信給 Niun</a>
  </div>
 </div></div>
 <button id="adminBtn">🔑 密碼管理</button>
@@ -703,7 +719,7 @@ document.getElementById("r-copy").onclick = function(){
      if(res.ok){ myPw=pw; localStorage.setItem("niun-lobby-pw",pw); enter(res); return true; }
      localStorage.removeItem("niun-lobby-pw"); myPw="";
      gate.style.display="block";
-     if(!quiet) document.getElementById("gate-msg").textContent=res.expired?(res.purpose==="trial"?"試玩時間到了，謝謝你來玩！想繼續玩的話，歡迎加入校正行列，或額外申請喔。":"密碼到期了。如果你有幫忙校正，系統會自動續約；完全沒有開啟使用的話就會失效，謝謝你的理解。"):"密碼不對，或已經被作廢了。";
+     if(!quiet) document.getElementById("gate-msg").textContent=res.expired?(res.purpose==="trial"?"試玩時間到了，謝謝你來玩！請先在下面留回饋；想繼續的話，可以申請加入校正行列，或申請不限時間資格，由 Niun 人工判斷喔。":"密碼到期了。如果你有幫忙校正，系統會自動續約；完全沒有開啟使用的話就會失效，謝謝你的理解。"):"密碼不對，或已經被作廢了。";
      return false;
    }).catch(()=>{ /* 後端錯誤：顯示密碼門並說明，不再默默放行 */
      gate.style.display="block";
@@ -717,43 +733,81 @@ document.getElementById("r-copy").onclick = function(){
  document.getElementById("gate-pw").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("gate-go").click();});
  document.getElementById("apply-go").onclick=()=>{
    const email=document.getElementById("apply-email").value.trim();
+   const name=document.getElementById("apply-name").value.trim();
    const msg=document.getElementById("apply-msg");
    const dev=deviceKey();
-   if(localStorage.getItem("niun-lobby-applied")){
-     const tries=(+localStorage.getItem("niun-lobby-apply-tries")||0)+1;
-     localStorage.setItem("niun-lobby-apply-tries",tries);
-     msg.textContent="這個載具已經申請過了，同一個載具只能申請一次，換名字或換 Email 也一樣。Niun 回覆後會寄密碼到你申請的信箱。";
-     rpc("lobby_report",{p_kind:"repeat_apply",p_game:"",p_lang:"",p_rtype:"重複申請第"+tries+"次",
-       p_body:"同一載具重複申請\n裝置："+dev+"\n嘗試次數："+tries+"\n姓名/單位："+document.getElementById("apply-name").value,p_contact:email}).catch(()=>{});
-     return;
-   }
+   if(!name){msg.textContent="請填正確姓名，如無法辨識，即無法通過密碼索取資格。";return;}
    if(!email){msg.textContent="請填 Email，密碼才能寄給你。";return;}
    const purposeEl=document.querySelector('input[name="apply-purpose"]:checked');
-   if(!purposeEl){msg.textContent="請勾選用途：試玩（1 天）或加入校正行列（1 個月）。";return;}
-   const purpose=purposeEl.value==="proof"?"加入校正行列（1 個月）":"試玩（1 天）";
-   const note="【用途："+purpose+"】【裝置："+dev+"】"+document.getElementById("apply-note").value.trim();
-   rpc("lobby_apply",{p_email:email,p_name:document.getElementById("apply-name").value.trim(),
-     p_note:note})
+   if(!purposeEl){msg.textContent="請勾選用途：第一次申請請選試玩（1 天）。";return;}
+   const trials=+localStorage.getItem("niun-lobby-trial-count")||0;
+   const hasTrialed=trials>0||!!localStorage.getItem("niun-lobby-applied");
+   if(purposeEl.value==="proof"&&!hasTrialed){
+     document.querySelector('input[name="apply-purpose"][value="trial"]').checked=true;
+     msg.textContent="謝謝你想加入校正行列！第一次申請請先試玩 1 天看看，真的進來用過、到期後，再申請校正資格。已經幫你改選試玩，確認後再按一次送出。";
+     return;
+   }
+   if(purposeEl.value==="trial"&&trials>=3){
+     msg.textContent="你已經試玩 3 次了，不能再申請試玩。可以申請加入校正行列或不限時間資格，由 Niun 人工判斷；或按下面寫信給 Niun。";
+     return;
+   }
+   if(purposeEl.value==="proof"){
+     /* 校正第一次申請交 Niun 人工判斷：只送後台待判斷，絕不自動開通 */
+     rpc("lobby_report",{p_kind:"apply_proof",p_game:"",p_lang:"",p_rtype:"校正資格申請（待 Niun 判斷）",
+       p_body:"姓名/單位："+name+"\nEmail："+email+"\n裝置："+dev+"\n試玩次數："+trials+"\n說明："+document.getElementById("apply-note").value.trim(),
+       p_contact:email}).then(()=>{
+       msg.textContent="校正資格申請送出了！這不是自動開通，會由 Niun 人工判斷，通過後再寄密碼給你。謝謝你願意幫忙校正。";
+     }).catch(()=>{msg.textContent="送出失敗，請按下面「寫信給 Niun」，告訴她你想申請校正資格。";});
+     return;
+   }
+   const purpose="試玩（1 天）";
+   /* 試玩說明裡的「校正」二字換掉，避免後端誤判成校正申請自動開通 */
+   const cleanNote=document.getElementById("apply-note").value.trim().replace(/校正/g,"校對");
+   const note="【用途："+purpose+"】【裝置："+dev+"】"+cleanNote;
+   rpc("lobby_apply",{p_email:email,p_name:name,p_note:note})
    .then(res=>{
      if(!res.ok){msg.textContent="Email 好像寫錯了，再檢查一下。";return;}
-     localStorage.setItem("niun-lobby-applied",email);
-     msg.textContent=res.gentle_block
-       ?"謝謝你想加入校正行列。因為校正名額是留給真的會進來使用、幫忙看內容的老師，你上次申請後還沒有開啟使用，這次先不發放喔。等你確定有時間一起校正，再寫信給 Niun，我們很歡迎你。"
-       :res.renewed
-       ?"謝謝你幫忙校正！你的密碼已自動續約到 "+String(res.expires_at||"").slice(0,10)+"，用原來的密碼就能繼續進大廳。"
-       :res.trial_expired
-       ?"試玩時間到了，謝謝你來玩！想繼續玩的話，歡迎加入校正行列，或額外申請喔。"
-       :res.already
-       ?"你已經申請過了，不用再填；密碼已寄到你申請的信箱，找不到請寫信給 Niun。"
-       :(res.auto_issued
-         ?"申請通過！你的密碼是「"+res.password+"」（"+purpose+"，到期 "+String(res.expires_at||"").slice(0,10)+"）。請先記下來，密碼也會寄到你的信箱，上面輸入密碼就能進大廳。"
-         :"申請送出了！Niun 會寄密碼到你的信箱。");
-     if(res.auto_issued) document.getElementById("gate-pw").value=res.password;
-     if(!res.already){ /* 存後台，Niun 每日彙報看得到 */
+     if(res.auto_issued){
+       localStorage.setItem("niun-lobby-applied",email);
+       localStorage.setItem("niun-lobby-trial-count",trials+1);
+       document.getElementById("gate-pw").value=res.password;
+       msg.textContent="申請通過！你的試玩密碼是「"+res.password+"」（試玩 1 天，到期 "+String(res.expires_at||"").slice(0,10)+"）。請先記下來，上面輸入密碼就能進大廳。玩完記得回來留回饋喔！";
        rpc("lobby_report",{p_kind:"apply",p_game:"",p_lang:"",p_rtype:purpose,
-         p_body:"裝置："+dev+"\n姓名/單位："+document.getElementById("apply-name").value+"\n到期："+(res.expires_at||"")+"\n說明："+document.getElementById("apply-note").value,p_contact:email}).catch(()=>{});
+         p_body:"裝置："+dev+"\n姓名/單位："+name+"\n到期："+(res.expires_at||"")+"\n說明："+cleanNote,p_contact:email}).catch(()=>{});
+     } else if(res.suggest_trial){
+       msg.textContent="第一次申請請先試玩 1 天看看，選試玩再送出一次。";
+     } else if(res.trial_limit){
+       msg.textContent="試玩已經 3 次了，不能再申請試玩。可以申請校正資格，或寫信給 Niun 人工判斷。";
+     } else if(res.proof_pending){
+       msg.textContent="校正資格申請已送出，由 Niun 人工判斷，通過後再寄密碼給你。";
+     } else {
+       msg.textContent="這個 Email 已經申請過了。如果密碼無法開啟或已經到期，請按下面「無法開通，通知 Niun」或寫信給 Niun，她會人工判斷。";
+       rpc("lobby_report",{p_kind:"repeat_apply",p_game:"",p_lang:"",p_rtype:"重複申請",
+         p_body:"同一 Email 重複申請\n裝置："+dev+"\n姓名/單位："+name,p_contact:email}).catch(()=>{});
      }
-   }).catch(()=>{msg.textContent="申請系統還沒啟用，請直接寫信到 niun33@gapp.nthu.edu.tw。";});
+   }).catch(()=>{msg.textContent="申請系統連不上，請按下面「寫信給 Niun」，告訴她發生什麼事。";});
+ };
+ document.getElementById("feedback-go").onclick=()=>{
+   const msg=document.getElementById("apply-msg");
+   const body=document.getElementById("apply-note").value.trim();
+   if(!body){msg.textContent="請先在上面框框寫回饋，再按送出回饋。";return;}
+   rpc("lobby_report",{p_kind:"feedback",p_game:"",p_lang:"",p_rtype:"試玩回饋",
+     p_body:"姓名/單位："+document.getElementById("apply-name").value.trim()+"\n回饋："+body,
+     p_contact:document.getElementById("apply-email").value.trim()})
+   .then(()=>{msg.textContent="回饋送出了，謝謝你！有你的回饋，網站才會進化。";})
+   .catch(()=>{msg.textContent="回饋送出失敗，請寫信給 Niun。";});
+ };
+ document.getElementById("help-go").onclick=()=>{
+   const msg=document.getElementById("apply-msg");
+   const email=document.getElementById("apply-email").value.trim();
+   const name=document.getElementById("apply-name").value.trim();
+   const what=document.getElementById("apply-note").value.trim();
+   if(!what){msg.textContent="請先在上面框框寫清楚發生什麼事（例如：密碼輸入後進不去），再按通知 Niun。";return;}
+   rpc("lobby_report",{p_kind:"help",p_game:"",p_lang:"",p_rtype:"無法開啟/開通，待 Niun 人工判斷",
+     p_body:"姓名/單位："+name+"\nEmail："+email+"\n裝置："+deviceKey()+"\n發生什麼事："+what,
+     p_contact:email})
+   .then(()=>{msg.textContent="已經通知 Niun 了，她會人工判斷。也可以再按下面寫信給 Niun，附上你的姓名和 Email。";})
+   .catch(()=>{msg.textContent="通知送出失敗，請直接按下面寫信給 Niun。";});
  };
  /* 錯誤回報成功也記一筆 feedback */
  const rSend=document.getElementById("r-send");
