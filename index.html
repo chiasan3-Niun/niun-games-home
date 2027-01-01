@@ -646,9 +646,12 @@ document.getElementById("r-copy").onclick = function(){
 #gate .apply{border-top:3px dashed #b3e5fc;margin-top:16px;padding-top:16px;text-align:left}
 #gate .apply h3{color:#00695c;font-weight:900;margin-bottom:8px;text-align:center}
 #gate .purpose{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
-#gate .purpose label{flex:1 1 42%;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900;color:#37474f;
+#gate .purpose label{flex:1 1 42%;min-width:0;box-sizing:border-box;display:block;line-height:1.35;overflow-wrap:anywhere;cursor:pointer;font-weight:900;color:#37474f;
  border:3px solid #4fc3f7;border-radius:20px;background:#f1fbff;padding:12px}
-#gate .purpose input{width:auto;margin:0;accent-color:#43a047}
+#gate .purpose input{width:auto;margin:0 6px 0 0;accent-color:#43a047}
+#gate .purpose small{display:block;font-weight:700;color:#546e7a;margin-top:2px}
+#gate .box{box-sizing:border-box;max-width:100%}
+#gate input,#gate textarea{box-sizing:border-box;max-width:100%}
 #gate-msg,#apply-msg{font-weight:900;min-height:24px;color:#c62828}
 #gate .rules{background:#fff8e1;border:3px solid #ffca28;border-radius:20px;padding:14px 16px;margin-bottom:12px;text-align:left}
 #gate .rules h4{color:#e65100;font-weight:900;margin-bottom:6px}
