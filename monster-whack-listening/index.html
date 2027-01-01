@@ -52,21 +52,27 @@ button{font-family:inherit;cursor:pointer;border:none}
 #hud .sp{flex:1}
 .hudPill{background:rgba(255,251,235,.95);border:3px solid #7a4a21;color:#5b3413;border-radius:999px;padding:4px 14px;font-size:16.5px;font-weight:900}
 #prompt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 10px}
-#promptCard{background:rgba(255,251,235,.96);border:4px solid #7a4a21;border-radius:26px;padding:10px 24px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 16px;box-shadow:0 5px 0 rgba(90,50,10,.35);max-width:96vw}
+#promptCard{min-width:min(520px,92vw);background:rgba(255,251,235,.96);border:4px solid #7a4a21;border-radius:26px;padding:10px 24px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 16px;box-shadow:0 5px 0 rgba(90,50,10,.35);max-width:96vw}
 #promptText{font-size:clamp(24px,5.2vw,40px);line-height:1.25;font-weight:900;color:#5b3413;text-align:center}
 #replayBtn{white-space:nowrap;background:#2e9e4f;color:#fff;border:3px solid #1c6b33;border-radius:999px;padding:8px 18px;font-size:clamp(16px,3.4vw,20px);font-weight:900;box-shadow:0 4px 0 #1c6b33}
 #timerWrap{width:min(640px,88vw);height:14px;background:rgba(255,255,255,.65);border:3px solid #7a4a21;border-radius:999px;overflow:hidden}
 #timerBar{height:100%;width:100%;background:linear-gradient(90deg,#37c978,#ffb52e);border-radius:999px}
 #feedback{min-height:27px;font-size:clamp(16px,3.6vw,22px);font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55);text-align:center;padding:0 8px}
-#playMain{flex:1;min-height:0;display:flex;gap:10px;padding:2px 10px 10px;align-items:stretch}
-.sidePanel{width:216px;flex:0 0 216px;background:rgba(255,251,235,.94);border:4px solid #7a4a21;border-radius:22px;padding:12px;color:#5b3413;overflow-y:auto}
-.sidePanel h3{font-size:18px;margin-bottom:7px}
-.sidePanel img.catBig{width:100%;height:150px;object-fit:cover;border-radius:14px;border:3px solid #b08954}
-.sidePanel .row{font-size:16px;font-weight:800;line-height:1.75}
-.sidePanel .big{font-size:23px;font-weight:900}
-@media(max-width:899px){.sidePanel{display:none}}
+#playMain{flex:1;min-height:0;display:flex;gap:12px;padding:2px 10px 10px;align-items:stretch}
+#leftColumn{display:flex;flex-direction:column;gap:10px;width:clamp(300px,24vw,350px);flex:0 0 clamp(300px,24vw,350px);min-height:0}
+#infoPanel{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;background:rgba(255,251,235,.94);border:4px solid #7a4a21;border-radius:22px;padding:12px 14px;color:#5b3413;overflow-y:auto}
+#infoPanel h3{font-size:19px;margin-bottom:2px}
+#infoPanel img.catBig{width:100%;height:82px;object-fit:cover;border-radius:14px;border:3px solid #b08954}
+#infoPanel .row{font-size:17px;font-weight:800;line-height:1.6}
+#infoPanel .divider{border-top:3px dashed #d9bd8f;margin:4px 0}
+#infoPanel .statsGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#infoPanel .stat{background:rgba(255,255,255,.6);border-radius:12px;padding:4px 10px;font-size:16px;font-weight:800;line-height:1.5}
+#infoPanel .stat.wide{grid-column:1/-1}
+#infoPanel .hint{font-size:14.5px;font-weight:800;color:#7a5a33;line-height:1.5}
+#infoPanel .big{font-size:23px;font-weight:900}
+@media(max-width:899px){#playMain{flex-direction:column}#leftColumn{width:auto;flex:0 0 auto}#infoPanel{display:none}}
 #field{flex:1;min-width:0;display:grid;gap:6px 10px;cursor:pointer}
-@media(min-width:900px){#field{max-width:920px;margin:0 auto;width:100%}#playMain .hole .dirtFront{width:56%}#playMain .hole .dirtBack{width:50%}#playMain .hole .moleWrap img.mole{height:50%;max-height:50%}}
+@media(min-width:900px){#prompt{padding:0}#promptCard{width:100%;max-width:none;flex-direction:column;padding:18px 16px;gap:12px}#promptText{font-size:clamp(44px,3.4vw,52px);line-height:1.3;overflow-wrap:anywhere}#replayBtn{font-size:21px;padding:10px 26px}#timerWrap{width:100%}#feedback:empty{background:transparent}#feedback{width:100%;min-height:64px;display:flex;align-items:center;justify-content:center;background:rgba(70,45,15,.45);border-radius:16px;font-size:20px;line-height:1.45;padding:6px 12px}#field{max-width:1020px;margin:0 auto;width:100%}#playMain .hole .dirtFront{width:54%}#playMain .hole .dirtBack{width:48%}#playMain .hole .moleWrap img.mole{height:50%;max-height:50%}}
 .hole{position:relative;overflow:hidden;min-width:0;min-height:0}
 .hole .dirtBack{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:78%;aspect-ratio:3.4/1;background:radial-gradient(ellipse at 50% 42%,#4a2c12 0 52%,#7a4a21 72%,#9c6a36 100%);border-radius:50%}
 .hole .moleWrap{position:absolute;left:50%;bottom:6%;width:96%;height:94%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transform:translate(-50%,118%);transition:transform .9s cubic-bezier(.25,.75,.3,1);text-align:center;pointer-events:none;z-index:2}
@@ -157,15 +163,16 @@ button{font-family:inherit;cursor:pointer;border:none}
     <button class="btn small" id="sfxBtn">🔔</button>
     <button class="btn small" id="pauseBtn">⏸ 暫停</button>
   </div>
-  <div id="prompt">
-    <div id="promptCard"><span id="promptText">敲出正確的小妖怪！</span><button id="replayBtn">🔊 再聽一次</button></div>
-    <div id="timerWrap"><div id="timerBar"></div></div>
-    <div id="feedback"></div>
-  </div>
   <div id="playMain">
-    <aside class="sidePanel" id="leftPanel"></aside>
+    <div id="leftColumn">
+      <div id="prompt">
+        <div id="promptCard"><span id="promptText">開始！</span><button id="replayBtn">🔊 再聽一次</button></div>
+        <div id="timerWrap"><div id="timerBar"></div></div>
+        <div id="feedback"></div>
+      </div>
+      <aside id="infoPanel"></aside>
+    </div>
     <div id="field"></div>
-    <aside class="sidePanel" id="rightPanel"></aside>
   </div>
 </div>
 
@@ -417,23 +424,26 @@ function updateSidePanels(){
   if(!G)return;const v=G.v;
   const cats=[...new Set(G.stageWords.map(w=>w[2]))];
   const ci=cats[0];
-  $("leftPanel").innerHTML="<h3>🎓 本關分類</h3>"+
+  const infoHead="<h3>🎓 本關分類</h3>"+
     '<img class="catBig" src="'+CATIMGS[ci]+'" alt="">'+
     '<div class="row">'+cats.map(c=>esc(CATS[c])).join("、")+"</div>"+
     '<div class="row">進度 <span class="big">'+G.done+" / "+G.total+"</span> 題</div>"+
-    '<div class="progBar"><i style="width:'+(G.total?G.done/G.total*100:0)+'%"></i></div>'+
-    '<div class="row" style="margin-top:8px">👀 小妖怪會跳洞換位置<br>用眼睛追蹤牠喔！</div>';
+    '<div class="progBar"><i style="width:'+(G.total?G.done/G.total*100:0)+'%"></i></div>';
   const counts={new:0,learn:0,fam:0,master:0};
   v.words.forEach(w=>counts[mastery(v,w).key]++);
   const today=todayStr();
   const due=v.words.filter(w=>{const r=S.words2[wkey(v,w)];return r&&r.correct>0&&mastery(v,w).key!=="master"&&r.days.length&&r.days[r.days.length-1]<today;}).length;
-  $("rightPanel").innerHTML="<h3>🏆 我的成績</h3>"+
-    '<div class="row">🪙 金幣 <span class="big">'+S.coins+"</span></div>"+
-    '<div class="row">👹 已遇見小妖怪 '+Object.keys(S.seen).length+" / 76</div>"+
-    '<div class="row">🏆 精通 '+counts.master+"　🌿 熟悉 "+counts.fam+"</div>"+
-    '<div class="row">🌱 學習中 '+counts.learn+"　還沒學 "+counts.new+"</div>"+
-    '<div class="row">📅 今天待複習 '+due+" 個詞</div>"+
-    '<div class="row" style="margin-top:8px">'+esc(v.people)+"・"+esc(v.name)+"<br>初級認證 "+v.words.length+" 詞</div>";
+  $("infoPanel").innerHTML=infoHead+
+    '<div class="divider"></div><h3>🏆 我的成績</h3><div class="statsGrid">'+
+    '<div class="stat">🪙 金幣 <span class="big">'+S.coins+"</span></div>"+
+    '<div class="stat">👹 已遇見 '+Object.keys(S.seen).length+" / 76</div>"+
+    '<div class="stat">🏆 精通 '+counts.master+"</div>"+
+    '<div class="stat">🌿 熟悉 '+counts.fam+"</div>"+
+    '<div class="stat">🌱 學習中 '+counts.learn+"</div>"+
+    '<div class="stat">還沒學 '+counts.new+"</div>"+
+    '<div class="stat wide">📅 今天待複習 '+due+" 個詞</div></div>"+
+    '<div class="row">'+esc(v.people)+"・"+esc(v.name)+"・初級認證 "+v.words.length+" 詞</div>"+
+    '<div class="hint">👀 小妖怪會跳洞換位置，用眼睛追蹤牠喔！</div>';
 }
 function cardHTML(w,mode){
   const lc=w[0].length>13?" xlong":(w[0].length>9?" long":"");
@@ -461,9 +471,9 @@ function nextRound(){
   else G.mode=(G.roundNo%2===0)?"zh2w":"w2zh";
   $("progPill").textContent="第 "+(G.done+1)+" / "+G.total+" 題";
   $("feedback").textContent="";
-  if(G.mode==="listen"){$("promptText").textContent="👂 聽一聽，敲出正確的小妖怪！";$("replayBtn").style.display="";}
-  else if(G.mode==="zh2w"){$("promptText").textContent="🔨 敲出「"+tw[1]+"」的小妖怪！";$("replayBtn").style.display=hasA?"":"none";}
-  else{$("promptText").textContent="「"+tw[0]+"」是什麼意思？敲出正確中文！";$("replayBtn").style.display=hasA?"":"none";}
+  if(G.mode==="listen"){$("promptText").textContent="👂 聽一聽";$("replayBtn").style.display="";}
+  else if(G.mode==="zh2w"){$("promptText").textContent=tw[1];$("replayBtn").style.display=hasA?"":"none";}
+  else{$("promptText").textContent=tw[0];$("replayBtn").style.display=hasA?"":"none";}
   const moles=5,stagger=270;
   /* 干擾詞優先同分類，其次本關，再全語言 */
   let pool=G.stageWords.filter(w=>w!==tw&&w[2]===tw[2]);
