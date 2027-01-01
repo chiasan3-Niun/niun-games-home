@@ -761,7 +761,8 @@ document.getElementById("r-copy").onclick = function(){
  window.lobbyLog=(ev,game,sec)=>{ if(myPw) rpc("lobby_log",{pw:myPw,p_event:ev,p_game:game||"",p_seconds:sec||0}).catch(()=>{}); };
  function enter(info){
    gate.style.display="none";
-   if(info&&info.is_admin) document.getElementById("adminBtn").style.display="block";
+   document.getElementById("adminBtn").style.display=(info&&info.is_admin)?"block":"none";
+   if(!(info&&info.is_admin)) document.getElementById("adminPanel").style.display="none";
    setInterval(()=>{ if(!document.hidden) lobbyLog("heartbeat","",60); },60000);
  }
  function tryLogin(pw,quiet){
