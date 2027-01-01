@@ -53,7 +53,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .hudPill{background:rgba(255,251,235,.95);border:3px solid #7a4a21;color:#5b3413;border-radius:999px;padding:4px 14px;font-size:16.5px;font-weight:900}
 #prompt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:0 10px}
 #promptCard{min-width:min(520px,92vw);background:rgba(255,251,235,.96);border:4px solid #7a4a21;border-radius:26px;padding:14px 24px;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 16px;box-shadow:0 5px 0 rgba(90,50,10,.35);max-width:96vw}
-#promptText{font-size:clamp(32px,9vw,38px);line-height:1.25;overflow-wrap:anywhere;font-weight:900;color:#5b3413;text-align:center}
+#promptText{font-size:clamp(32px,9vw,38px);line-height:1.25;white-space:nowrap;font-weight:900;color:#5b3413;text-align:center}
 #replayBtn{white-space:nowrap;background:#2e9e4f;color:#fff;border:3px solid #1c6b33;border-radius:999px;padding:8px 18px;font-size:clamp(16px,3.4vw,20px);font-weight:900;box-shadow:0 4px 0 #1c6b33}
 #timerWrap{width:min(640px,92vw);height:16px;background:rgba(255,255,255,.65);border:3px solid #7a4a21;border-radius:999px;overflow:hidden}
 #timerBar{height:100%;width:100%;background:linear-gradient(90deg,#37c978,#ffb52e);border-radius:999px}
@@ -62,7 +62,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 #leftColumn{display:flex;flex-direction:column;gap:10px;width:clamp(340px,28vw,410px);flex:0 0 clamp(340px,28vw,410px);min-height:0}
 @media(max-width:899px){#playMain{flex-direction:column}#leftColumn{width:auto;flex:0 0 auto}}
 #field{flex:1;min-width:0;display:grid;gap:6px 10px;cursor:pointer}
-@media(min-width:900px){#prompt{padding:0;flex:1;justify-content:center;gap:14px}#promptCard{width:100%;min-width:0;max-width:none;min-height:min(48vh,440px);flex-direction:column;justify-content:center;padding:28px 22px;gap:18px;border-width:5px;border-radius:32px}#promptText{font-size:clamp(56px,4.6vw,72px);line-height:1.25;overflow-wrap:anywhere}#replayBtn{font-size:24px;padding:12px 34px}#timerWrap{width:100%;height:18px}#feedback:empty{background:transparent}#feedback{width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;background:rgba(70,45,15,.45);border-radius:16px;font-size:22px;line-height:1.45;padding:8px 14px}#field{max-width:980px;margin:0 auto;width:100%}#playMain .hole .dirtFront{width:54%}#playMain .hole .dirtBack{width:48%}#playMain .hole .moleWrap img.mole{height:50%;max-height:50%}}
+@media(min-width:900px){#prompt{padding:0;flex:1;justify-content:center;gap:14px}#promptCard{width:100%;min-width:0;max-width:none;min-height:min(48vh,440px);flex-direction:column;justify-content:center;padding:28px 22px;gap:18px;border-width:5px;border-radius:32px}#promptText{font-size:clamp(56px,4.6vw,72px);line-height:1.25;white-space:nowrap}#replayBtn{font-size:24px;padding:12px 34px}#timerWrap{width:100%;height:18px}#feedback:empty{background:transparent}#feedback{width:100%;min-height:72px;display:flex;align-items:center;justify-content:center;background:rgba(70,45,15,.45);border-radius:16px;font-size:22px;line-height:1.45;padding:8px 14px}#field{max-width:980px;margin:0 auto;width:100%}#playMain .hole .dirtFront{width:54%}#playMain .hole .dirtBack{width:48%}#playMain .hole .moleWrap img.mole{height:50%;max-height:50%}}
 .hole{position:relative;overflow:hidden;min-width:0;min-height:0}
 .hole .dirtBack{position:absolute;left:50%;transform:translateX(-50%);bottom:5%;width:78%;aspect-ratio:3.4/1;background:radial-gradient(ellipse at 50% 42%,#4a2c12 0 52%,#7a4a21 72%,#9c6a36 100%);border-radius:50%}
 .hole .moleWrap{position:absolute;left:50%;bottom:6%;width:96%;height:94%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;transform:translate(-50%,118%);transition:transform .9s cubic-bezier(.25,.75,.3,1);text-align:center;pointer-events:none;z-index:2}
@@ -425,6 +425,21 @@ function fitCard(wrap,hole){
     while(el.scrollWidth>maxW-28&&size>13){size-=1;el.style.fontSize=size+"px";}
   });
 }
+/* 題目永遠同一排：長詞依題目卡寬度自動縮字，短詞維持大字 */
+function fitPromptText(){
+  const el=$("promptText"),card=$("promptCard");if(!el||!card)return;
+  el.style.fontSize="";
+  const cs=getComputedStyle(card);
+  const avail=card.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  if(avail<=0)return;
+  let size=parseFloat(getComputedStyle(el).fontSize);
+  const w=el.scrollWidth;
+  if(w>avail){
+    size=Math.max(8,Math.floor(size*avail/w));
+    el.style.fontSize=size+"px";
+    while(el.scrollWidth>avail&&size>8){size-=1;el.style.fontSize=size+"px";}
+  }
+}
 function nextRound(){
   clearTimers();duckAll();
   if(G.queue.length===0)return finishStage();
@@ -439,6 +454,7 @@ function nextRound(){
   if(G.mode==="listen"){$("promptText").textContent="👂 聽一聽";$("replayBtn").style.display="";}
   else if(G.mode==="zh2w"){$("promptText").textContent=tw[1];$("replayBtn").style.display=hasA?"":"none";}
   else{$("promptText").textContent=tw[0];$("replayBtn").style.display=hasA?"":"none";}
+  fitPromptText();
   const moles=5,stagger=270;
   /* 干擾詞優先同分類，其次本關，再全語言 */
   let pool=G.stageWords.filter(w=>w!==tw&&w[2]===tw[2]);
@@ -618,12 +634,12 @@ document.addEventListener("keydown",e=>{
 });
 document.addEventListener("contextmenu",e=>e.preventDefault());
 let resizeT=null;
-window.addEventListener("resize",()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{
+window.addEventListener("resize",()=>{fitPromptText();clearTimeout(resizeT);resizeT=setTimeout(()=>{
   const want=3;
   if(G&&want!==cols){const idx=G.stageIdx;startStage(idx);}
 },350);});
 buildField();renderHome();
-window.__mole={get S(){return S;},get G(){return G;},DATA,MONSTERS,startStage,renderHome,
+window.__mole={get S(){return S;},get G(){return G;},DATA,MONSTERS,startStage,renderHome,fitPromptText,
   selectVariety:id=>{S.selVar=id;selPeople=PEOPLES.indexOf(curVar().people);save();renderHome();},
   selectCats:c=>{S.selCats=c;save();renderHome();}};
 </script>
