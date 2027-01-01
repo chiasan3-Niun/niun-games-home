@@ -615,10 +615,13 @@ document.getElementById("r-copy").onclick = function(){
  box-shadow:0 6px 0 #2e7d32;margin-bottom:8px}
 #gate .apply{border-top:3px dashed #b3e5fc;margin-top:16px;padding-top:16px;text-align:left}
 #gate .apply h3{color:#00695c;font-weight:900;margin-bottom:8px;text-align:center}
-#gate .purpose{display:flex;gap:10px;margin-bottom:10px}
-#gate .purpose label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:900;color:#37474f;
+#gate .purpose{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}
+#gate .box{box-sizing:border-box;max-width:100%}
+#gate input,#gate textarea{box-sizing:border-box;max-width:100%}
+#gate .purpose label{flex:1 1 40%;min-width:0;box-sizing:border-box;display:block;line-height:1.35;overflow-wrap:anywhere;cursor:pointer;font-weight:900;color:#37474f;
  border:3px solid #4fc3f7;border-radius:20px;background:#f1fbff;padding:12px}
-#gate .purpose input{width:auto;margin:0;accent-color:#43a047}
+#gate .purpose input{width:auto;margin:0 6px 0 0;accent-color:#43a047}
+#gate .purpose small{display:block;font-weight:700;color:#546e7a;margin-top:2px}
 #gate-msg,#apply-msg{font-weight:900;min-height:24px;color:#c62828}
 #gate .rules{background:#fff8e1;border:3px solid #ffca28;border-radius:20px;padding:14px 16px;margin-bottom:12px;text-align:left}
 #gate .rules h4{color:#e65100;font-weight:900;margin-bottom:6px}
@@ -663,13 +666,14 @@ document.getElementById("r-copy").onclick = function(){
  <button id="gate-go">進入大廳</button>
  <div id="gate-msg"></div>
  <div class="apply">
-  <h3>沒有密碼？申請／回饋</h3>
+  <h3>沒有密碼？申請／回饋／邀請講課</h3>
   <div class="rules"><h4>📖 申請前請先讀說明</h4><ul>
    <li>這裡是邀請制封測，不是公開網站。拿到密碼，請真的進來使用、給回饋，網站才會進化。</li>
    <li>第一次申請只能先試玩 1 天，系統會直接開通。想加入校正行列，也請先試玩看看。</li>
    <li>試玩最多 3 次；試玩過、到期後，才可以申請校正資格或不限時間資格。</li>
    <li>校正資格第一次申請由 Niun 人工判斷，不會自動開通。請寫清楚你能幫忙校正哪個方言別。</li>
    <li>玩完請留回饋：哪裡好玩、哪裡卡住、音檔或文字有沒有錯，都歡迎告訴我們。</li>
+   <li>已經有密碼、只是想回饋，或想邀請 Niun 講課：選下面「遊戲回饋」或「邀請講課」送出就好，不會發新密碼，Niun 會在後台看到。</li>
   </ul></div>
   <input id="apply-name" type="text" placeholder="你的名字／單位">
   <p style="margin:4px 0 0;font-size:13px;color:#b91c1c">要輸入正確姓名，如無法辨識，即無法通過密碼索取資格。</p>
@@ -677,6 +681,8 @@ document.getElementById("r-copy").onclick = function(){
   <div class="purpose" role="radiogroup" aria-label="申請用途">
    <label><input type="radio" name="apply-purpose" value="trial">🎮 試玩（1 天）<br><small>第一次申請</small></label>
    <label><input type="radio" name="apply-purpose" value="proof">✏️ 加入校正行列<br><small>試玩到期後，Niun 判斷</small></label>
+   <label><input type="radio" name="apply-purpose" value="feedback">💬 遊戲回饋<br><small>已有密碼，單純回饋・不發密碼</small></label>
+   <label><input type="radio" name="apply-purpose" value="invite">🎤 邀請講課<br><small>邀 Niun 講課・不發密碼</small></label>
   </div>
   <textarea id="apply-note" placeholder="你想幫忙校正哪個方言別？或想回饋什麼？"></textarea>
   <button id="apply-go">送出申請</button>
@@ -746,15 +752,37 @@ document.getElementById("r-copy").onclick = function(){
    if(pw) tryLogin(pw,false);
  };
  document.getElementById("gate-pw").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("gate-go").click();});
+ document.querySelectorAll('input[name="apply-purpose"]').forEach(r=>r.addEventListener("change",()=>{
+   const v=document.querySelector('input[name="apply-purpose"]:checked').value;
+   const note=document.getElementById("apply-note"), btn=document.getElementById("apply-go"), em=document.getElementById("apply-email");
+   if(v==="feedback"){note.placeholder="想回饋哪個遊戲？哪裡好玩、哪裡卡住、音檔或文字有沒有錯？";btn.textContent="送出回饋（不申請密碼）";em.placeholder="Email（Niun 回覆用，不寄密碼）";}
+   else if(v==="invite"){note.placeholder="邀請講課：單位、時間、地點、對象、想講的主題？";btn.textContent="送出邀請（不申請密碼）";em.placeholder="Email（Niun 回覆用，不寄密碼）";}
+   else{note.placeholder="你想幫忙校正哪個方言別？或想回饋什麼？";btn.textContent="送出申請";em.placeholder="Email（密碼寄到這裡）";}
+ }));
  document.getElementById("apply-go").onclick=()=>{
    const email=document.getElementById("apply-email").value.trim();
    const name=document.getElementById("apply-name").value.trim();
    const msg=document.getElementById("apply-msg");
    const dev=deviceKey();
-   if(!name){msg.textContent="請填正確姓名，如無法辨識，即無法通過密碼索取資格。";return;}
-   if(!email){msg.textContent="請填 Email，密碼才能寄給你。";return;}
    const purposeEl=document.querySelector('input[name="apply-purpose"]:checked');
-   if(!purposeEl){msg.textContent="請勾選用途：第一次申請請選試玩（1 天）。";return;}
+   if(!purposeEl){msg.textContent="請勾選用途：第一次申請請選試玩（1 天）；已有密碼回饋或邀請講課，請選下面兩項。";return;}
+   const noPw=(purposeEl.value==="feedback"||purposeEl.value==="invite");
+   if(!name){msg.textContent=noPw?"請填姓名／單位，Niun 才知道是誰。":"請填正確姓名，如無法辨識，即無法通過密碼索取資格。";return;}
+   if(!email){msg.textContent=noPw?"請填 Email，Niun 才能回覆你。":"請填 Email，密碼才能寄給你。";return;}
+   if(noPw){
+     /* 遊戲回饋／邀請講課：只送後台通知 Niun，絕不呼叫 lobby_apply、不發密碼 */
+     const body=document.getElementById("apply-note").value.trim();
+     if(!body){msg.textContent=purposeEl.value==="invite"?"請寫邀請內容：單位、時間、地點、對象、主題。":"請寫回饋內容：哪個遊戲、哪裡好玩或卡住。";return;}
+     const isInvite=purposeEl.value==="invite";
+     rpc("lobby_report",{p_kind:isInvite?"invite_lecture":"game_feedback",p_game:"",p_lang:"",
+       p_rtype:isInvite?"邀請講課（不申請密碼）":"遊戲回饋（不申請密碼）",
+       p_body:"姓名/單位："+name+"\nEmail："+email+"\n裝置："+dev+"\n內容："+body,
+       p_contact:email}).then(()=>{
+       msg.textContent=isInvite?"邀請送出了，謝謝你！這不會發密碼，Niun 會在後台看到，再用 Email 回覆你。":"回饋送出了，謝謝你！這不會發密碼，Niun 會在後台看到你的回饋。";
+       document.getElementById("apply-note").value="";
+     }).catch(()=>{msg.textContent="送出失敗，請按下面「寫信給 Niun」。";});
+     return;
+   }
    const trials=+localStorage.getItem("niun-lobby-trial-count")||0;
    const hasTrialed=trials>0||!!localStorage.getItem("niun-lobby-applied");
    if(purposeEl.value==="proof"&&!hasTrialed){
@@ -866,7 +894,7 @@ document.getElementById("r-copy").onclick = function(){
        :"還沒有申請。";
      document.getElementById("adm-reports").innerHTML=(res.reports&&res.reports.length)?
        "<table><tr><th>時間</th><th>種類</th><th>遊戲／方言別</th><th>內容</th><th>聯絡</th><th>狀態</th><th></th></tr>"+
-       res.reports.map(r=>"<tr><td>"+new Date(r.created_at).toLocaleString()+"</td><td>"+esc(r.kind)+"<br>"+esc(r.rtype)+"</td><td>"+
+       res.reports.map(r=>"<tr><td>"+new Date(r.created_at).toLocaleString()+"</td><td>"+esc(r.kind==="invite_lecture"?"🎤 邀請講課":r.kind==="game_feedback"?"💬 遊戲回饋":r.kind)+"<br>"+esc(r.rtype)+"</td><td>"+
        esc(r.game)+"<br>"+esc(r.lang)+"</td><td>"+esc(r.body)+"</td><td>"+esc(r.contact)+"</td><td>"+
        (r.status==="done"?"已處理":"待處理")+"</td><td>"+
        (r.status==="done"?"":'<button data-report-done="'+r.id+'">標記已處理</button>')+"</td></tr>").join("")+"</table>"
