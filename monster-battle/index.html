@@ -226,7 +226,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 
 <section class="screen on" id="scrHome"><div class="card">
 <div style="text-align:center;font-size:clamp(22px,4vw,34px);font-weight:900">選你的小妖怪上場！</div>
-<div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div><div style="text-align:center;margin:4px 0;font-weight:900;font-size:13px">使用人次 <img src="https://api.visitorbadge.io/api/visitors?path=monster-battle" alt="使用人次" style="height:20px;vertical-align:middle;border-radius:6px" onerror="this.style.display='none'"></div><div id="pointsLine" style="text-align:center;font-weight:900;color:#b87700"></div>
+<div id="rankLine" style="text-align:center;font-weight:900;margin:6px"></div><div id="pointsLine" style="text-align:center;font-weight:900;color:#b87700"></div>
 <div id="stepCrumb"></div>
 <div class="stepPanel" data-step="0">
 <div class="stepLab">① 先選玩法</div>
@@ -268,14 +268,13 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <input class="txt" id="joinCodeInput" maxlength="4" inputmode="numeric" placeholder="輸入 4 碼房號">
 <button class="chip" id="joinRoomBtn">🚪 加入房間</button></div>
 <div id="roomCode"></div><div id="netStatus"></div>
-<div class="small">線上連線：房主先在上面選好題目範圍，再建立房間，把 4 碼房號告訴朋友；朋友輸入房號加入後，用房主選的範圍對戰（加入時會顯示）。學習紀錄各記各的。</div>
+<div class="small">房主建立房間，把 4 碼房號給朋友加入。</div>
 </div>
 <div class="row"><button class="big" id="startBtn">⚔️ 開始對戰</button></div>
 <div class="stepNav"><button class="chip" data-back="4">⬅ 上一步：範圍</button></div>
 </div>
 <div id="homeRecord" style="text-align:center;font-weight:800"></div>
-<div class="small">26 種方言別分開出題，各用自己語別的詞和發音，不混用。<br>
-詞彙資料來源：族語 E 樂園（klokah.iformosa.com.tw/resource）2022 學習詞表、字母篇、十二年國教原住民族語文教材（12 階）、句型篇學習手冊（族語認證），由財團法人原住民族語言研究發展基金會製作，依創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
+<div class="small">詞彙資料來源：族語 E 樂園（klokah.iformosa.com.tw/resource）2022 學習詞表、字母篇、十二年國教原住民族語文教材（12 階）、句型篇學習手冊（族語認證），由財團法人原住民族語言研究發展基金會製作，依創用 CC 姓名標示－非商業性－相同方式分享 4.0 國際授權釋出；發音為原住民族語言研究發展基金會族語語音合成系統。</div>
 </div></section>
 
 <section class="screen" id="scrBattle">
@@ -305,7 +304,7 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <div style="text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900">📚 我的學習紀錄</div>
 <div id="recordStats"></div>
 <div class="row"><button class="big" id="recordBackBtn">🏠 回首頁</button></div>
-<h3>🎯 最常答錯的單字（會優先再出現複習）</h3><div id="recordWrong" style="font-size:17px;line-height:1.9"></div>
+<h3>🎯 最常答錯的單字</h3><div id="recordWrong" style="font-size:17px;line-height:1.9"></div>
 <h3>✅ 已經學會的單字</h3><div id="recordMastered" style="font-size:17px;line-height:1.9"></div>
 <h3>⚔️ 最近對戰</h3><div id="recordBattles" style="font-size:17px;line-height:1.9"></div>
 </div></section>
@@ -317,18 +316,18 @@ header .t{font-size:14px;white-space:nowrap;overflow:hidden}.ib{min-width:34px;h
 <button class="chip" id="lbSaveNick">儲存暱稱</button></div>
 <div class="row"><button class="chip sel" id="lbTabLocal">📱 本機排行</button><button class="chip" id="lbTabGlobal">🌐 全網域排行</button>
 <button class="big" id="boardBackBtn">🏠 回首頁</button></div>
-<div class="small">分數＝勝場×100＋學會單字×10＋已學單字。暱稱填一次就好，之後每場結束自動記錄；勾選同意才會上傳全網域。</div>
+<div class="small">勾選同意才會上傳全網域排行。</div>
 <div id="lbBody" style="font-size:17px;line-height:1.9;margin-top:8px"></div>
 </div></section>
 <section class="screen" id="scrShop"><div class="card">
 <div style="position:sticky;top:-14px;z-index:5;background:rgba(255,253,244,.95);margin:-14px -14px 4px;padding:10px 14px;border-bottom:2px solid #d9c39a;border-radius:20px 20px 0 0"><button class="big" id="shopBackTopBtn" style="font-size:20px;padding:10px 26px">🏠 回首頁</button></div>
 <div style="text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900">🛒 小妖怪商店</div>
 <div id="shopPoints" style="text-align:center;font-weight:900;color:#b87700;font-size:19px"></div>
-<div class="small" style="text-align:center">集點：勝利 +50、惜敗 +15、答對每題 +5（第 11 題起 +2）、學會新單字每字 +20。段位越高，越稀有的小妖怪會出現，也能買更高級的角色！<br><b style="color:#1d7a3a">🟩 綠框金底＝現在買得起</b>，灰暗的還買不起或段位還沒到。</div>
+<div class="small" style="text-align:center">答對、勝利集點買小妖怪。<br><b style="color:#1d7a3a">🟩 綠框金底＝現在買得起</b>，灰暗的還買不起或段位還沒到。</div>
 <div class="row"><button class="chip sel" id="shopTabShop">🛒 買小妖怪</button><button class="chip" id="shopTabItems">📖 道具圖鑑</button></div>
 <div id="shopPane"><div class="row" id="shopFilter"></div>
 <div class="shopGrid" id="shopGrid"></div></div>
-<div id="itemPane" style="display:none"><div class="small" style="text-align:center;margin:6px 0">每隻小妖怪都有自己最喜歡的道具，答對題目集氣，就會把喜歡的東西丟出去！道具飛得越靠近對手會變得越大顆喔。<br>點一張卡片，就能放大看道具和招式的詳細說明。</div><div class="itemGrid" id="itemGrid"></div></div>
+<div id="itemPane" style="display:none"><div class="small" style="text-align:center;margin:6px 0">點卡片放大看。</div><div class="itemGrid" id="itemGrid"></div></div>
 <div class="row"><button class="big" id="shopBackBtn">🏠 回首頁</button></div>
 </div></section>
 </div>
@@ -610,7 +609,7 @@ function renderHome(){
     chip("content","","全部",scopeN,!ms.content)+
     chip("content","生詞","📝 課本單字",bank.filter(w=>{const k=subKey(w,"manual");return k.endsWith(".生詞")&&(selSubKeys(selGroup,"manual")||[]).some(sel=>k===sel||k.startsWith(sel.replace(/\.(生詞|課文)$/,"")+"."))}).length,ms.content==="生詞")+
     chip("content","課文","✏️ 課文克漏字",bank.filter(w=>{const k=subKey(w,"manual");return k.endsWith(".課文")&&(selSubKeys(selGroup,"manual")||[]).some(sel=>k===sel||k.startsWith(sel.replace(/\.(生詞|課文)$/,"")+"."))}).length,ms.content==="課文")+"</div>"+
-    '<div class="small">教材本身沒有標「核心單字／補充單字」，課本單字是課文裡的單字（去重）；課文用原句挖空出克漏字。課選越多題目越多。</div>';
+    '<div class="small"></div>';
   }
   $("subRow").innerHTML=html+"</div>"+(window.BANKS[selGroup]?"":'<span class="small">載入題庫中…</span>');
   document.querySelectorAll("#subRow .chip").forEach(b=>b.onclick=()=>{
@@ -1034,7 +1033,7 @@ $("homeBtn").onclick=()=>{clearTimers();bgm(false);
 $("pauseBtn").onclick=()=>{paused=!paused;$("pauseBtn").textContent=paused?"▶":"⏸";if(paused)$("banner").textContent="⏸ 暫停中"};
 $("musicBtn").onclick=()=>{save.music=!save.music;persist();renderHome();bgm(save.music&&G&&G.phase!=="end")};
 $("sfxBtn").onclick=()=>{save.sfx=!save.sfx;persist();renderHome()};
-const showHelp=()=>alert("玩法：一步一步選——①玩法（單人 AI／同機雙人／線上連線）→②族群→③語言別→④文本（單詞競賽／課本單字／族語認證／字母篇）→⑤範圍細分類（主題／課本單字選階→選課→課本單字或課文克漏字／級別／字母）→⑥開始對戰，選完一個才會跑出下一個。線上連線用房主選的範圍。\n1. 搶答：最快答對的小妖怪攻擊，答對但比較慢可以防禦，答錯只能挨打，答錯的單字會隔 4–6 題才再出現複習，不會馬上重複。\n2. 攻擊：看山風方向，按住集氣、放開投擲。藍線是無風參考 62%，順風減力、逆風加力；打中對手身體就算命中，越接近正中心越容易暴擊。每隻小妖怪丟的東西都不一樣，都有自己的招式名稱！必殺技要段位升級後才能召喚，升級後每次攻擊有機率觸發（沒觸發機率會累積、保底必出），傷害 1.6 倍、特效依怪獸階級和道具不同。\n3. 防禦：攻擊前有防禦救援題（有發音的範圍聽發音選單字，沒有發音的範圍看中文選單字），3 秒內答對完全擋下，慢一點擋一半。\n4. 技能每局隨機抽 3 招，各用一次。\n5. 連勝 3 場晉一段（Z→A），輸了不降級。對戰最長10分鐘、最好8–10分鐘結束：AI答題速度會自動調控（打太快AI變快拉長、打太慢AI變慢加速），8分鐘後傷害提升最後衝刺，10分鐘比血量定勝負。\n雙人對打：同機雙人左右各一區：選項、防禦、技能、集氣攻擊鍵都分兩邊（玩家1 答題 W A S D、按住空白鍵或 F 集氣；玩家2 答題小鍵盤 1 2 3 4、按住小鍵盤 0 或 Enter 集氣），輪到誰攻擊誰那邊才亮，最快答對攻擊、答對較慢可防禦；學習紀錄只記玩家1。線上連線：建立房間拿 4 碼房號，朋友輸入房號加入，學習紀錄各記各的。\n鍵盤：單人按 1 2 3 4 選答案（選項前面有標），空白鍵集氣投擲。");
+const showHelp=()=>alert("玩法：①選玩法→②族群→③語言別→④文本→⑤範圍→⑥開始。\n搶答：最快答對就攻擊；答對較慢可防禦。\n攻擊：看山風，按住集氣、放開投擲（藍線 62%）。\n防禦：3 秒內答對救援題就擋下。\n鍵盤：單人 1 2 3 4 選答案、空白鍵集氣；雙人玩家1 用 W A S D、玩家2 用小鍵盤 1 2 3 4。\n線上：房主建房間，把 4 碼房號給朋友。");
 $("helpBtn").onclick=showHelp;$("qHelpBtn").onclick=showHelp;
 document.addEventListener("keydown",e=>{
  if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
@@ -1115,10 +1114,10 @@ function renderBoard(){
  if(lbGlobal.status==="loading"){body.innerHTML='<div style="text-align:center;font-weight:800">🌐 正在連上全網域排行榜…</div>';return}
  if(lbGlobal.status==="ok"){
   body.innerHTML=lbGlobal.rows.length?lbRowsHtml(lbGlobal.rows)
-   :'<div style="text-align:center;font-weight:800">🌐 全網域排行榜還沒有人上榜，<br>填暱稱、勾選同意，打一場來當第一名！</div>';
+   :'<div style="text-align:center;font-weight:800">🌐 還沒有人上榜，打一場來當第一名！</div>';
   return;
  }
- body.innerHTML='<div style="text-align:center;font-weight:800">🌐 全網域排行設定中<br>排行榜程式已經準備好，等老師在 Supabase 執行一次設定（小妖怪對戰-全網域排行榜設定.sql）就會開放。<br>在此之前不放假名字、假分數；本機排行照常記錄。</div>';
+ body.innerHTML='<div style="text-align:center;font-weight:800">🌐 全網域排行準備中<br>本機排行照常記錄。</div>';
 }
 function openBoard(tab){lbTab=tab||"local";renderBoard();show("scrBoard");if(lbTab==="global")fetchGlobalLb()}
 function saveLbNick(){save.nickname=$("lbNick").value.trim().slice(0,12);save.lbOptIn=$("lbOptIn").checked;persist();renderBoard()}
@@ -1170,8 +1169,7 @@ function renderRecord(){
   <div class="statBox">❌ 需要複習<div class="v">${review.length}</div>答錯較多的</div>
   <div class="statBox">⬜ 還沒學<div class="v">${notYet}</div>等你來挑戰</div>
  </div>
- <div class="small">學會 ${mastered.length}＋學習中 ${learning}＋需要複習 ${review.length}＝已學 ${learned}；已學 ${learned}＋還沒學 ${notYet}＝總詞彙 ${total}</div>
- <h3>🔊 有發音的單字進度</h3>
+  <h3>🔊 有發音的單字進度</h3>
  ${bar("有發音（聽力題）",audioLearned,audioTotal)}
  ${bar("文字單字",learned-audioLearned,total-audioTotal)}
  <h3>🗂 各語別・各類進度（有紀錄的語別）</h3>${breakdown}
@@ -1181,8 +1179,7 @@ function renderRecord(){
    rows.push(bar(groupName(g)+"・"+typeName(t)+"・"+sc.label,mine.length,sc.n)+(ss&&ss.seen?`<div class="small" style="text-align:right">答對率 ${Math.round(ss.right/ss.seen*100)}%（${ss.right}/${ss.seen}）</div>`:""))})}));
   return rows.length?rows.join(""):'<div class="small">還沒有細分類紀錄，打一場就會開始累計。</div>'})()}
  <h3>🎯 各題型正確率</h3>${typeRows}
- <div class="small">題型紀錄從這次更新後開始累計，之前的答題沒有分題型。</div>
- <h3>📈 答題總覽</h3>
+  <h3>📈 答題總覽</h3>
  <div class="statGrid">
   <div class="statBox">總答題<div class="v">${totAns}</div>題</div>
   <div class="statBox">總答對率<div class="v">${rate}%</div>${totRight} / ${totAns}</div>
