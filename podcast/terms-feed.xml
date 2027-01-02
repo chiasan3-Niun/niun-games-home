@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>語言學專有名詞，Niun這樣理解</title>
+    <link>https://chiasan3-niun.github.io/niun-games-home/podcast/terms-feed.xml</link>
+    <atom:link href="https://chiasan3-niun.github.io/niun-games-home/podcast/terms-feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Laibaz 與阿哲用科普方式討論語言學專有名詞，講給 Niun 聽，也講給大家聽。白話中文、台灣生活例子、英文專有名詞與發音，教你分辨，考試不再猜。節目由余佳珊（Niun Istasipal）製作，她是布農族語老師、國立清華大學臺灣語言研究與教育研究所碩士生。適合準備語言學考試、教族語，或想把專有名詞聽懂的你。</description>
+    <language>zh-tw</language>
+    <itunes:author>余佳珊（Niun Istasipal）</itunes:author>
+    <itunes:owner>
+      <itunes:name>余佳珊（Niun Istasipal）</itunes:name>
+      <itunes:email>niun33@gapp.nthu.edu.tw</itunes:email>
+    </itunes:owner>
+    <itunes:image href="https://chiasan3-niun.github.io/niun-games-home/podcast/terms-cover.jpg"/>
+    <itunes:category text="Education"/>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:type>episodic</itunes:type>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP12：形態音韻 morphophonology、同位語素、底層形式</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-a37448d0-c73a-4f21-bf69-bd46698df075.mp3" length="1638255" type="audio/mpeg"/>
+      <guid isPermaLink="false">78e07901-74b4-4452-b1ae-0ff85a0a4c87</guid>
+      <pubDate>Sat, 02 Jan 2027 12:10:39 +0000</pubDate>
+      <itunes:duration>353</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP11：刪除 deletion、子音群、插音、換位、重音音節</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-0936beab-5f00-447a-a659-3058055b1067.mp3" length="1549935" type="audio/mpeg"/>
+      <guid isPermaLink="false">c9fc2fd1-d128-4e35-a02c-5342b038d823</guid>
+      <pubDate>Sat, 02 Jan 2027 12:09:51 +0000</pubDate>
+      <itunes:duration>331</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP10：同化 assimilation、逆向同化、異化 dissimilation</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-752946f0-8418-49e7-875f-9f6788bfea88.mp3" length="1552719" type="audio/mpeg"/>
+      <guid isPermaLink="false">97add54f-3e19-4093-8ee6-7e2de391b38f</guid>
+      <pubDate>Sat, 02 Jan 2027 12:09:08 +0000</pubDate>
+      <itunes:duration>332</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP9：對立分布、互補分布、語音環境、自由變異</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-ef853696-1e32-41e3-9d69-b575541ccc14.mp3" length="1570575" type="audio/mpeg"/>
+      <guid isPermaLink="false">e737557c-0a02-4017-bddb-1c6cdce2d3ae</guid>
+      <pubDate>Sat, 02 Jan 2027 12:08:26 +0000</pubDate>
+      <itunes:duration>336</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP8：送氣 aspirated、不送氣、閃音 flap、喉塞音</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-384a82ed-9eec-4530-903e-b80c325a4f50.mp3" length="1516047" type="audio/mpeg"/>
+      <guid isPermaLink="false">567cf52a-d189-4634-8855-2b848967b620</guid>
+      <pubDate>Sat, 02 Jan 2027 12:07:41 +0000</pubDate>
+      <itunes:duration>322</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP7：音韻學 phonology、音素 phoneme、同位音 allophone</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-de5e806b-4841-4e33-bba3-05d9b48b4b27.mp3" length="1368015" type="audio/mpeg"/>
+      <guid isPermaLink="false">52bcbce4-f6cb-4c67-a4d8-47f4536c63dc</guid>
+      <pubDate>Sat, 02 Jan 2027 12:06:50 +0000</pubDate>
+      <itunes:duration>285</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP6：自然類別、口音 accent、韻律、重音、語調、搭嘴音</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-3eb7712f-68bf-40dc-843c-8d29c7e3abcd.mp3" length="1413327" type="audio/mpeg"/>
+      <guid isPermaLink="false">556c775f-3743-4dc6-928f-895db8450f6d</guid>
+      <pubDate>Sat, 02 Jan 2027 12:06:12 +0000</pubDate>
+      <itunes:duration>297</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP5：母音高低前後、圓唇、雙母音 diphthong、央元音 schwa</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-95b74035-72b5-483e-b29c-663c63b59b56.mp3" length="1387599" type="audio/mpeg"/>
+      <guid isPermaLink="false">52658f48-ebbf-438f-a6a9-b450e353b835</guid>
+      <pubDate>Sat, 02 Jan 2027 12:05:26 +0000</pubDate>
+      <itunes:duration>290</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP4：發音方式 manner of articulation、塞音、摩擦音、塞擦音、鼻音</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-9e91b9bf-f85f-446a-8b14-5c8a18e97842.mp3" length="1568079" type="audio/mpeg"/>
+      <guid isPermaLink="false">6a30b334-c69d-4c02-b7ff-1bba42d91404</guid>
+      <pubDate>Sat, 02 Jan 2027 12:04:44 +0000</pubDate>
+      <itunes:duration>335</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP3：發音位置 place of articulation、雙唇音到聲門音</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-fffbf932-f517-4265-b1b7-1a61f1081144.mp3" length="1685679" type="audio/mpeg"/>
+      <guid isPermaLink="false">672e6dbf-c29e-4554-ae35-908054a5bc45</guid>
+      <pubDate>Sat, 02 Jan 2027 12:03:55 +0000</pubDate>
+      <itunes:duration>365</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP2：子音 consonant、母音 vowel、清音 voiceless、濁音 voiced、聲帶</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-a2ab772e-26a8-4cba-9d3d-c02eb74d8eb4.mp3" length="1532079" type="audio/mpeg"/>
+      <guid isPermaLink="false">f83d2eae-1ea5-4979-a53d-ca0960aff0f7</guid>
+      <pubDate>Sat, 02 Jan 2027 11:35:39 +0000</pubDate>
+      <itunes:duration>326</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+    <item>
+      <title>語言學專有名詞，Niun這樣理解 EP1：語音學 phonetics、國際音標 IPA、最小對立組 minimal pair、發聲器官</title>
+      <description>Laibaz 與阿哲討論專有名詞，講給 Niun 聽。科普白話、台灣生活例子、英文專有名詞。</description>
+      <enclosure url="https://muse.ai/podcasts/media/1350995238105154/e5e3d02e-6c13-4eb5-b1cb-9d7c3b4ed464/ep-72b480c4-908e-4cb0-becb-f51c09dd985e.mp3" length="1748847" type="audio/mpeg"/>
+      <guid isPermaLink="false">0f66caa2-3bf7-4dda-99d6-e4b3a4fdf42d</guid>
+      <pubDate>Sat, 02 Jan 2027 11:35:02 +0000</pubDate>
+      <itunes:duration>381</itunes:duration>
+      <itunes:explicit>false</itunes:explicit>
+    </item>
+  </channel>
+</rss>
