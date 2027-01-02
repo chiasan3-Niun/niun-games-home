@@ -947,14 +947,52 @@ document.getElementById("r-copy").onclick = function(){
        (otherPasses.length?"<details><summary>作廢／測試／已到期（"+otherPasses.length+"）</summary>"+
          passHead+otherPasses.map(passRow).join("")+"</table></details>":"");
      window.__lobbyApps=res.applications;
-     document.getElementById("adm-apps").innerHTML=res.applications.length?
-       "<table><tr><th>申請人</th><th>Email</th><th>用途</th><th>說明</th><th>建議密碼／到期</th><th>狀態</th><th></th></tr>"+
-       res.applications.map((a,i)=>"<tr><td>"+esc(a.name)+"</td><td>"+esc(a.email)+"</td><td>"+esc(purposeOf(a))+"</td><td>"+
-       esc(String(a.note||"").replace(/^【用途：[^】]+】/,"").replace(/【裝置：[^】]+】/,""))+(deviceOf(a)&&res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length>1?"（同裝置申請"+res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length+"次）":"")+"</td><td>"+esc(suggestPw(a.email))+"／"+suggestExpiry(a)+"</td><td>"+
-       (a.status==="answered"?"已回覆":"待處理")+"</td><td>"+
-       '<button data-fill="'+i+'">帶入發放</button>'+
-       (a.status==="answered"?"":'<button data-answered="'+esc(a.email)+'">標記已回覆</button>')+"</td></tr>").join("")+"</table>"
-       :"還沒有申請。";
+     const passOf=a=>res.passes.find(x=>!x.is_admin&&((a.email&&(x.recipient===a.email||String(x.label||"").indexOf(a.email)>=0))||(a.name&&(x.recipient===a.name||String(x.label||"").indexOf(a.name)>=0))));
+     const usageOf=(a,ps)=>res.usage.find(u=>ps&&(u.label===ps.label||u.recipient===ps.recipient));
+     const appState=a=>{const ps=passOf(a);
+       if(ps&&!ps.revoked&&!ps.expired) return {k:"issued",ps};
+       if(a.status==="answered"&&!ps) return {k:"issued",ps:null};
+       if(ps&&(ps.revoked||ps.expired)) return {k:ps.revoked?"revoked":"expired",ps};
+       return {k:"pending",ps:null};};
+     const badgeStyle="display:inline-block;padding:8px 22px;border-radius:999px;color:#fff;font-size:24px;font-weight:900;letter-spacing:2px";
+     const appCard=(a,i)=>{const st=appState(a),ps=st.ps,us=usageOf(a,ps);
+       const note=String(a.note||"").replace(/^【用途：[^】]+】/,"").replace(/【裝置：[^】]+】/,"");
+       const sameDev=deviceOf(a)?res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length:0;
+       const pw=suggestPw(a.email);
+       let head,badge,body,foot="";
+       if(st.k==="issued"){
+         badge='<span style="'+badgeStyle+';background:#1a9e4b">已發放</span>';
+         body="密碼有效到："+(ps&&ps.expires_at?new Date(ps.expires_at).toLocaleDateString():"—")+"<br>"+
+           (us&&us.logins>0?"已登入使用 "+us.logins+" 次":"還沒登入使用");
+         foot='<div style="color:#1a7a3c;font-weight:700;margin-top:8px">不用再按，密碼已經能用了</div>';
+       }else if(st.k==="pending"){
+         badge='<span style="'+badgeStyle+';background:#f08c00">待確認</span>';
+         body="說明："+esc(note||"（沒寫）")+(sameDev>1?"<br>（同裝置申請 "+sameDev+" 次）":"");
+         foot='<div style="font-weight:900;margin:12px 0 8px">你看名字認不認識，再決定：</div>'+
+           '<div style="display:flex;gap:12px;flex-wrap:wrap">'+
+           '<button data-issue-proof="'+i+'" style="flex:1;min-width:150px;min-height:56px;border:0;border-radius:16px;background:#7b2ff7;color:#fff;font-size:21px;font-weight:900;cursor:pointer">給校正一個月</button>'+
+           '<button data-issue-trial="'+i+'" style="flex:1;min-width:150px;min-height:56px;border:0;border-radius:16px;background:#1a9e4b;color:#fff;font-size:21px;font-weight:900;cursor:pointer">給試玩一天</button></div>';
+       }else{
+         badge='<span style="'+badgeStyle+';background:#78909c">'+(st.k==="revoked"?"已作廢":"已到期")+'</span>';
+         body="這組密碼已經不能用了。";
+       }
+       return '<div style="border:2px solid '+(st.k==="pending"?"#f5a623":"#cfd8dc")+';border-radius:20px;padding:18px;margin:0 0 16px;background:#fff;font-size:19px;line-height:1.65;text-align:left">'+
+         '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">'+
+         '<div style="font-size:27px;font-weight:900">申請人：'+esc(a.name||"（沒寫名字）")+'</div>'+badge+'</div>'+
+         '<div style="margin-top:8px;word-break:break-all">Email：'+esc(a.email)+'</div>'+
+         '<div>用途：'+esc(purposeOf(a))+'</div>'+
+         '<div style="margin:12px 0;padding:12px 16px;border-radius:14px;background:#fff8e1;border:2px dashed #f5a623;text-align:center">'+
+         '<span style="font-size:19px;font-weight:700">密碼：</span>'+
+         '<span style="font-size:40px;font-weight:900;letter-spacing:4px;color:#b26a00">'+esc(pw)+'</span></div>'+
+         '<div>'+body+'</div>'+foot+'</div>';};
+     const indexed=res.applications.map((a,i)=>({a,i,st:appState(a).k}));
+     const isTestApp=a=>/測試|驗證/.test(String(a.name||"")+String(a.note||""))||/@example\.com$/.test(String(a.email||""));
+     const mainApps=indexed.filter(x=>!isTestApp(x.a)).sort((x,y)=>(x.st==="pending"?0:1)-(y.st==="pending"?0:1));
+     const testApps=indexed.filter(x=>isTestApp(x.a));
+     document.getElementById("adm-apps").innerHTML=
+       (mainApps.length?mainApps.map(x=>appCard(x.a,x.i)).join(""):"還沒有申請。")+
+       (testApps.length?"<details><summary>測試申請（"+testApps.length+"）</summary>"+
+         testApps.map(x=>appCard(x.a,x.i)).join("")+"</details>":"");
      document.getElementById("adm-reports").innerHTML=(res.reports&&res.reports.length)?
        "<table><tr><th>時間</th><th>種類</th><th>遊戲／方言別</th><th>內容</th><th>聯絡</th><th>狀態</th><th></th></tr>"+
        res.reports.map(r=>"<tr><td>"+new Date(r.created_at).toLocaleString()+"</td><td>"+esc(r.kind)+"<br>"+esc(r.rtype)+"</td><td>"+
@@ -980,15 +1018,19 @@ document.getElementById("r-copy").onclick = function(){
      panel.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>admin("revoke",{id:+b.dataset.revoke}).then(refresh));
      panel.querySelectorAll("[data-report-done]").forEach(b=>b.onclick=()=>admin("mark_report_done",{id:+b.dataset.reportDone}).then(refresh));
      panel.querySelectorAll("[data-answered]").forEach(b=>b.onclick=()=>admin("mark_answered",{email:b.dataset.answered}).then(refresh));
-     panel.querySelectorAll("[data-fill]").forEach(b=>b.onclick=()=>{
-       const a=(window.__lobbyApps||[])[+b.dataset.fill]; if(!a) return;
-       document.getElementById("adm-label").value=(isProof(a)?"校正-":"試玩-")+(a.name||a.email);
-       document.getElementById("adm-recipient").value=a.name||a.email;
-       document.getElementById("adm-pw").value=suggestPw(a.email);
-       document.getElementById("adm-expiry").value=suggestExpiry(a);
-       document.getElementById("adm-msg").textContent="已帶入：密碼 "+suggestPw(a.email)+"，到期 "+suggestExpiry(a)+"（"+purposeOf(a)+"），確認後按發放。";
-       panel.scrollTop=0;
-     });
+     const issueFor=(a,proof)=>{
+       const d=new Date(); if(proof) d.setMonth(d.getMonth()+1); else d.setDate(d.getDate()+1);
+       const pad=n=>String(n).padStart(2,"0");
+       const expiry=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+       const label=(proof?"校正-":"試玩-")+(a.name||a.email);
+       if(!confirm("給 "+(a.name||a.email)+" "+(proof?"校正一個月":"試玩一天")+"？\n密碼："+suggestPw(a.email)+"\n到期："+expiry)) return;
+       admin("issue",{label,recipient:a.email||a.name,password:suggestPw(a.email),expires_at:expiry})
+       .then(()=>admin("mark_answered",{email:a.email}))
+       .then(()=>{document.getElementById("adm-msg").textContent="已發放："+label+"，密碼 "+suggestPw(a.email)+"，到期 "+expiry;refresh();})
+       .catch(()=>{document.getElementById("adm-msg").textContent="發放失敗，請再按一次。";});
+     };
+     panel.querySelectorAll("[data-issue-proof]").forEach(b=>b.onclick=()=>{const a=(window.__lobbyApps||[])[+b.dataset.issueProof]; if(a) issueFor(a,true);});
+     panel.querySelectorAll("[data-issue-trial]").forEach(b=>b.onclick=()=>{const a=(window.__lobbyApps||[])[+b.dataset.issueTrial]; if(a) issueFor(a,false);});
    }).catch(()=>{});
  }
  document.getElementById("adminBtn").onclick=()=>{panel.style.display="block";refresh();};
