@@ -577,5 +577,60 @@ const ASSETS = {"assets/audio/aluaz.mp3": "data:audio/mpeg;base64,SUQzBAAAAAAAI1
 
       renderStage();
     </script>
-  </body>
+  <!-- NIUN-STUDENT-UI-20270102 操作面放大、文字敘述移入浮動說明視窗（內容保留不刪） -->
+<style>
+#niunInfoBtn{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:100000;width:48px;height:48px;min-height:48px;border-radius:50%;border:2px solid rgba(0,0,0,.18);background:rgba(255,255,255,.94);color:#37474f;font-size:22px;font-weight:900;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.22);display:grid;place-items:center;padding:0}
+#niunInfo{position:fixed;inset:0;z-index:100001;background:rgba(20,30,40,.45);display:none}
+#niunInfo.open{display:block}
+#niunInfo .niun-box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;background:#fff;color:#263238;border-radius:20px;padding:18px 20px 22px;box-shadow:0 18px 50px rgba(0,0,0,.3);font-size:15px;line-height:1.75;text-align:left}
+#niunInfo .niun-box h2{font-size:18px;margin:0 44px 10px 0;color:#00695c}
+#niunInfoClose{position:absolute;right:10px;top:10px;width:48px;height:48px;min-height:48px;border-radius:50%;border:0;background:#eceff1;font-size:20px;font-weight:900;cursor:pointer}
+#niunInfo .zh{display:inline!important}
+#niunInfo .legend,#niunInfo .storyline,#niunInfo .note,#niunInfo .credits{display:block!important;margin:10px 0}
+html,body{max-width:100%;overflow-x:hidden}
+img{max-width:100%}
+button,a,input,select,textarea{box-sizing:border-box}
+
+.wrap{max-width:1280px;padding:6px 8px 70px}
+.weave{height:6px;margin:0 0 6px}
+.stage{border-radius:20px;padding:12px 14px 14px}
+.stage-img{width:min(30vw,240px);height:min(30vw,240px)}
+.word-big{font-size:clamp(2.2rem,7vw,4rem)}
+.chip{min-height:48px;padding:8px 16px}
+.controls{gap:8px;margin-top:12px}
+.btn{min-height:54px;padding:12px 22px;font-size:1.05rem}
+.progress-dots{margin-top:10px;gap:2px}
+.dot{width:28px;height:28px;min-height:28px;background:radial-gradient(circle,rgba(255,255,255,.35) 0 5px,transparent 6px)}
+.dot.cur{background:radial-gradient(circle,#f2b33d 0 6px,transparent 7px)}
+.dot.heard{background:radial-gradient(circle,rgba(255,255,255,.8) 0 5px,transparent 6px)}
+.toolbar{margin:12px 2px 8px;gap:8px}
+.toolbar h2{font-size:1rem}
+.tbtn{min-height:48px}
+.visitors{font-size:.78rem}.visitors img{height:18px}
+.grid{gap:10px}
+.card img{width:min(28vw,150px);height:min(28vw,150px)}
+@media(max-width:560px){
+ .stage-main{flex-direction:row;text-align:left;gap:10px}
+ .stage-img{width:104px;height:104px;flex:0 0 auto}
+ .chips,.controls,.progress-dots{justify-content:flex-start}
+ .word-big{text-align:left;font-size:clamp(1.7rem,8vw,2.4rem)}
+ .controls .btn{flex:1 1 30%;justify-content:center;padding:10px 6px;font-size:.98rem}
+ .stage-top{font-size:.78rem}
+ .card img{width:96px;height:96px}
+}
+</style>
+<script>
+(function(){var btn=document.createElement('button');btn.id='niunInfoBtn';btn.type='button';btn.textContent='\u24d8';btn.setAttribute('aria-label','開啟說明');btn.title='說明';
+var ov=document.createElement('div');ov.id='niunInfo';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','說明');
+ov.innerHTML='<div class="niun-box"><button id="niunInfoClose" type="button" aria-label="關閉說明">\u2715</button><h2>發音練習說明</h2><div id="niunInfoBody"></div></div>';
+document.body.appendChild(btn);document.body.appendChild(ov);
+var body=ov.querySelector('#niunInfoBody');
+[".note",".chip-hint"].forEach(function(sel){document.querySelectorAll(sel).forEach(function(el){body.appendChild(el);});});
+function close(){ov.classList.remove('open');btn.focus();}
+btn.addEventListener('click',function(){ov.classList.add('open');ov.querySelector('#niunInfoClose').focus();});
+ov.querySelector('#niunInfoClose').addEventListener('click',close);
+ov.addEventListener('click',function(e){if(e.target===ov)close();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
+})();
+</script><style>/* NIUN-STUDENT-UI-20270102 fix3 */.btn{white-space:nowrap}@media(max-width:560px){.controls .btn{flex:1 1 auto;padding:10px 10px;font-size:.95rem}.stage-img{width:92px;height:92px}}</style></body>
 </html>
