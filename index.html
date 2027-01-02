@@ -697,6 +697,14 @@ document.getElementById("r-copy").onclick = function(){
 #adm-close{flex:0 0 auto;min-height:48px;padding:10px 26px}
 #adminPanel details{margin:10px 0;border:2px dashed #cfd8dc;border-radius:14px;padding:4px 12px}
 #adminPanel summary{cursor:pointer;font-weight:900;color:#00695c;min-height:44px;display:flex;align-items:center}
+#adminPanel details.adm-sec{margin:12px 0;border:2px solid #cfd8dc;border-radius:14px;padding:0;background:#fafafa;overflow:hidden}
+#adminPanel details.adm-sec>summary{list-style:none;cursor:pointer;font-weight:900;color:#00695c;font-size:1.17em;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;box-sizing:border-box}
+#adminPanel details.adm-sec>summary::-webkit-details-marker{display:none}
+#adminPanel details.adm-sec>summary::after{content:"\25BC";color:#607d8b;font-size:.8em;flex:0 0 auto}
+#adminPanel details.adm-sec[open]>summary{background:#e8f5e9;border-bottom:2px solid #00695c}
+#adminPanel details.adm-sec[open]>summary::after{content:"\25B2";color:#00695c}
+#adminPanel .adm-sec-body{padding:12px 12px 4px}
+#adminPanel .adm-sec-body>div{overflow-x:auto}
 @media(max-width:640px){#adminPanel .adm-head{top:-16px}}
 </style>
 <div id="gate"><div class="box">
@@ -735,18 +743,19 @@ document.getElementById("r-copy").onclick = function(){
 <button id="adminBtn"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 9.3-9.3M17 5l3 3M14 8l2.5 2.5"/></svg></span>密碼管理</button>
 <div id="adminPanel"><div class="box">
  <div class="adm-head"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 9.3-9.3M17 5l3 3M14 8l2.5 2.5"/></svg></span>大廳密碼管理（Niun）</h2><button id="adm-close" style="background:linear-gradient(180deg,#ef5350,#c62828);box-shadow:0 4px 0 #7f0000">關閉</button></div>
- <h3>發放新密碼</h3>
+ <details class="adm-sec" open><summary>發放新密碼</summary><div class="adm-sec-body">
  <input id="adm-label" placeholder="標籤（例：巒群校正-王老師）">
  <input id="adm-recipient" placeholder="給誰">
  <input id="adm-pw" placeholder="密碼（自己定）">
  <input id="adm-expiry" type="date" title="到期日（可不填=不過期）">
  <button id="adm-issue">發放</button>
  <div id="adm-msg" style="font-weight:900;color:#2e7d32"></div>
- <h3>已發放密碼</h3><div id="adm-passes"></div>
- <h3>申請名單</h3><div id="adm-apps"></div>
- <h3>錯誤回報／通知</h3><div id="adm-reports"></div>
- <h3>使用歷程（停留時間／回饋／開過的遊戲，不含學習成績）</h3><div id="adm-usage"></div>
- <h3>最近活動</h3><div id="adm-recent"></div>
+ </div></details>
+ <details class="adm-sec"><summary>已發放密碼</summary><div class="adm-sec-body"><div id="adm-passes"></div></div></details>
+ <details class="adm-sec"><summary>申請名單</summary><div class="adm-sec-body"><div id="adm-apps"></div></div></details>
+ <details class="adm-sec"><summary>錯誤回報／通知</summary><div class="adm-sec-body"><div id="adm-reports"></div></div></details>
+ <details class="adm-sec" open><summary>使用歷程</summary><div class="adm-sec-body"><p style="margin:0 0 8px;font-size:13px;color:#607d8b">停留時間／回饋／開過的遊戲，不含學習成績</p><div id="adm-usage"></div></div></details>
+ <details class="adm-sec"><summary>最近活動</summary><div class="adm-sec-body"><div id="adm-recent"></div></div></details>
 </div></div>
 <script>
 (function(){
