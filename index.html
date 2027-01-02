@@ -257,11 +257,11 @@
 
 <section class="contact-wrap" id="lobby-contact">
   <div class="contact">
-    <h2>💬 遊戲回饋／邀請 Niun 講課</h2>
+    <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>遊戲回饋／邀請 Niun 講課</h2>
     <p class="lead">已經有密碼、玩過遊戲了嗎？回饋直接寫在這裡；想邀請 Niun 去講課，也在這裡留言。</p>
     <div class="kind" role="radiogroup" aria-label="聯絡種類">
-      <label><input type="radio" name="lc-kind" value="feedback" checked>💬 遊戲回饋</label>
-      <label><input type="radio" name="lc-kind" value="lecture">🎤 邀請 Niun 講課</label>
+      <label><input type="radio" name="lc-kind" value="feedback" checked><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>遊戲回饋</label>
+      <label><input type="radio" name="lc-kind" value="lecture"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span>邀請 Niun 講課</label>
     </div>
     <input type="text" id="lc-name" placeholder="你的名字／單位">
     <input type="text" id="lc-email" placeholder="Email（方便 Niun 回覆你）">
@@ -689,15 +689,25 @@ document.getElementById("r-copy").onclick = function(){
  #adminPanel td button{margin:4px 6px 2px 0}
 }
 </style>
+<style>
+.ic{display:inline-flex;vertical-align:-3px;margin-right:6px}
+.ic svg{width:1.15em;height:1.15em}
+#adminPanel .adm-head{position:sticky;top:-24px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;padding:14px 0 10px;margin:-14px 0 4px}
+#adminPanel .adm-head h2{margin:0}
+#adm-close{flex:0 0 auto;min-height:48px;padding:10px 26px}
+#adminPanel details{margin:10px 0;border:2px dashed #cfd8dc;border-radius:14px;padding:4px 12px}
+#adminPanel summary{cursor:pointer;font-weight:900;color:#00695c;min-height:44px;display:flex;align-items:center}
+@media(max-width:640px){#adminPanel .adm-head{top:-16px}}
+</style>
 <div id="gate"><div class="box">
- <h2>🎮 Niun 的族語系統空間</h2>
+ <h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18.5" cy="14.5" r="1" fill="currentColor"/></svg></span>Niun 的族語系統空間</h2>
  <p>這裡是邀請制測試空間，請輸入 Niun 給你的密碼。</p>
  <input id="gate-pw" type="password" placeholder="輸入密碼" autocomplete="current-password">
  <button id="gate-go">進入大廳</button>
  <div id="gate-msg"></div>
  <div class="apply">
   <h3>沒有密碼？申請／回饋</h3>
-  <div class="rules"><h4>📖 申請前請先讀說明</h4><ul>
+  <div class="rules"><h4><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>申請前請先讀說明</h4><ul>
    <li>這裡是邀請制封測，不是公開網站。拿到密碼，請真的進來使用、給回饋，網站才會進化。</li>
    <li>第一次申請只能先試玩 1 天，系統會直接開通。想加入校正行列，也請先試玩看看。</li>
    <li>試玩最多 3 次；試玩過、到期後，才可以申請校正資格或不限時間資格。</li>
@@ -708,23 +718,23 @@ document.getElementById("r-copy").onclick = function(){
   <p style="margin:4px 0 0;font-size:13px;color:#b91c1c">要輸入正確姓名，如無法辨識，即無法通過密碼索取資格。</p>
   <input id="apply-email" type="email" placeholder="Email（密碼寄到這裡）">
   <div class="purpose" role="radiogroup" aria-label="申請用途">
-   <label><input type="radio" name="apply-purpose" value="trial">🎮 試玩（1 天）<br><small>第一次申請</small></label>
-   <label><input type="radio" name="apply-purpose" value="proof">✏️ 加入校正行列<br><small>試玩到期後，Niun 判斷</small></label>
-   <label><input type="radio" name="apply-purpose" value="feedback">💬 遊戲回饋<br><small>不用申請密碼</small></label>
-   <label><input type="radio" name="apply-purpose" value="lecture">🎤 邀請 Niun 講課<br><small>不用申請密碼</small></label>
+   <label><input type="radio" name="apply-purpose" value="trial"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg></span>試玩（1 天）<br><small>第一次申請</small></label>
+   <label><input type="radio" name="apply-purpose" value="proof"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></span>加入校正行列<br><small>試玩到期後，Niun 判斷</small></label>
+   <label><input type="radio" name="apply-purpose" value="feedback"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>遊戲回饋<br><small>不用申請密碼</small></label>
+   <label><input type="radio" name="apply-purpose" value="lecture"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span>邀請 Niun 講課<br><small>不用申請密碼</small></label>
   </div>
   <textarea id="apply-note" placeholder="校正：想幫忙哪個方言別？回饋：哪裡好玩／卡住？講課：單位、時間、地點、主題"></textarea>
   <button id="apply-go">送出申請</button>
   <div id="apply-msg"></div>
-  <button id="feedback-go" class="subbtn">💬 玩完了，送出回饋</button>
+  <button id="feedback-go" class="subbtn"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg></span>玩完了，送出回饋</button>
   <p style="font-size:14px">還是無法開啟或無法開通嗎？</p>
-  <button id="help-go" class="subbtn">🆘 無法開通，通知 Niun 人工判斷</button>
-  <a class="mailbtn" href="mailto:niun33@gapp.nthu.edu.tw?subject=%E5%A4%A7%E5%BB%B3%E7%84%A1%E6%B3%95%E9%96%8B%E9%80%9A%EF%BC%8C%E8%AB%8B%20Niun%20%E5%B9%AB%E5%BF%99&body=%E5%A7%93%E5%90%8D%EF%BC%9A%0AEmail%EF%BC%9A%0A%E7%99%BC%E7%94%9F%E4%BB%80%E9%BA%BC%E4%BA%8B%EF%BC%9A">✉️ 寫信給 Niun</a>
+  <button id="help-go" class="subbtn"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></span>無法開通，通知 Niun 人工判斷</button>
+  <a class="mailbtn" href="mailto:niun33@gapp.nthu.edu.tw?subject=%E5%A4%A7%E5%BB%B3%E7%84%A1%E6%B3%95%E9%96%8B%E9%80%9A%EF%BC%8C%E8%AB%8B%20Niun%20%E5%B9%AB%E5%BF%99&body=%E5%A7%93%E5%90%8D%EF%BC%9A%0AEmail%EF%BC%9A%0A%E7%99%BC%E7%94%9F%E4%BB%80%E9%BA%BC%E4%BA%8B%EF%BC%9A"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg></span>寫信給 Niun</a>
  </div>
 </div></div>
-<button id="adminBtn">🔑 密碼管理</button>
+<button id="adminBtn"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 9.3-9.3M17 5l3 3M14 8l2.5 2.5"/></svg></span>密碼管理</button>
 <div id="adminPanel"><div class="box">
- <h2>🔑 大廳密碼管理（Niun）</h2>
+ <div class="adm-head"><h2><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 9.3-9.3M17 5l3 3M14 8l2.5 2.5"/></svg></span>大廳密碼管理（Niun）</h2><button id="adm-close" style="background:linear-gradient(180deg,#ef5350,#c62828);box-shadow:0 4px 0 #7f0000">關閉</button></div>
  <h3>發放新密碼</h3>
  <input id="adm-label" placeholder="標籤（例：巒群校正-王老師）">
  <input id="adm-recipient" placeholder="給誰">
@@ -737,7 +747,6 @@ document.getElementById("r-copy").onclick = function(){
  <h3>錯誤回報／通知</h3><div id="adm-reports"></div>
  <h3>使用歷程（停留時間／回饋／開過的遊戲，不含學習成績）</h3><div id="adm-usage"></div>
  <h3>最近活動</h3><div id="adm-recent"></div>
- <button id="adm-close" style="background:linear-gradient(180deg,#ef5350,#c62828);box-shadow:0 4px 0 #7f0000">關閉</button>
 </div></div>
 <script>
 (function(){
@@ -916,16 +925,23 @@ document.getElementById("r-copy").onclick = function(){
  function refresh(){
    admin("overview").then(res=>{
      if(!res.ok) return;
-     document.getElementById("adm-passes").innerHTML="<table><tr><th>標籤</th><th>給誰</th><th>到期</th><th>狀態</th><th></th></tr>"+
-       res.passes.map(p=>"<tr><td>"+esc(p.label)+(p.is_admin?"（管理員）":"")+"</td><td>"+esc(p.recipient)+"</td><td>"+
+     const passRow=p=>"<tr><td>"+esc(p.label)+(p.is_admin?"（管理員）":"")+"</td><td>"+esc(p.recipient)+"</td><td>"+
        (p.expires_at?new Date(p.expires_at).toLocaleDateString():"不過期")+"</td><td>"+
        (p.revoked?"已作廢":p.expired?"已到期":"有效")+"</td><td>"+
-       (p.is_admin||p.revoked?"":'<button data-revoke="'+p.id+'">作廢</button>')+"</td></tr>").join("")+"</table>";
+       (p.is_admin||p.revoked?"":'<button data-revoke="'+p.id+'">作廢</button>')+"</td></tr>";
+     const passHead="<table><tr><th>標籤</th><th>給誰</th><th>到期</th><th>狀態</th><th></th></tr>";
+     const isTestPass=p=>/測試|驗證/.test(String(p.label||"")+String(p.recipient||""));
+     const activePasses=res.passes.filter(p=>!p.revoked&&!p.expired&&!isTestPass(p));
+     const otherPasses=res.passes.filter(p=>p.revoked||p.expired||isTestPass(p));
+     document.getElementById("adm-passes").innerHTML=
+       (activePasses.length?passHead+activePasses.map(passRow).join("")+"</table>":"目前沒有還有效的密碼。")+
+       (otherPasses.length?"<details><summary>作廢／測試／已到期（"+otherPasses.length+"）</summary>"+
+         passHead+otherPasses.map(passRow).join("")+"</table></details>":"");
      window.__lobbyApps=res.applications;
      document.getElementById("adm-apps").innerHTML=res.applications.length?
        "<table><tr><th>申請人</th><th>Email</th><th>用途</th><th>說明</th><th>建議密碼／到期</th><th>狀態</th><th></th></tr>"+
        res.applications.map((a,i)=>"<tr><td>"+esc(a.name)+"</td><td>"+esc(a.email)+"</td><td>"+esc(purposeOf(a))+"</td><td>"+
-       esc(String(a.note||"").replace(/^【用途：[^】]+】/,"").replace(/【裝置：[^】]+】/,""))+(deviceOf(a)&&res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length>1?" ⚠️同裝置申請"+res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length+"次":"")+"</td><td>"+esc(suggestPw(a.email))+"／"+suggestExpiry(a)+"</td><td>"+
+       esc(String(a.note||"").replace(/^【用途：[^】]+】/,"").replace(/【裝置：[^】]+】/,""))+(deviceOf(a)&&res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length>1?"（同裝置申請"+res.applications.filter(x=>deviceOf(x)===deviceOf(a)).length+"次）":"")+"</td><td>"+esc(suggestPw(a.email))+"／"+suggestExpiry(a)+"</td><td>"+
        (a.status==="answered"?"已回覆":"待處理")+"</td><td>"+
        '<button data-fill="'+i+'">帶入發放</button>'+
        (a.status==="answered"?"":'<button data-answered="'+esc(a.email)+'">標記已回覆</button>')+"</td></tr>").join("")+"</table>"
@@ -941,9 +957,15 @@ document.getElementById("r-copy").onclick = function(){
        res.usage.map(u=>"<tr><td>"+esc(u.label)+" "+esc(u.recipient)+"</td><td>"+u.logins+"</td><td>"+
        Math.round(u.seconds_on_site/60)+" 分鐘</td><td>"+u.feedbacks+"</td><td>"+u.games_opened+"</td><td>"+
        (u.last_seen?new Date(u.last_seen).toLocaleString():"—")+"</td></tr>").join("")+"</table>";
-     document.getElementById("adm-recent").innerHTML="<table>"+
-       res.recent.slice(0,30).map(u=>"<tr><td>"+new Date(u.created_at).toLocaleString()+"</td><td>"+
-       esc(u.label)+"</td><td>"+esc(u.event)+"</td><td>"+esc(u.game)+"</td></tr>").join("")+"</table>";
+     const recentRow=u=>"<tr><td>"+new Date(u.created_at).toLocaleString()+"</td><td>"+
+       esc(u.label)+"</td><td>"+esc(u.event)+"</td><td>"+esc(u.game)+"</td></tr>";
+     const isTestRecent=u=>u.event==="heartbeat"||/測試|驗證/.test(String(u.label||""));
+     const mainRecent=res.recent.filter(u=>!isTestRecent(u)).slice(0,30);
+     const testRecent=res.recent.filter(isTestRecent).slice(0,30);
+     document.getElementById("adm-recent").innerHTML=
+       (mainRecent.length?"<table>"+mainRecent.map(recentRow).join("")+"</table>":"還沒有活動。")+
+       (testRecent.length?"<details><summary>測試紀錄（"+testRecent.length+"）</summary><table>"+
+         testRecent.map(recentRow).join("")+"</table></details>":"");
      panel.querySelectorAll("table").forEach(t=>{const hs=[...t.querySelectorAll("th")].map(h=>h.textContent.trim());
        t.querySelectorAll("tr").forEach(tr=>[...tr.children].forEach((td,i)=>{if(td.tagName==="TD"&&hs[i])td.dataset.label=hs[i];}));});
      panel.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=()=>admin("revoke",{id:+b.dataset.revoke}).then(refresh));
